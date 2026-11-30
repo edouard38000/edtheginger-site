@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{# HelloFork's download page: one line on what it is, the Mac and Windows buttons for the latest release, the repo. #}
+{% block title %}{{ page.title }}: free download | {{ config.title }}{% endblock title %}
+{% block description %}HelloFork plans a week of recipes with the AI you already use and gets the groceries through Instacart. Free, no subscription, for Mac and Windows.{% endblock description %}
+{% block head %}<link rel="stylesheet" href="{{ get_url(path='hellofork.css', cachebust=true) }}">{% endblock head %}
+{% block body_class %}page-hellofork{% endblock body_class %}
+{% block content %}
+{% set download = page.extra.repo ~ "/releases/latest/download/" %}
+<section class="hellofork">
+  <img class="hellofork__logo" src="{{ get_url(path='hellofork/logo.svg') }}" width="96" height="96" alt="">
+  <h1 class="hellofork__name">Hello<span>Fork</span></h1>
+  <p class="hellofork__line">Plan a week of recipes with the AI you already use, then get every ingredient through Instacart.</p>
+  <p class="hellofork__price">Free, no subscription.</p>
+  <ul class="hellofork__downloads">
+    <li><a class="hellofork__button" href="{{ download ~ page.extra.mac_asset }}">Download for Mac</a><span class="hellofork__note">macOS, Apple silicon and Intel</span></li>
+    <li><a class="hellofork__button" href="{{ download ~ page.extra.windows_asset }}">Download for Windows</a><span class="hellofork__note">Windows 10 and 11, 64-bit</span></li>
+  </ul>
+  <p class="hellofork__warning">On Windows, SmartScreen shows a warning the first time you install it, because the installer isn't code-signed yet. Choose <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
+  <p class="hellofork__needs">You need Claude Code, Codex CLI or Gemini CLI, signed in with your own account. HelloFork never pays for you: you check out on Instacart yourself.</p>
+  <p class="hellofork__repo"><a href="{{ page.extra.repo }}">Source code on GitHub</a> (MIT)</p>
+</section>
+{% endblock content %}
