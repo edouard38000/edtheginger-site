@@ -40,7 +40,9 @@ fn the_buttons_download_the_latest_release_for_mac_and_windows() {
 #[test]
 fn the_page_warns_about_smartscreen_and_links_the_repo() {
     let page = page();
-    assert!(page.texts(".hellofork__warning")[0].contains("SmartScreen"));
+    let warning = page.texts(".hellofork__warning");
+    assert_eq!(warning.len(), 1, "one SmartScreen note");
+    assert!(warning[0].contains("SmartScreen"), "{warning:?}");
     assert_eq!(
         page.attributes(".hellofork__repo a", "href"),
         ["https://github.com/edouard38000/civci-hellofresh"]
@@ -50,7 +52,11 @@ fn the_page_warns_about_smartscreen_and_links_the_repo() {
 #[test]
 fn the_page_never_names_hellofresh() {
     let page = page();
-    let shown = page.texts("main").join(" ").to_lowercase();
+    let mut shown = page.texts("main");
+    shown.extend(page.texts("title"));
+    shown.extend(page.attributes("meta[name=description]", "content"));
+    shown.extend(page.attributes("img", "alt"));
+    let shown = shown.join(" ").to_lowercase();
     assert!(!shown.contains("hellofresh"), "{shown}");
     let images = page.attributes("main img", "src").join(" ").to_lowercase();
     assert!(!images.contains("hellofresh"), "{images}");
