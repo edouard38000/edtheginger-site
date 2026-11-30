@@ -5,7 +5,7 @@
 {% block head %}<link rel="stylesheet" href="{{ get_url(path='hellofork.css', cachebust=true) }}">{% endblock head %}
 {% block body_class %}page-hellofork{% endblock body_class %}
 {% block content %}
-{% set download = page.extra.repo ~ "/releases/latest/download/HelloFork_" ~ page.extra.version %}
+{% set download = page.extra.repo ~ "/releases/latest/download/HelloFork" %}
 <section class="hellofork">
   <img class="hellofork__logo" src="{{ get_url(path='hellofork/logo.svg') }}" width="96" height="96" alt="">
   <h1 class="hellofork__name">Hello<span>Fork</span></h1>

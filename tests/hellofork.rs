@@ -31,8 +31,8 @@ fn the_buttons_download_the_latest_release_for_mac_and_windows() {
     assert_eq!(
         page.attributes(".hellofork__button", "href"),
         [
-            format!("{LATEST}HelloFork_0.1.0_universal.dmg"),
-            format!("{LATEST}HelloFork_0.1.0_x64-setup.exe"),
+            format!("{LATEST}HelloFork_universal.dmg"),
+            format!("{LATEST}HelloFork_x64-setup.exe"),
         ]
     );
 }
