@@ -1,0 +1,11 @@
+# Paths an agent should essentially never hand-edit. Read by the owner's path-guard hook
+# (~/.claude/hooks/path-guard.sh) on every Edit/Write. The first matching rule wins, so the
+# hero exception sits above the brand-assets deny.
+
+# Brand assets: source files for the look. Read and copy only (brand-assets/README.md).
+ask brand-assets/hero/  # the stand-in Hero generator script: tickets have changed it (#37, #45)
+deny brand-assets/  # read and copy only: copy or process what you need into static/
+
+# Build output (gitignored). Zola writes these; nobody edits them by hand.
+deny public/  # Zola build output: change templates/, sass/, content/ or static/ instead
+deny static/processed_images/  # Zola resize_image cache: change the source image or template instead

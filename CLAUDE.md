@@ -1,5 +1,11 @@
 # edtheginger-site
 
+## Working rules
+
+- Run `just check` before pushing: formatting, lints, the tests and the real site build, the same as CI; the Clip tests need ffmpeg and ffprobe (README, Build and check).
+- A content-only change (`content/videos/`, `content/playbooks/`, `static/covers/`, `static/clips/`, a Playbook's screenshots in `static/playbooks/<name>/`) goes straight to `main` after `just check`; anything else goes through a pull request (`docs/adding-content.md`, Push).
+- `brand-assets/` is read and copy only: copy or process what you need into `static/`. Only `brand-assets/hero/` (the stand-in Hero generator script) is `ask` rather than `deny` in `.claude/guarded-paths`: Edouard approves each edit.
+
 ## Agent skills
 
 ### Issue tracker
