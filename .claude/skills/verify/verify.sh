@@ -19,11 +19,15 @@ record() { # status what detail
 }
 
 # Run a command with a time limit that kills its whole process group (macOS has no timeout).
-# Ctrl-C or a TERM to the wrapper kills the group too; a death by signal is a failure.
+# The command gets its own process group; perl stays in ours, so Ctrl-C (or a TERM/HUP to
+# our group) reaches perl, which kills the command's group and then dies of the same
+# signal so bash stops too. A death by signal is a failure.
 limited() {
-  perl -e '$t=shift; setpgrp(0,0); $p=fork; if(!$p){exec @ARGV; exit 127}
-    $SIG{ALRM}=sub{kill 9, -getpgrp(); exit 124}; $SIG{INT}=$SIG{TERM}=$SIG{HUP}=sub{kill 9, -getpgrp(); exit 130};
-    alarm $t; waitpid($p,0); exit($? & 127 ? 128 + ($? & 127) : $? >> 8)' "$limit" "$@"
+  perl -e '$t=shift; $p=fork; if(!$p){setpgrp(0,0); exec @ARGV; exit 127}
+    sub stop { kill 9, -$p; kill 9, $p }
+    for my $s (qw(INT TERM HUP)) { $SIG{$s}=sub{ stop(); $SIG{$s}="DEFAULT"; kill $s, $$ } }
+    $SIG{ALRM}=sub{ stop(); exit 124 }; alarm $t;
+    waitpid($p,0); exit($? & 127 ? 128 + ($? & 127) : $? >> 8)' "$limit" "$@"
 }
 
 # No connection or name lookup leaves the machine; loopback still works.

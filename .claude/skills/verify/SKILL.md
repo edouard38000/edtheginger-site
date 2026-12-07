@@ -34,7 +34,7 @@ Outbound links (Instagram, TikTok, the Playbook PDFs) are not followed: they are
 ## What it can't touch
 
 - On macOS the `site` stage runs under `sandbox-exec` with outbound connections and name lookups denied (loopback allowed); on Linux in a network namespace with loopback only (`unshare`). Chrome runs with `--no-sandbox` there, since its own sandbox cannot start inside either. Where neither sandbox works, or agent-browser is missing, the stage is a skip, never a pass.
-- The build goes to a temporary directory, never to `public/`; the run fails if `HEAD` or `git status` changed. The browser session, the server and the temporary directory are removed when it ends.
+- The `site` stage builds into a temporary directory; `check` writes `public/`, as `just check` always does. The run fails if `HEAD` or `git status` changed. The browser session, the server and the temporary directory are removed when it ends.
 
 ## Evidence
 
