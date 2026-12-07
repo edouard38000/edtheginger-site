@@ -19,11 +19,12 @@ record() { # status what detail
 }
 
 # Run a command with a time limit that kills its whole process group (macOS has no timeout).
-# The command gets its own process group; perl stays in ours, so Ctrl-C (or a TERM/HUP to
-# our group) reaches perl, which kills the command's group and then dies of the same
-# signal so bash stops too. A death by signal is a failure.
+# The command gets its own process group, with stdin from /dev/null so that background
+# group never touches the terminal (ffmpeg would stop on SIGTTOU). perl stays in ours, so
+# Ctrl-C (or a TERM/HUP to our group) reaches perl, which kills the command's group and
+# then dies of the same signal so bash stops too. A death by signal is a failure.
 limited() {
-  perl -e '$t=shift; $p=fork; if(!$p){setpgrp(0,0); exec @ARGV; exit 127}
+  perl -e '$t=shift; $p=fork; if(!$p){setpgrp(0,0); open STDIN, "<", "/dev/null"; exec @ARGV; exit 127}
     sub stop { kill 9, -$p; kill 9, $p }
     for my $s (qw(INT TERM HUP)) { $SIG{$s}=sub{ stop(); $SIG{$s}="DEFAULT"; kill $s, $$ } }
     $SIG{ALRM}=sub{ stop(); exit 124 }; alarm $t;
@@ -41,8 +42,7 @@ fi
 [[ ${#sandbox[@]} -gt 0 ]] && ! "${sandbox[@]}" true 2>/dev/null && sandbox=()
 
 stage_check() {
-  local log
-  log=$(mktemp)
+  local log="$tmp/check.log"
   local rc=0
   limited just check >"$log" 2>&1 || rc=$?
   if [[ $rc -eq 0 ]]; then
@@ -51,7 +51,6 @@ stage_check() {
     tail -40 "$log" >&2
     record FAIL "just check" "exit $rc$([[ $rc -eq 124 ]] && echo ', time limit') (last lines above)"
   fi
-  rm -f "$log"
 }
 
 # The browser part, run inside the network sandbox by stage_site.
@@ -77,7 +76,7 @@ inside() {
   printf 'PASS\tnetwork sandbox\t%s; curl to 1.1.1.1 and example.com fail, loopback serves the site\n' "$SANDBOX_HOW"
 
   local refs pages path data info bad
-  refs=$(mktemp)
+  refs="$(dirname "$site")/refs" # in the outer run's temp dir, which its EXIT trap removes
   pages=$(cd "$site" && find . -name index.html | sed -e 's#^\.##' -e 's#index\.html$##' | sort)
   if ! grep -qx / <<<"$pages"; then
     printf 'FAIL\tpages\tthe build has no home page (index.html)\n'
@@ -157,14 +156,12 @@ stage_site() {
     record SKIP site "agent-browser is not installed here; the build is checked by just check"
     return
   fi
-  local tmp port how
-  tmp=$(mktemp -d)
+  local port how
   port=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
   how=$([[ $(uname) == Darwin ]] && echo sandbox-exec || echo "a network namespace")
   if ! limited "${sandbox[@]}" zola build --base-url "http://127.0.0.1:$port" --output-dir "$tmp/public" >"$tmp/build.log" 2>&1; then
     tail -20 "$tmp/build.log" >&2
     record FAIL "site build" "zola build failed offline"
-    rm -rf "$tmp"
     return
   fi
   record PASS "site build" "zola build offline ($how): $(grep -oE 'Creating .*' "$tmp/build.log")"
@@ -173,8 +170,6 @@ stage_site() {
     if [[ $status == DONE ]]; then finished=yes; else record "$status" "$what" "$detail"; fi
   done < <(SANDBOX_HOW=$how limited "${sandbox[@]}" bash "$here/verify.sh" --inside "$tmp/public" "$port" "verify-$$")
   [[ $finished == yes ]] || record FAIL "browser checks" "did not finish (time limit, crash or an early stop above)"
-  agent-browser --session "verify-$$" close >/dev/null 2>&1 # in case the time limit skipped the inner cleanup
-  rm -rf "$tmp"
 }
 
 if [[ ${1:-} == --inside ]]; then
@@ -183,6 +178,10 @@ if [[ ${1:-} == --inside ]]; then
   exit 0
 fi
 
+# One temp dir for the run. The EXIT trap also runs when Ctrl-C stops the run, and then
+# the inner browser run's own cleanup is skipped (limited kills it with signal 9).
+tmp=$(mktemp -d)
+trap 'agent-browser --session "verify-$$" close >/dev/null 2>&1; rm -rf "$tmp"' EXIT
 stages=("$@")
 [[ ${#stages[@]} -eq 0 ]] && stages=(check site)
 head_before=$(git rev-parse HEAD)
