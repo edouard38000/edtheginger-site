@@ -1,0 +1,31 @@
+# The review loop (edouard38000/review-loop), pinned at v7. Copied from the
+# caller in review-loop's README. Every job runs on this repo's victus
+# self-hosted runner, which suits a private repo only: before this repo goes
+# public again, see "Where it runs" in review-loop's README.
+# Use `pull_request`, never `pull_request_target`.
+name: Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+
+jobs:
+  review:
+    uses: edouard38000/review-loop/.github/workflows/review.yml@v7
+    with:
+      runner: '["self-hosted","victus"]'
+      # The docs, named one by one. The default `*.md,docs/**` would skip as
+      # docs-only a change to the markdown Zola publishes: every file under
+      # content/ is a page of the site (Entries, Playbooks, section pages), and
+      # tests/bad-entries/ holds the fixture Entries the test suite builds.
+      # docs/agents/ is left out too: agents follow it as instructions.
+      # CLAUDE.md, AGENTS.md and .claude/** are protected paths, reviewed
+      # anyway. A new doc is reviewed until it is added here.
+      docs_globs: 'README.md,GLOSSARY.md,docs/adding-content.md,docs/domain.md,docs/adr/*.md,brand-assets/README.md,brand-assets/logos/README.md,brand-assets/stickers/README.md,scripts/light-portrait/README.md'
+    permissions:
+      contents: write
+      pull-requests: write
+      checks: read
+      statuses: read
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}

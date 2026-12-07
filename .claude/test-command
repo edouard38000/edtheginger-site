@@ -1,0 +1,3 @@
+# The command review-loop's builder Stop hook runs when a builder finishes
+# (edouard38000/review-loop, builder/stop-hook.sh). First non-comment line.
+bash .claude/skills/verify/verify.sh check
