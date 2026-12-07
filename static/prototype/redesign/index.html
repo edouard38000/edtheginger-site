@@ -1,0 +1,285 @@
+<!doctype html>
+<!-- PROTOTYPE, throwaway. Two directions for the redesign, switchable with ?variant=A|B and
+     ?page=home|playbook. A = cream editorial (getdesign: Cursor). B = cinema dark (getdesign: Ferrari).
+     Real covers, stills and Hero poster; the Wheel is a still stand-in (the real one keeps its script).
+     Serve static/ and open /prototype/redesign/ . Not linked from the site, never merged to main. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>PROTOTYPE: redesign directions</title>
+<style>
+@font-face { font-family: Montserrat; font-weight: 700; src: url(/fonts/Montserrat-Bold.ttf); }
+@font-face { font-family: Montserrat; font-weight: 900; src: url(/fonts/Montserrat-Black.ttf); }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; -webkit-font-smoothing: antialiased; }
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+h1, h2, h3, p { margin: 0; }
+.sys { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+[data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
+[data-reveal].in { opacity: 1; transform: none; }
+.split span { display: inline-block; animation: rise .7s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i) * 35ms); }
+@keyframes rise { from { transform: translateY(100%); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { [data-reveal] { opacity: 1; transform: none; transition: none; } .split span { animation: none; } }
+
+/* ---------- the Dock (kept in both) ---------- */
+.dock { position: fixed; left: 0; right: 0; bottom: 64px; z-index: 10; display: flex; justify-content: center; pointer-events: none; }
+.dock ul { display: flex; gap: 8px; padding: 6px; pointer-events: auto; }
+.dock a { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; font: 700 11px Montserrat, sans-serif; text-decoration: none; }
+
+/* ---------- CLICK HERE (kept in both) ---------- */
+.click { display: flex; align-items: center; gap: 6px; margin-top: 10px; font: 900 13px Montserrat, sans-serif; letter-spacing: .04em; }
+.click img { width: 28px; transform: rotate(90deg); }
+
+/* =====================================================================
+   A: cream editorial (Cursor). Cream canvas, light display type with tight tracking,
+   hairline cards, 8px buttons, orange only on the actions. Crayon stickers stay.
+   ===================================================================== */
+.A { background: #faf8f5; color: #191919; font: 400 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.A .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+.A .nav { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+.A .nav b { font: 900 15px Montserrat, sans-serif; letter-spacing: .02em; }
+.A .nav b i { color: #c63b00; font-style: normal; }
+.A .nav ul { display: flex; gap: 20px; font-size: 14px; font-weight: 500; }
+.A .nav a { text-decoration: none; }
+.A .nav b, .A .nav ul { white-space: nowrap; }
+@media (max-width: 480px) { .A .nav b { font-size: 12px; } .A .nav ul { gap: 12px; font-size: 13px; } }
+.A .hero { display: grid; gap: 32px; padding: 40px 0 72px; align-items: center; }
+.A .hero h1 { font-size: clamp(40px, 8vw, 84px); font-weight: 400; line-height: 1.02; letter-spacing: -.035em; overflow: hidden; }
+.A .hero h1 em { font-style: normal; color: #c63b00; }
+.A .hero p { margin-top: 18px; max-width: 30ch; font-size: 19px; color: #665f58; }
+.A .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.A .btn { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 20px; border-radius: 8px; background: #c63b00; color: #fff; font-weight: 600; font-size: 15px; text-decoration: none; }
+.A .btn.ghost { background: #fff; color: #191919; border: 1px solid #d6cdc3; }
+.A .hero figure { margin: 0; aspect-ratio: 4 / 5; border-radius: 12px; overflow: hidden; border: 1px solid #d6cdc3; background: #191919; max-height: 560px; justify-self: center; width: 100%; max-width: 440px; }
+.A .hero figure img { width: 100%; height: 100%; object-fit: cover; }
+@media (min-width: 820px) { .A .hero { grid-template-columns: 1.15fr .85fr; padding-top: 56px; } }
+.A section { padding: 72px 0; border-top: 1px solid #e6e0d8; }
+.A .head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 28px; }
+.A .head span { font: 600 11px/1 system-ui; letter-spacing: .08em; text-transform: uppercase; color: #c63b00; }
+.A .head h2 { font-size: clamp(28px, 4.4vw, 40px); font-weight: 400; letter-spacing: -.02em; }
+.A .head a { margin-left: auto; font-size: 14px; font-weight: 500; }
+/* The Playbook shelf as an index: one row per Playbook, cover thumb, title, button. */
+.A .index li { display: grid; grid-template-columns: 28px 64px 1fr; gap: 14px; align-items: center; padding: 14px 0; border-top: 1px solid #e6e0d8; }
+.A .index li:last-child { border-bottom: 1px solid #e6e0d8; }
+.A .index .n { font: 600 12px system-ui; color: #a09c92; }
+.A .index .cover { position: relative; }
+.A .index .cover img.c { width: 64px; height: 80px; object-fit: cover; border-radius: 6px; border: 1px solid #d6cdc3; }
+.A .index .cover img.tape { position: absolute; top: -8px; left: 8px; width: 48px; transform: rotate(-6deg); }
+.A .index h3 { font-size: 18px; font-weight: 600; line-height: 1.25; letter-spacing: -.01em; }
+.A .index .go { grid-column: 3; justify-self: start; font-size: 14px; font-weight: 600; color: #c63b00; text-decoration: none; }
+.A .index .new { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: #ffb926; font: 700 10px Montserrat; letter-spacing: .06em; vertical-align: middle; }
+@media (min-width: 720px) { .A .index li { grid-template-columns: 40px 64px 1fr auto; } .A .index .go { grid-column: 4; } }
+.A .fan { display: flex; justify-content: center; padding: 28px 0 8px; overflow: hidden; }
+.A .fan a { flex: 0 0 auto; width: clamp(84px, 15vw, 150px); aspect-ratio: 9 / 16; margin: 0 -10px; border-radius: 12px; overflow: hidden; border: 3px solid #fff; box-shadow: 0 0 0 1px #d6cdc3; transform: rotate(calc(var(--r) * 1deg)) translateY(calc(var(--y) * 1px)); }
+.A .fan img { width: 100%; height: 100%; object-fit: cover; }
+.A .daily { display: grid; gap: 16px; padding: 32px; border-radius: 12px; background: #fff; border: 1px solid #d6cdc3; }
+.A .daily h2 { font-size: 28px; font-weight: 400; letter-spacing: -.02em; }
+.A .daily form { display: flex; gap: 8px; flex-wrap: wrap; }
+.A .daily input { flex: 1 1 200px; height: 46px; padding: 0 14px; border-radius: 8px; border: 1px solid #d6cdc3; font: inherit; background: #faf8f5; }
+.A .story { display: grid; gap: 28px; align-items: center; }
+.A .story img { border-radius: 12px; max-width: 320px; }
+.A .story p { font-size: 22px; line-height: 1.4; letter-spacing: -.01em; max-width: 28ch; }
+@media (min-width: 720px) { .A .story { grid-template-columns: auto 1fr; } }
+.A footer { padding: 40px 0 150px; border-top: 1px solid #e6e0d8; font-size: 14px; color: #665f58; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.A .dock ul { background: #f3f0eb; border: 1px solid #d6cdc3; border-radius: 16px; box-shadow: 0 6px 20px rgb(25 25 25 / 12%); }
+.A .dock a { border-radius: 11px; background: #c63b00; color: #faf8f5; }
+/* A: Playbook page. One narrow column, white step cards on cream. */
+.A .bar { position: sticky; top: 0; z-index: 5; height: 3px; background: #e6e0d8; }
+.A .bar i { display: block; height: 100%; width: 0; background: #c63b00; }
+.A .pb { max-width: 680px; margin: 0 auto; padding: 24px 20px 160px; }
+.A .pb .top { display: flex; justify-content: space-between; font-size: 14px; color: #665f58; }
+.A .pb h1 { margin: 28px 0 20px; font-size: clamp(32px, 6vw, 48px); font-weight: 400; line-height: 1.08; letter-spacing: -.03em; }
+.A .pb .lede { font-size: 18px; color: #4a453f; }
+.A .pb h2 { display: flex; align-items: baseline; gap: 12px; margin: 48px 0 16px; font-size: 26px; font-weight: 400; letter-spacing: -.015em; }
+.A .pb h2 span { font: 600 11px system-ui; letter-spacing: .08em; color: #c63b00; text-transform: uppercase; }
+.A .rows { border-radius: 12px; background: #fff; border: 1px solid #d6cdc3; }
+.A .rows div { display: grid; grid-template-columns: 9em 1fr; gap: 12px; padding: 14px 16px; font-size: 15px; }
+.A .rows div + div { border-top: 1px solid #efeee8; }
+.A .rows b { font-weight: 600; }
+.A .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.A .pill { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 999px; background: #c63b00; color: #fff; font: 700 13px Montserrat; letter-spacing: .03em; text-transform: uppercase; text-decoration: none; }
+.A .step { display: grid; grid-template-columns: 32px 1fr; gap: 14px; padding: 16px; margin-top: 10px; border-radius: 12px; background: #fff; border: 1px solid #d6cdc3; }
+.A .step .n { width: 32px; height: 32px; border-radius: 50%; background: #191919; color: #fff; display: grid; place-items: center; font: 700 14px Montserrat; }
+.A .step b { display: block; font-weight: 600; }
+.A .shot { margin: 16px 0 0; }
+.A .shot img { border-radius: 12px; border: 1px solid #d6cdc3; }
+.A .shot figcaption { margin-top: 8px; font: 600 11px system-ui; letter-spacing: .08em; color: #665f58; }
+.A .prompt { margin-top: 16px; padding: 18px; border-radius: 12px; background: #191919; color: #faf8f5; font: 14px/1.55 ui-monospace, Menlo, monospace; white-space: pre-wrap; }
+.A .prompt small { display: block; margin-bottom: 10px; font: 600 11px system-ui; letter-spacing: .08em; color: #ffb926; }
+
+/* =====================================================================
+   B: cinema dark (Ferrari). Near-black canvas, the Hero full-bleed, heavy Montserrat caps,
+   square corners, orange as the only colour, one orange band. No stickers but CLICK HERE.
+   ===================================================================== */
+.B { background: #161514; color: #fff; font: 400 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.B .wrap { max-width: 1280px; margin: 0 auto; padding: 0 20px; }
+.B .hero { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
+.B .hero picture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.B .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(22 21 20 / 55%) 0, transparent 22%, transparent 45%, #161514 96%); }
+.B .nav { position: absolute; z-index: 2; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 18px 20px; font: 700 12px Montserrat; letter-spacing: .08em; text-transform: uppercase; }
+.B .nav ul { display: flex; gap: 18px; }
+.B .nav a { text-decoration: none; }
+.B .hero .in { position: relative; z-index: 2; padding: 0 20px 96px; max-width: 1280px; width: 100%; margin: 0 auto; }
+.B .hero h1 { font: 900 clamp(48px, 13vw, 168px)/.86 Montserrat, sans-serif; letter-spacing: -.035em; text-transform: uppercase; overflow: hidden; }
+.B .hero h1 em { display: block; font-style: normal; color: #c63b00; }
+.B .hero p { margin-top: 16px; font-size: 18px; color: #c9c4bd; max-width: 34ch; }
+.B .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.B .btn { display: inline-flex; align-items: center; gap: 10px; height: 50px; padding: 0 28px; background: #c63b00; color: #fff; font: 700 13px Montserrat; letter-spacing: .1em; text-transform: uppercase; text-decoration: none; }
+.B .btn.ghost { background: transparent; border: 1px solid #fff; }
+.B section { padding: 88px 0; }
+.B .head { display: flex; align-items: flex-end; gap: 16px; margin-bottom: 32px; border-bottom: 1px solid #33302d; padding-bottom: 16px; }
+.B .head span { font: 900 clamp(40px, 7vw, 72px)/.8 Montserrat; color: #c63b00; letter-spacing: -.04em; }
+.B .head h2 { font: 900 clamp(24px, 4vw, 40px)/1 Montserrat; text-transform: uppercase; letter-spacing: -.01em; }
+.B .head a { margin-left: auto; font: 700 12px Montserrat; letter-spacing: .1em; text-transform: uppercase; }
+/* The Playbook shelf as a rail of tall posters, scrolled sideways. */
+.B .rail { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 20px 12px; margin: 0 -20px; scrollbar-width: none; }
+.B .rail li { flex: 0 0 min(72vw, 300px); scroll-snap-align: start; position: relative; }
+.B .rail .c { aspect-ratio: 4 / 5; width: 100%; object-fit: cover; filter: saturate(.92); }
+.B .rail .n { position: absolute; top: 8px; left: 12px; font: 900 56px/1 Montserrat; color: #fff; text-shadow: 0 2px 20px rgb(0 0 0 / 60%); letter-spacing: -.04em; }
+.B .rail h3 { margin-top: 14px; font: 700 17px/1.25 Montserrat; }
+.B .rail .go { display: inline-block; margin-top: 10px; font: 700 12px Montserrat; letter-spacing: .1em; text-transform: uppercase; color: #ff6a2b; text-decoration: none; border-bottom: 2px solid #c63b00; padding-bottom: 3px; }
+.B .fan { display: flex; justify-content: center; padding: 36px 0 8px; overflow: hidden; }
+.B .fan a { flex: 0 0 auto; width: clamp(84px, 15vw, 170px); aspect-ratio: 9 / 16; margin: 0 -8px; overflow: hidden; outline: 1px solid #33302d; transform: rotate(calc(var(--r) * 1deg)) translateY(calc(var(--y) * 1px)); }
+.B .fan img { width: 100%; height: 100%; object-fit: cover; }
+.B .band { background: #c63b00; padding: 80px 0; }
+.B .band h2 { font: 900 clamp(32px, 6vw, 64px)/.95 Montserrat; text-transform: uppercase; letter-spacing: -.02em; max-width: 14ch; }
+.B .band p { margin-top: 12px; max-width: 40ch; }
+.B .band form { display: flex; flex-wrap: wrap; gap: 0; margin-top: 24px; max-width: 520px; }
+.B .band input { flex: 1 1 200px; height: 50px; padding: 0 16px; border: 0; background: #fff; font: inherit; }
+.B .band button { height: 50px; padding: 0 24px; border: 0; background: #161514; color: #fff; font: 700 13px Montserrat; letter-spacing: .1em; text-transform: uppercase; }
+.B .story { display: grid; gap: 0; }
+.B .story img { width: 100%; max-height: 80vh; object-fit: cover; object-position: top; }
+.B .story p { padding: 28px 0; font: 700 clamp(22px, 3.6vw, 40px)/1.15 Montserrat; max-width: 22ch; }
+@media (min-width: 820px) { .B .story { grid-template-columns: 1fr 1fr; align-items: end; gap: 40px; } }
+.B footer { padding: 48px 0 150px; border-top: 1px solid #33302d; font: 700 12px Montserrat; letter-spacing: .08em; text-transform: uppercase; color: #969089; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.B .dock ul { background: #242220; border: 1px solid #33302d; }
+.B .dock a { background: #c63b00; color: #fff; }
+.B .click { color: #fff; }
+.B .click img { filter: invert(1); }
+/* B: Playbook page. Parts listed in a sticky side column on wide screens, steps as ruled rows. */
+.B .bar { position: sticky; top: 0; z-index: 5; height: 4px; background: #33302d; }
+.B .bar i { display: block; height: 100%; width: 0; background: #c63b00; }
+.B .pb { max-width: 1120px; margin: 0 auto; padding: 24px 20px 160px; display: grid; gap: 32px; }
+.B .pb .top { display: flex; justify-content: space-between; font: 700 12px Montserrat; letter-spacing: .08em; text-transform: uppercase; color: #969089; }
+.B .pb h1 { margin-top: 28px; font: 900 clamp(34px, 7vw, 72px)/.95 Montserrat; text-transform: uppercase; letter-spacing: -.025em; }
+.B .pb h1 mark { background: #c63b00; color: #fff; padding: 0 .12em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.B .pb .lede { margin-top: 20px; font-size: 18px; color: #c9c4bd; max-width: 60ch; }
+.B .pb aside { display: none; }
+@media (min-width: 900px) { .B .pb { grid-template-columns: 220px 1fr; } .B .pb header { grid-column: 1 / -1; } .B .pb aside { display: block; position: sticky; top: 24px; align-self: start; font: 700 12px/1.3 Montserrat; letter-spacing: .06em; text-transform: uppercase; } .B .pb aside li { padding: 12px 0; border-top: 1px solid #33302d; color: #969089; } .B .pb aside li b { color: #c63b00; margin-right: 8px; } .B .pb aside li.on { color: #fff; } }
+.B .pb h2 { display: flex; align-items: flex-end; gap: 14px; margin: 56px 0 8px; font: 900 28px/1 Montserrat; text-transform: uppercase; }
+.B .pb h2:first-child { margin-top: 0; }
+.B .pb h2 span { font: 900 64px/.8 Montserrat; color: #c63b00; letter-spacing: -.04em; }
+.B .rows div { display: grid; grid-template-columns: 9em 1fr; gap: 12px; padding: 14px 0; border-top: 1px solid #33302d; font-size: 15px; color: #c9c4bd; }
+.B .rows b { color: #fff; font: 700 13px Montserrat; text-transform: uppercase; letter-spacing: .04em; }
+.B .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.B .pill { display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 22px; background: #c63b00; color: #fff; font: 700 13px Montserrat; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; }
+.B .step { display: grid; grid-template-columns: 44px 1fr; gap: 14px; padding: 18px 0; border-top: 1px solid #33302d; color: #c9c4bd; }
+.B .step .n { font: 900 28px/1 Montserrat; color: #fff; }
+.B .step b { display: block; color: #fff; font: 700 16px Montserrat; }
+.B .shot { margin: 20px 0 0; }
+.B .shot figcaption { margin-top: 8px; font: 700 11px Montserrat; letter-spacing: .1em; color: #969089; }
+.B .prompt { margin-top: 20px; padding: 22px; background: #fff; color: #161514; font: 14px/1.55 ui-monospace, Menlo, monospace; white-space: pre-wrap; border-left: 6px solid #c63b00; }
+.B .prompt small { display: block; margin-bottom: 10px; font: 900 11px Montserrat; letter-spacing: .1em; color: #c63b00; }
+
+/* ---------- prototype switcher: not part of either design ---------- */
+.proto { position: fixed; z-index: 99; bottom: 10px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 5px; border-radius: 999px; background: #1d4ed8; color: #fff; font: 600 12px system-ui; box-shadow: 0 6px 24px rgb(0 0 0 / 40%); white-space: nowrap; }
+.proto button { height: 32px; min-width: 32px; padding: 0 10px; border: 0; border-radius: 999px; background: rgb(255 255 255 / 18%); color: #fff; font: inherit; cursor: pointer; }
+.proto span { padding: 0 8px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav class="dock" aria-label="Follow"><ul><li><a href="#">IG</a></li><li><a href="#">TT</a></li><li><a href="#">@</a></li></ul></nav>
+<div class="proto"><button id="prev" aria-label="Previous variant">&larr;</button><span id="label"></span><button id="next" aria-label="Next variant">&rarr;</button><button id="page"></button></div>
+<script>
+var PLAYBOOKS = [
+  ["How to get Jane Street's AI tutor on your computer", "ai-tutor-playbook"],
+  ["Find a job with AI: from CV to interview", "ai-job-search-playbook"],
+  ['How to get a "Hey Claude" that takes over your iPhone', "hey-claude-playbook"],
+  ["Anybody can reverse-engineer viral product launches", "viral-launches-playbook"],
+  ["How I won a Claude hackathon with no team and without writing code", "hackathon-win-playbook"],
+  ["AI ASMR: from prompt to post", "ai-asmr-playbook"]
+];
+var STILLS = ["talking-head-agi", "real-or-bs-02-phone-use", "storytelling-hackathon-win", "talking-head-ai-detector", "storytelling-monaco-networking", "talking-head-smarter-than-humans", "real-or-bs-01-higgsfield"];
+var NAMES = { A: "Cream editorial (Cursor)", B: "Cinema dark (Ferrari)" };
+var TAGLINE = "Learn AI without the hype, only the facts";
+var STORY = "My story is coming soon, in my own words.";
+var p = new URLSearchParams(location.search);
+var variant = p.get("variant") === "B" ? "B" : "A";
+var page = p.get("page") === "playbook" ? "playbook" : "home";
+
+function split(t) { return '<span class="split" aria-label="' + t + '">' + t.split("").map(function (c, i) { return '<span aria-hidden="true" style="--i:' + i + '">' + (c === " " ? "&nbsp;" : c) + "</span>"; }).join("") + "</span>"; }
+function fan() { return '<div class="fan">' + STILLS.map(function (s, i) { var d = i - 3; return '<a href="#" style="--r:' + d * 7 + ";--y:" + d * d * 7 + '"><img src="/clips/' + s + '.webp" alt=""></a>'; }).join("") + "</div>"; }
+function click() { return '<span class="click"><img src="/playbooks/stickers/arrow-click-left.png" alt="">CLICK HERE</span>'; }
+function num(i) { return (i < 9 ? "0" : "") + (i + 1); }
+
+function homeA() {
+  return '<div class="wrap"><nav class="nav"><b>EDOUARD <i>&#10022;</i> THE GINGER</b><ul><li><a href="#">Real or BS</a></li><li><a href="#">Playbooks</a></li><li><a href="#">Videos</a></li></ul></nav>'
+  + '<header class="hero"><div><h1>' + split("Edouard") + "<br><em>" + split("the Ginger") + "</em></h1><p>" + TAGLINE + '</p><div class="cta"><a class="btn" href="?variant=A&page=playbook">Newest Playbook &rarr;</a><a class="btn ghost" href="#">Real or BS</a></div>' + click() + '</div><figure><img src="/home/hero-poster.webp" alt=""></figure></header>'
+  + '<section data-reveal><div class="head"><span>01</span><h2>Latest Playbooks</h2><a href="#">All Playbooks &rarr;</a></div><ol class="index">'
+  + PLAYBOOKS.map(function (b, i) { return '<li><span class="n">' + num(i) + '</span><span class="cover"><img class="tape" src="/home/tape-strip.png" alt=""><img class="c" src="/covers/' + b[1] + '.jpg" alt=""></span><h3>' + b[0] + (i ? "" : '<span class="new">NEW</span>') + '</h3><a class="go" href="?variant=A&page=playbook">Grab it here &rarr;</a></li>'; }).join("")
+  + '</ol></section><section data-reveal><div class="head"><span>02</span><h2>Latest Videos</h2><a href="#">All Videos &rarr;</a></div>' + fan()
+  + '</section><section data-reveal><div class="daily"><div class="head" style="margin:0"><span>03</span><h2>Ed\'s Daily</h2></div><p>One AI story a day, checked, in two minutes.</p><form onsubmit="return false"><input placeholder="you@example.com"><button class="btn" style="border:0">Sign up</button></form></div></section>'
+  + '<section data-reveal><div class="head"><span>04</span><h2>My Story</h2></div><div class="story"><img src="/home/portrait-relit-ai.webp" alt=""><p>' + STORY + "</p></div></section>"
+  + "<footer><span>Edouard the Ginger</span><span>Real or BS &middot; Playbooks &middot; Videos</span></footer></div>";
+}
+function homeB() {
+  return '<header class="hero"><picture><source srcset="/home/hero-wide-poster.webp" media="(orientation: landscape)"><img src="/home/hero-poster.webp" alt=""></picture><nav class="nav"><span>&#10022;</span><ul><li><a href="#">Real or BS</a></li><li><a href="#">Playbooks</a></li><li><a href="#">Videos</a></li></ul></nav>'
+  + '<div class="in"><h1>' + split("Edouard") + "<em>" + split("the Ginger") + "</em></h1><p>" + TAGLINE + '</p><div class="cta"><a class="btn" href="?variant=B&page=playbook">Newest Playbook &rarr;</a><a class="btn ghost" href="#">Real or BS</a></div>' + click() + "</div></header>"
+  + '<section data-reveal><div class="wrap"><div class="head"><span>01</span><h2>Latest Playbooks</h2><a href="#">All &rarr;</a></div><ol class="rail">'
+  + PLAYBOOKS.map(function (b, i) { return '<li><img class="c" src="/covers/' + b[1] + '.jpg" alt=""><span class="n">' + num(i) + "</span><h3>" + b[0] + '</h3><a class="go" href="?variant=B&page=playbook">Grab it here &rarr;</a></li>'; }).join("")
+  + '</ol></div></section><section data-reveal><div class="wrap"><div class="head"><span>02</span><h2>Latest Videos</h2><a href="#">All &rarr;</a></div>' + fan() + "</div></section>"
+  + '<section class="band" data-reveal><div class="wrap"><h2>Ed\'s Daily</h2><p>One AI story a day, checked, in two minutes.</p><form onsubmit="return false"><input placeholder="you@example.com"><button>Sign up</button></form></div></section>'
+  + '<section data-reveal><div class="wrap"><div class="head"><span>04</span><h2>My Story</h2></div><div class="story"><img src="/home/portrait-relit-ai.webp" alt=""><p>' + STORY + "</p></div></div></section>"
+  + '<div class="wrap"><footer><span>Edouard the Ginger</span><span>Real or BS &middot; Playbooks &middot; Videos</span></footer></div>';
+}
+
+var ROWS = [["A computer", "A Mac or a Windows PC. I used a Mac."], ["The Claude app", "Free to download from claude.com/download."], ["A paid Claude plan", "The tutor runs in Claude Code. Pro costs $20 a month in the US."], ["5 minutes", "About 30 seconds to install the tutor."]];
+var PARTS = ["Open Claude Code", "Install the tutor", "Start a lesson", "Read your map and learn"];
+var STEPS1 = [["Download the Claude app", "Go to claude.com/download, download the app, open it and sign in."], ["Make sure your plan is paid", "On the free plan the app asks you to upgrade when you open Code."], ["Click Code", "At the top left of the app there are two small buttons. Click </>."], ["Start a new session", "Click + New. A session is a fresh conversation with Claude Code."]];
+var STEPS2 = [["Paste the prompt below", "Paste it in the message box and press Enter."], ["Say yes when Claude asks", "Claude asks for permission before it downloads anything."], ["Wait for the confirmation", "Mine took about 25 seconds."]];
+function esc(s) { return s.replace(/</g, "&lt;"); }
+function steps(list) { return list.map(function (s, i) { return '<div class="step"><span class="n">' + (i + 1) + "</span><div><b>" + s[0] + "</b>" + esc(s[1]) + "</div></div>"; }).join(""); }
+function body(v) {
+  var h = function (n, t) { return '<h2 id="part-' + n + '"><span>' + (v === "A" ? "Part " + n : num(n - 1)) + "</span>" + t + "</h2>"; };
+  return '<h2><span>' + (v === "A" ? "Before" : "00") + '</span>What you need</h2><div class="rows">' + ROWS.map(function (r) { return "<div><b>" + r[0] + "</b><span>" + r[1] + "</span></div>"; }).join("") + "</div>"
+  + '<div class="pills"><a class="pill" href="#">Free week of Claude Code &rarr;</a><a class="pill" href="#">Get the Claude app &rarr;</a><a class="pill" href="#">The tutor on GitHub &rarr;</a></div>' + click()
+  + h(1, PARTS[0]) + steps(STEPS1) + '<figure class="shot"><img src="/playbooks/ai-tutor/code_tab.jpg" alt=""><figcaption>THE CODE BUTTON</figcaption></figure>'
+  + h(2, PARTS[1]) + steps(STEPS2) + '<div class="prompt"><small>PROMPT &middot; PASTE IN CLAUDE CODE</small>Can you please clone the repo below on my computer and install the skill in this session?\n\nhttps://github.com/janestreet/agent_skills</div>'
+  + '<figure class="shot"><img src="/playbooks/ai-tutor/installed.jpg" alt=""><figcaption>WHAT I GOT</figcaption></figure>'
+  + h(3, PARTS[2]) + steps(STEPS2.slice(0, 2)) + h(4, PARTS[3]) + steps(STEPS1.slice(0, 2)) + '<figure class="shot"><img src="/playbooks/ai-tutor/skill_map.jpg" alt=""><figcaption>MY MAP</figcaption></figure>';
+}
+var LEDE = "Jane Street is a big Wall Street trading firm. It put an AI tutor online for free: a small add-on for Claude. Here is every step I followed, in order.";
+function playbookA() {
+  return '<div class="bar"><i></i></div><article class="pb"><p class="top"><a href="?variant=A">&larr; All Playbooks</a><span>by edouardtheginger</span></p><h1>How to get Jane Street\'s AI tutor on your computer</h1><p class="lede">' + LEDE + "</p>" + body("A") + "</article>";
+}
+function playbookB() {
+  return '<div class="bar"><i></i></div><article class="pb"><header><p class="top"><a href="?variant=B">&larr; All Playbooks</a><span>by edouardtheginger</span></p><h1><mark>How to get Jane Street\'s AI tutor on your computer</mark></h1><p class="lede">' + LEDE + "</p></header>"
+  + "<aside><ol>" + PARTS.map(function (t, i) { return '<li' + (i ? "" : ' class="on"') + "><b>" + num(i) + "</b>" + t + "</li>"; }).join("") + "</ol></aside><div>" + body("B") + "</div></article>";
+}
+
+function render() {
+  document.body.className = variant;
+  document.getElementById("app").innerHTML = { Ahome: homeA, Bhome: homeB, Aplaybook: playbookA, Bplaybook: playbookB }[variant + page]();
+  document.getElementById("label").textContent = variant + " · " + NAMES[variant];
+  document.getElementById("page").textContent = page === "home" ? "Show Playbook page" : "Show home page";
+  history.replaceState(null, "", "?variant=" + variant + "&page=" + page);
+  scrollTo(0, 0);
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) e.target.classList.add("in"); }); }, { threshold: 0.12 });
+  document.querySelectorAll("[data-reveal]").forEach(function (el) { io.observe(el); });
+}
+function flip() { variant = variant === "A" ? "B" : "A"; render(); }
+document.getElementById("prev").onclick = flip;
+document.getElementById("next").onclick = flip;
+document.getElementById("page").onclick = function () { page = page === "home" ? "playbook" : "home"; render(); };
+addEventListener("keydown", function (e) { if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.key === "ArrowLeft" || e.key === "ArrowRight") flip(); });
+addEventListener("scroll", function () { var b = document.querySelector(".bar i"); if (b) b.style.width = 100 * scrollY / (document.documentElement.scrollHeight - innerHeight) + "%"; });
+render();
+</script>
+</body>
+</html>
