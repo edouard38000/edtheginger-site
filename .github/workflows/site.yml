@@ -22,14 +22,18 @@ env:
 jobs:
   check:
     name: Build and check
-    runs-on: ubuntu-latest
+    # The repo is private and GitHub-hosted minutes are used up, so the build runs on
+    # its victus self-hosted runner (Rust, Node, Python and ffmpeg in the image, no root).
+    runs-on: [self-hosted, victus]
     steps:
       - uses: actions/checkout@v7
 
       - name: Install Zola and just (pinned)
         run: |
           set -euo pipefail
-          mkdir -p "$HOME/.local/bin" "$RUNNER_TEMP/tools"
+          # Into this job's own temp dir, not ~/.local/bin: the runner persists between jobs.
+          bin="$RUNNER_TEMP/bin"
+          mkdir -p "$bin" "$RUNNER_TEMP/tools"
           cd "$RUNNER_TEMP/tools"
           zola="zola-v${ZOLA_VERSION}-x86_64-unknown-linux-musl.tar.gz"
           just="just-${JUST_VERSION}-x86_64-unknown-linux-musl.tar.gz"
@@ -37,16 +41,16 @@ jobs:
           curl -sSfLO "https://github.com/casey/just/releases/download/${JUST_VERSION}/${just}"
           echo "${ZOLA_SHA256}  ${zola}" | sha256sum --check
           echo "${JUST_SHA256}  ${just}" | sha256sum --check
-          tar -xzf "${zola}" -C "$HOME/.local/bin" zola
-          tar -xzf "${just}" -C "$HOME/.local/bin" just
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          tar -xzf "${zola}" -C "$bin" zola
+          tar -xzf "${just}" -C "$bin" just
+          echo "$bin" >> "$GITHUB_PATH"
 
-      - name: Install ffmpeg (for the Clip command's test)
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
-
+      # ffmpeg and ffprobe (the Clip command's test) come with the runner image.
       - name: Show tool versions
         run: |
           zola --version
+          ffmpeg -version | head -1
+          ffprobe -version | head -1
           just --version
           cargo --version
           cargo clippy --version
