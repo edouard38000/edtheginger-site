@@ -3,8 +3,8 @@
 // the prompt (the <pre> next to it, without the example under it). Without this script the
 // buttons stay hidden and the text can still be selected.
 // The Reading bar (.pb-bar) fills as the reader scrolls, and the list of parts marks the part
-// being read. Without this script, and for a reader who asked for reduced motion, the bar stays
-// empty and nothing is marked. No third-party code.
+// being read. Without this script the bar stays empty and nothing is marked; for a reader who
+// asked for reduced motion the bar stays empty and the part is still marked. No third-party code.
 (function () {
   "use strict";
 
@@ -66,10 +66,13 @@
   document.querySelectorAll("[data-copy]").forEach(setUp);
 
   // The Reading bar: how far down the page the reader is, from 0 to 1, as --pb-read.
-  function setUpReadingBar(bar) {
+  function setUpReadingBar(bar, still) {
     var parts = Array.prototype.slice.call(document.querySelectorAll(".pb-part[id]"));
+    var allLinks = Array.prototype.slice.call(document.querySelectorAll(".pb__parts a"));
     var links = parts.map(function (part) {
-      return document.querySelector('.pb__parts a[href="#' + part.id + '"]');
+      return allLinks.filter(function (link) {
+        return link.getAttribute("href") === "#" + part.id;
+      })[0];
     });
     var waiting = false;
 
@@ -78,7 +81,9 @@
       var page = document.documentElement;
       var room = page.scrollHeight - window.innerHeight;
       var read = room > 0 ? Math.min(1, Math.max(0, window.scrollY / room)) : 0;
-      bar.style.setProperty("--pb-read", read.toFixed(4));
+      if (!still) {
+        bar.style.setProperty("--pb-read", read.toFixed(4));
+      }
       // The part being read: the last one whose heading has passed the top third of the screen.
       var current = -1;
       parts.forEach(function (part, index) {
@@ -112,7 +117,7 @@
 
   var bar = document.querySelector("[data-reading-bar]");
   var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (bar && !still) {
-    setUpReadingBar(bar);
+  if (bar) {
+    setUpReadingBar(bar, still);
   }
 })();

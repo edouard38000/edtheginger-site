@@ -293,7 +293,11 @@
   line-height: 1;
 }
 
+// The links of the list (to the parts): 44px tall to tap, without moving the lines.
 .pb__body > ol a {
+  display: inline-block;
+  margin-block: -13px;
+  padding-block: 13px;
   color: var(--color-display);
 }
 
@@ -370,10 +374,15 @@
   overflow-wrap: anywhere;
 }
 
-// The placeholders of a prompt, like [YOUR CITY], in orange.
+// A placeholder, like [YOUR CITY], in orange: the text tint on the canvas, the accent itself on
+// the white block of a prompt.
 .pb-hot {
-  color: var(--color-orange);
+  color: var(--color-orange-text);
   font-weight: var(--weight-head);
+}
+
+.pb-prompt .pb-hot {
+  color: var(--color-orange);
 }
 
 .pb-prompt__example {
@@ -657,12 +666,15 @@
     border-top: var(--rule-width) solid var(--color-hairline);
   }
 
+  // The list scrolls inside itself when it is taller than the screen, which would cut a ring
+  // drawn outside its links: theirs is drawn inside.
   .pb__parts-list a {
     display: flex;
     gap: var(--space-2);
-    padding: var(--space-3) 0;
+    padding: var(--space-3) var(--space-1);
     color: var(--color-muted);
     text-decoration: none;
+    outline-offset: calc(var(--focus-width) * -1);
   }
 
   .pb__parts-list a:hover,

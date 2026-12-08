@@ -651,7 +651,7 @@ fn the_reading_bar_is_4px_high_empty_without_the_script_and_still_under_reduced_
     assert_eq!(fill.get("transform"), Some("scaleX(var(--pb-read, 0))"));
     let still = css.declarations("(prefers-reduced-motion: reduce)", ".pb-bar__fill");
     assert_eq!(still.get("transform"), Some("scaleX(0)"));
-    // The script leaves the bar alone for a reader who asked for reduced motion.
+    // The script leaves the bar empty for a reader who asked for reduced motion.
     let script = page_site().file("js/playbook.js");
     assert!(script.contains("(prefers-reduced-motion: reduce)"));
     assert!(script.contains("--pb-read"));
@@ -729,6 +729,16 @@ fn no_sticker_is_on_a_playbook_page_except_the_click_here_arrow() {
         }
     }
     assert_eq!(page.texts(".pb-buttons__click"), ["CLICK HERE"]);
+    // (Placeholders outside a prompt sit on the canvas: the text tint, not the accent.)
+    let css = Css::of(page_site());
+    assert_eq!(
+        css.declarations("", ".pb-hot").get("color"),
+        Some("var(--color-orange-text)")
+    );
+    assert_eq!(
+        css.declarations("", ".pb-prompt .pb-hot").get("color"),
+        Some("var(--color-orange)")
+    );
     // The sticker files stay in the site: the PDF playbooks and old links use them.
     assert!(page_site().has_file("playbooks/stickers/badge-1.png"));
     assert!(page_site().has_file("playbooks/stickers/speech-bubble.png"));
@@ -786,21 +796,23 @@ fn no_playbook_rule_has_a_fixed_width_wider_than_a_360px_phone() {
     let gutter = px(&token(&css, "--gutter").replace("var(--space-3)", &token(&css, "--space-3")))
         .expect("the gutter in px");
     let room = PHONE - 2.0 * gutter;
-    let mut checked = 0;
+    let mut lengths = 0;
     for rule in css.rules.iter().filter(|rule| rule.on_a_phone()) {
         if !is_playbook_rule(&rule.selector) {
             continue;
         }
         for (property, value) in &rule.declarations {
+            // What sets a floor under an element's width, or takes room beside it.
             let sized = matches!(
                 property.as_str(),
-                "width" | "min-width" | "flex-basis" | "flex" | "grid-template-columns"
-            );
+                "width" | "min-width" | "flex-basis" | "flex" | "grid-template-columns" | "gap"
+            ) || property.starts_with("padding")
+                || property.starts_with("margin");
             if !sized {
                 continue;
             }
-            checked += 1;
             for length in fixed_lengths(value) {
+                lengths += 1;
                 assert!(
                     length <= room,
                     "{} {{ {property}: {value} }} needs {length}px of a {room}px column",
@@ -809,7 +821,7 @@ fn no_playbook_rule_has_a_fixed_width_wider_than_a_360px_phone() {
             }
         }
     }
-    assert!(checked > 5, "the stylesheet has Playbook widths to check");
+    assert!(lengths > 10, "only {lengths} Playbook lengths were read");
 }
 
 #[test]
@@ -884,11 +896,20 @@ fn reading_text_is_at_least_16px_and_tap_targets_at_least_44px() {
         ".pb-prompt__example",
         ".pb-part__intro p",
     ] {
-        assert_eq!(
-            css.declarations("", selector).get("font-size"),
-            None,
-            "{selector}"
-        );
+        let rules: Vec<&Rule> = css
+            .rules
+            .iter()
+            .filter(|rule| rule.on_a_phone() && squeeze(&rule.selector) == selector)
+            .collect();
+        assert!(!rules.is_empty(), "{selector} is in the stylesheet");
+        for rule in rules {
+            assert!(
+                rule.declarations
+                    .iter()
+                    .all(|(name, _)| name != "font-size"),
+                "{selector} sets a font-size"
+            );
+        }
     }
     assert_eq!(
         css.declarations("", ".pb-prompt__text").get("font-size"),
@@ -906,6 +927,10 @@ fn reading_text_is_at_least_16px_and_tap_targets_at_least_44px() {
     // Tap targets: the back link, the Copy button, a skill's link and the link buttons.
     assert_eq!(token(&css, "--dock-key"), "44px");
     assert_eq!(token(&css, "--button-height"), "50px");
+    // A link of the body's list of parts is 18px of text plus 13px above and under it.
+    let part_link = css.declarations("", ".pb__body>ol a");
+    assert_eq!(part_link.get("display"), Some("inline-block"));
+    assert_eq!(part_link.get("padding-block"), Some("13px"));
     for selector in [".pb__back", ".pb-prompt__copy", ".pb-skill__grab"] {
         assert_eq!(
             css.declarations("", selector).get("min-height"),
@@ -1049,30 +1074,53 @@ fn px(length: &str) -> Option<f64> {
     length.strip_suffix("px")?.parse().ok()
 }
 
-/// The lengths a width-like value asks for whatever the screen: every px, rem or em length in it,
-/// except the upper bound of a `minmax()` and anything inside `min()`, `clamp()` or `calc()`, which
-/// follow the screen.
+/// The lengths a value asks for whatever the screen: every px, rem or em length in it, with the
+/// lower bound of each `minmax()` and the tracks of each `repeat()`. Anything inside `min()`,
+/// `clamp()`, `calc()` or `var()` follows the screen or a token and is left out.
 fn fixed_lengths(value: &str) -> Vec<f64> {
     let mut found = Vec::new();
-    let mut rest = value;
-    // The lower bound of each minmax() is a floor; its upper bound is not.
-    while let Some(start) = rest.find("minmax(") {
-        let inside = &rest[start + "minmax(".len()..];
-        let floor = inside.split(',').next().unwrap_or("");
-        found.extend(px(floor));
-        rest = inside.split_once(')').map_or("", |(_, after)| after);
+    for token in top_level(value, &[' ', ',']) {
+        let Some((function, inside)) = token
+            .strip_suffix(')')
+            .and_then(|token| token.split_once('('))
+        else {
+            found.extend(px(token));
+            continue;
+        };
+        let arguments = top_level(inside, &[',']);
+        match function {
+            "minmax" => found.extend(arguments.first().and_then(|floor| px(floor))),
+            "repeat" => found.extend(
+                arguments
+                    .iter()
+                    .skip(1)
+                    .flat_map(|track| fixed_lengths(track)),
+            ),
+            _ => {}
+        }
     }
-    if value.contains("minmax(") {
-        return found;
-    }
-    if ["min(", "clamp(", "calc(", "var("]
-        .iter()
-        .any(|function| value.contains(function))
-    {
-        return found;
-    }
-    found.extend(value.split_whitespace().filter_map(px));
     found
+}
+
+/// The pieces of a value between separators that are outside any parentheses.
+fn top_level<'a>(value: &'a str, separators: &[char]) -> Vec<&'a str> {
+    let mut pieces = Vec::new();
+    let mut depth = 0;
+    let mut start = 0;
+    for (index, character) in value.char_indices() {
+        match character {
+            '(' => depth += 1,
+            ')' => depth -= 1,
+            _ if depth == 0 && separators.contains(&character) => {
+                pieces.push(value[start..index].trim());
+                start = index + character.len_utf8();
+            }
+            _ => {}
+        }
+    }
+    pieces.push(value[start..].trim());
+    pieces.retain(|piece| !piece.is_empty());
+    pieces
 }
 
 #[test]
@@ -1095,7 +1143,13 @@ fn the_stylesheet_reader_reads_rules_media_and_lengths() {
     );
     assert_eq!(fixed_lengths("400px"), [400.0]);
     assert_eq!(fixed_lengths("1 1 16rem"), [256.0]);
-    assert_eq!(fixed_lengths("2.75rem minmax(0, 1fr)"), Vec::<f64>::new());
+    assert_eq!(fixed_lengths("2.75rem minmax(0, 1fr)"), [44.0]);
+    assert_eq!(fixed_lengths("500px minmax(0, 1fr)"), [500.0]);
+    assert_eq!(
+        fixed_lengths("calc(var(--n) * 10rem) minmax(20px, 1fr)"),
+        [20.0]
+    );
+    assert_eq!(fixed_lengths("0 0 0 3.75rem"), [60.0]);
     assert_eq!(
         fixed_lengths("repeat(auto-fit, minmax(140px, 1fr))"),
         [140.0]
