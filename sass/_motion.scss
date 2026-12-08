@@ -1,0 +1,56 @@
+// The motion layer, on every page: the styles static/js/motion.js switches on. The script puts
+// .js-motion on <html> and the .motion-* classes on what it moves, so without the script nothing
+// here applies and every page shows in full. Every rule sits inside the "no reduce motion" query:
+// with "reduce motion" there is no animation and nothing is hidden.
+
+// How long and how the layer moves: the one place these values live.
+:root {
+  // Fast in, long settle.
+  --motion-ease-out: cubic-bezier(0.19, 1, 0.22, 1);
+  // A letter of the Hero name: its rise, and the wait between two letters.
+  --motion-letter-duration: 0.9s;
+  --motion-letter-stagger: 40ms;
+  --motion-letter-rise: 0.35em;
+  // A section or a card: its fade and rise, and the wait between two cards of a row.
+  --motion-reveal-duration: 0.8s;
+  --motion-reveal-stagger: 80ms;
+  --motion-reveal-rise: var(--space-5);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  // The Hero name, letter by letter. The hidden start is the animation's own first frame
+  // (fill-mode backwards), so a letter always ends in place.
+  .js-motion .motion-word {
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  .js-motion .motion-letter {
+    display: inline-block;
+    animation: motion-letter-in var(--motion-letter-duration) var(--motion-ease-out) backwards;
+    animation-delay: calc(var(--motion-i, 0) * var(--motion-letter-stagger));
+  }
+
+  @keyframes motion-letter-in {
+    from {
+      opacity: 0;
+      transform: translateY(var(--motion-letter-rise));
+    }
+  }
+
+  // Sections and cards: up and in, once, when the script sees them scroll into view. Only the
+  // wait is styled as hidden, and it starts at once (no fade out below the screen). Once in, an
+  // element is back on the page's own values, so its own opacity and transform are never
+  // overridden (the rise uses `translate`, not `transform`).
+  .js-motion .motion-reveal:not(.motion-in) {
+    opacity: 0;
+    translate: 0 var(--motion-reveal-rise);
+  }
+
+  .js-motion .motion-reveal.motion-in {
+    transition:
+      opacity var(--motion-reveal-duration) ease,
+      translate var(--motion-reveal-duration) var(--motion-ease-out);
+    transition-delay: calc(var(--motion-i, 0) * var(--motion-reveal-stagger));
+  }
+}

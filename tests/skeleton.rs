@@ -368,6 +368,187 @@ fn pages_load_no_inline_script_and_nothing_from_other_hosts() {
     }
 }
 
+/// The motion layer's script is on every page: one file served by the site, deferred.
+#[test]
+fn every_page_loads_the_motion_script() {
+    for page in every_html_page(site()) {
+        let scripts: Vec<String> = page
+            .attributes("head script[defer]", "src")
+            .into_iter()
+            .filter(|src| src.contains("/js/motion.js"))
+            .collect();
+        assert_eq!(scripts.len(), 1, "motion.js on {:?}", page.path());
+        assert!(
+            scripts[0].starts_with(&format!("{SUB_PATH_BASE_URL}/js/motion.js")),
+            "{} on {:?} is not served by the site itself",
+            scripts[0],
+            page.path()
+        );
+    }
+}
+
+/// With JavaScript off, or with "reduce motion", the motion layer hides and moves nothing: every
+/// one of its rules needs the class the script puts on `<html>` and sits inside the "no reduce
+/// motion" query. The Hero video and the Wheel are never among them.
+#[test]
+fn the_motion_styles_need_the_script_and_no_reduce_motion() {
+    let css = site().file("main.css");
+    let mut hiding = 0;
+    let mut moving = 0;
+    for (selector, declarations, inside) in css_rules(&css) {
+        let keyframes = selector.starts_with("@keyframes motion-");
+        if !keyframes && !selector.contains(".motion-") && !selector.contains(".js-motion") {
+            continue;
+        }
+        assert!(
+            inside
+                .iter()
+                .any(|at| at.starts_with("@media") && at.contains(MOTION_ALLOWED)),
+            "{selector} is outside the \"no reduce motion\" query"
+        );
+        if keyframes {
+            continue;
+        }
+        for part in selector.split(',') {
+            assert!(
+                part.trim().starts_with(".js-motion "),
+                "{part} applies without the motion script"
+            );
+            assert!(
+                !part.contains(".hero__video") && !part.contains(".wheel"),
+                "{part} touches the Hero video or the Wheel"
+            );
+        }
+        hiding += usize::from(declarations.contains("opacity:0"));
+        moving += usize::from(
+            declarations.contains("animation:") || declarations.contains("transition:"),
+        );
+    }
+    assert!(
+        hiding > 0,
+        "the reveal's hidden start state is in the stylesheet"
+    );
+    assert!(moving >= 2, "the letters and the reveals move");
+    // The hidden start state of a letter is the first frame of its animation, declared with it.
+    let (_, _, inside) = css_rules(&css)
+        .into_iter()
+        .find(|(selector, _, inside)| {
+            selector == "from" && inside.iter().any(|at| at == "@keyframes motion-letter-in")
+        })
+        .expect("the letters' animation");
+    assert!(inside.iter().any(|at| at.contains(MOTION_ALLOWED)));
+    // Durations and easings are custom properties, declared once.
+    for name in [
+        "--motion-ease-out",
+        "--motion-letter-duration",
+        "--motion-letter-stagger",
+        "--motion-reveal-duration",
+        "--motion-reveal-stagger",
+    ] {
+        assert_eq!(css.matches(&format!("{name}:")).count(), 1, "{name}");
+    }
+}
+
+/// The script stands down with "reduce motion" before it changes anything, stays small and
+/// loads nothing.
+#[test]
+fn the_motion_script_is_small_and_does_nothing_with_reduce_motion() {
+    let script = site().file("js/motion.js");
+    let stands_down = script
+        .find("(prefers-reduced-motion: reduce)\").matches) return;")
+        .expect("the script returns at once with \"reduce motion\"");
+    for change in ["classList", "setAttribute", "createElement", "style."] {
+        let first = script.find(change).unwrap_or(usize::MAX);
+        assert!(
+            stands_down < first,
+            "{change} before the reduce-motion check"
+        );
+    }
+    assert!(script.contains("IntersectionObserver"));
+    assert!(script.contains("classList.add(\"js-motion\")"));
+    assert!(script.contains("aria-label") && script.contains("\"aria-hidden\", \"true\""));
+    assert!(
+        script.lines().count() <= 150,
+        "motion.js is {} lines long",
+        script.lines().count()
+    );
+    for loading in ["import", "require(", "fetch(", "http", "<script", "eval("] {
+        assert!(!script.contains(loading), "{loading} in motion.js");
+    }
+}
+
+/// The effects of the motion demo that were left out for good: the intro curtain, the custom
+/// cursor, the marquee, the grain, the page wipe, the magnetic buttons, the tilting cards and
+/// its progress bar.
+#[test]
+fn none_of_the_dropped_effects_is_present() {
+    let css = site().file("main.css");
+    let script = site().file("js/motion.js");
+    for dropped in [
+        ".intro",
+        ".cursor",
+        "has-cursor",
+        ".marquee",
+        ".grain",
+        "@keyframes grain",
+        "view-transition",
+        "page-out",
+        "is-magnetic",
+        "is-tilting",
+    ] {
+        assert!(!css.contains(dropped), "{dropped} is in the stylesheet");
+    }
+    // The script's own comments name none of them either, so the whole file is searched.
+    for dropped in [
+        "intro",
+        "cursor",
+        "marquee",
+        "grain",
+        "magnetic",
+        "tilt",
+        "scroll-progress",
+        "sessionStorage",
+        "pointermove",
+        "scroll\"",
+    ] {
+        assert!(!script.contains(dropped), "{dropped} is in motion.js");
+    }
+}
+
+/// The media query every motion rule sits in, as the built stylesheet spells it.
+const MOTION_ALLOWED: &str = "(prefers-reduced-motion: no-preference)";
+
+/// Every rule of the stylesheet: its selector (or at-rule), its declarations when it holds any
+/// directly, and the at-rules and rules it sits inside, outermost first.
+fn css_rules(css: &str) -> Vec<(String, String, Vec<String>)> {
+    let mut rules: Vec<(String, String, Vec<String>)> = Vec::new();
+    let mut open: Vec<usize> = Vec::new();
+    let mut start = 0;
+    for (at, character) in css.char_indices() {
+        match character {
+            '{' => {
+                let inside = open.iter().map(|&rule| rules[rule].0.clone()).collect();
+                open.push(rules.len());
+                rules.push((css[start..at].trim().to_owned(), String::new(), inside));
+                start = at + 1;
+            }
+            '}' => {
+                let rule = open.pop().expect("a closing brace closes a rule");
+                rules[rule].1.push_str(css[start..at].trim());
+                start = at + 1;
+            }
+            ';' => {
+                if let Some(&rule) = open.last() {
+                    rules[rule].1.push_str(css[start..=at].trim());
+                }
+                start = at + 1;
+            }
+            _ => {}
+        }
+    }
+    rules
+}
+
 /// Internal links and assets follow the one base URL setting: under a sub-path and at the root.
 #[test]
 fn internal_links_follow_the_base_url() {

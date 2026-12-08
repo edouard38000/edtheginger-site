@@ -8,6 +8,8 @@
   <meta name="description" content="{% block description %}{{ config.description }}{% endblock description %}">
   <link rel="preload" href="{{ get_url(path='fonts/Montserrat-Black.ttf') }}" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="{{ get_url(path='main.css', cachebust=true) }}">
+  {#- The motion layer (static/js/motion.js): extra on every page, nothing depends on it. #}
+  <script src="{{ get_url(path='js/motion.js', cachebust=true) }}" defer></script>
   {% block head %}{% endblock head %}
 </head>
 <body class="{% block body_class %}{% endblock body_class %}">
