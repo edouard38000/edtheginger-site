@@ -22,7 +22,8 @@
   margin: 0 0 18px;
   padding: 4px 10px;
   background: var(--color-yellow);
-  border-radius: 4px;
+  border-radius: var(--radius);
+  color: var(--color-on-yellow);
   box-shadow: 0 1px 0 rgb(25 25 25 / 18%);
   font-family: var(--font-display);
   font-weight: 700;
@@ -49,7 +50,7 @@
   h1 span {
     padding: 8px 14px;
     background: var(--color-orange);
-    border-radius: 6px;
+    border-radius: var(--radius);
     color: var(--color-yellow);
   }
 
@@ -86,13 +87,13 @@
 }
 
 .tally__real {
-  border-radius: 6px 0 0 6px;
+  border-radius: var(--radius);
   color: var(--color-yellow);
 }
 
 .tally__bs {
   border-left: 2px solid var(--color-background);
-  border-radius: 0 6px 6px 0;
+  border-radius: var(--radius);
   color: #fff;
 }
 
@@ -114,9 +115,9 @@
   gap: 14px;
   margin-bottom: 14px;
   padding: 16px;
-  background: #fff;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 10px;
+  border-radius: var(--radius);
 }
 
 // A strip of tape holding each card of the list.
@@ -146,7 +147,7 @@
   width: 44px;
   height: 44px;
   background: var(--color-orange);
-  border-radius: 50%;
+  border-radius: var(--radius);
   color: #fff;
   font-family: var(--font-display);
   font-weight: 900;
@@ -174,21 +175,25 @@
 }
 
 .real-list__playbook {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--button-height);
   margin-top: 12px;
-  padding: 10px 16px;
+  padding: 0 var(--space-5);
   background: var(--color-orange);
-  border-radius: 6px;
-  color: #fff;
+  border-radius: var(--radius);
+  color: var(--color-on-orange);
   font-family: var(--font-display);
-  font-weight: 900;
-  font-size: 0.9375rem;
+  font-weight: var(--weight-head);
+  font-size: var(--text-button);
+  letter-spacing: var(--tracking-button);
   text-decoration: none;
   text-transform: uppercase;
 }
 
 .real-list__playbook:hover {
-  background: var(--color-charcoal);
+  background: var(--color-display);
+  color: var(--color-canvas);
 }
 
 // The teaser for the next number: muted, waiting to be filled.

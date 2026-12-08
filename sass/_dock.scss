@@ -1,4 +1,5 @@
-// The Dock: the fixed row of links to Instagram, TikTok and the contact email.
+// The Dock: the fixed row of links to Instagram, TikTok and the contact email. Square orange keys
+// on a dark surface with a hairline edge.
 .dock {
   position: fixed;
   left: 0;
@@ -13,14 +14,13 @@
 
 .dock__list {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
   margin: 0;
-  padding: 6px;
+  padding: calc((var(--dock-height) - var(--dock-key)) / 2 - var(--rule-width));
   list-style: none;
-  background: var(--color-pale-fill);
-  border: 1px solid var(--color-border);
-  border-radius: 16px;
-  box-shadow: 0 6px 20px rgb(25 25 25 / 12%);
+  background: var(--color-surface);
+  border: var(--rule-width) solid var(--color-hairline);
+  border-radius: var(--radius);
   pointer-events: auto;
 }
 
@@ -28,18 +28,19 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 11px;
+  width: var(--dock-key);
+  height: var(--dock-key);
+  border-radius: var(--radius);
   background: var(--color-orange);
-  color: var(--color-background);
+  color: var(--color-on-orange);
 }
 
 .dock__link:hover {
-  background: var(--color-charcoal);
+  background: var(--color-display);
+  color: var(--color-canvas);
 }
 
 .dock__icon {
-  width: 24px;
-  height: 24px;
+  width: var(--space-4);
+  height: var(--space-4);
 }

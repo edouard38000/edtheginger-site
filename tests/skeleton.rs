@@ -1,4 +1,5 @@
-//! What every page shares: the four pages, the Dock, the brand tokens, the fonts and the base URL.
+//! What every page shares: the four pages, the Dock, the footer, the cinema dark tokens and their
+//! contrast, the fonts and the base URL.
 //! Page tickets add their checks to their own file (`home.rs`, `real_or_bs.rs`, `playbooks.rs`,
 //! `videos.rs`), not here.
 
@@ -88,21 +89,231 @@ fn the_home_page_links_to_the_three_other_pages() {
 }
 
 #[test]
-fn the_stylesheet_holds_the_brand_tokens() {
-    let css = site().file("main.css").to_lowercase();
-    for (token, value) in [
-        ("--color-background", "#faf8f5"),
+fn the_stylesheet_holds_the_cinema_dark_tokens() {
+    let css = site().file("main.css");
+    for (name, value) in [
+        ("--color-canvas", "#161514"),
+        ("--color-hairline", "#33302d"),
+        ("--color-text", "#c9c4bd"),
+        ("--color-muted", "#969089"),
+        ("--color-display", "#fff"),
         ("--color-orange", "#c63b00"),
         ("--color-yellow", "#ffb926"),
-        ("--color-charcoal", "#191919"),
-        ("--color-muted", "#665f58"),
-        ("--color-border", "#d6cdc3"),
-        ("--color-pale-fill", "#f3f0eb"),
+        ("--radius", "0"),
+        ("--button-height", "50px"),
     ] {
-        let declared =
-            css.contains(&format!("{token}:{value}")) || css.contains(&format!("{token}: {value}"));
-        assert!(declared, "{token} is {value}");
+        assert_eq!(token(&css, name), value, "{name}");
     }
+    for (step, px) in [4, 8, 16, 24, 32, 48, 64, 96, 128].iter().enumerate() {
+        let name = format!("--space-{}", step + 1);
+        assert_eq!(token(&css, &name), format!("{px}px"), "{name}");
+    }
+}
+
+/// Nothing of the cream look is left: none of its colours is in the stylesheet.
+#[test]
+fn no_cream_colour_is_left() {
+    let css = site().file("main.css").to_lowercase();
+    for cream in [
+        "#faf8f5",
+        "#f3f0eb",
+        "#d6cdc3",
+        "#665f58",
+        "#191919",
+        "250 248 245",
+    ] {
+        assert!(!css.contains(cream), "{cream} is still in the stylesheet");
+    }
+}
+
+/// WCAG AA, computed from the token values the visitor's browser gets: 4.5:1 for text, 3:1 for
+/// large display text and for the outlines of controls (the secondary button, the focus ring).
+#[test]
+fn the_colour_pairs_meet_wcag_aa() {
+    let css = site().file("main.css");
+    for (foreground, background, minimum, what) in [
+        ("--color-text", "--color-canvas", 4.5, "body text"),
+        (
+            "--color-text",
+            "--color-surface",
+            4.5,
+            "body text on a panel",
+        ),
+        ("--color-muted", "--color-canvas", 4.5, "muted text"),
+        (
+            "--color-muted",
+            "--color-surface",
+            4.5,
+            "muted text on a panel",
+        ),
+        (
+            "--color-display",
+            "--color-canvas",
+            4.5,
+            "display text, secondary button label",
+        ),
+        ("--color-orange-text", "--color-canvas", 4.5, "links"),
+        (
+            "--color-on-orange",
+            "--color-orange",
+            4.5,
+            "primary button (13px bold)",
+        ),
+        (
+            "--color-display",
+            "--color-canvas",
+            3.0,
+            "secondary button outline",
+        ),
+        (
+            "--color-orange",
+            "--color-canvas",
+            3.0,
+            "orange display type",
+        ),
+        (
+            "--color-on-yellow",
+            "--color-yellow",
+            4.5,
+            "text on a Verdict or the Tally",
+        ),
+        (
+            "--color-focus",
+            "--color-canvas",
+            3.0,
+            "focus ring on the canvas",
+        ),
+        (
+            "--color-focus",
+            "--color-orange",
+            3.0,
+            "focus ring on a primary button",
+        ),
+    ] {
+        let ratio = contrast(
+            colour(&token(&css, foreground)),
+            colour(&token(&css, background)),
+        );
+        assert!(
+            ratio >= minimum,
+            "{what}: {foreground} on {background} is {ratio:.2}:1, under {minimum}:1"
+        );
+    }
+}
+
+#[test]
+fn the_contrast_formula_matches_known_values() {
+    assert!((contrast([0, 0, 0], [255, 255, 255]) - 21.0).abs() < 1e-9);
+    assert!((contrast([119, 119, 119], [255, 255, 255]) - 4.48).abs() < 0.01);
+}
+
+/// Square buttons, and a focus ring on everything the keyboard reaches.
+#[test]
+fn buttons_are_square_and_everything_focusable_has_a_ring() {
+    let css = site().file("main.css");
+    assert!(
+        css.contains(":focus-visible{outline:var(--focus-width) solid var(--color-focus)"),
+        "a focus ring for everything the keyboard reaches"
+    );
+    let button = rule(&css, ".button");
+    for part in [
+        "min-height:var(--button-height)",
+        "border-radius:var(--radius)",
+        "background:var(--color-orange)",
+        "font-size:var(--text-button)",
+        "font-weight:var(--weight-head)",
+        "letter-spacing:var(--tracking-button)",
+        "text-transform:uppercase",
+    ] {
+        assert!(button.contains(part), "{part} in .button: {button}");
+    }
+    assert_eq!(token(&css, "--text-button"), "13px");
+    assert_eq!(token(&css, "--weight-head"), "700");
+    assert_eq!(token(&css, "--tracking-button"), ".1em");
+    // Only the round things stay round: the Wheel's hub, the tool tiles, a crayon number.
+    for found in css.split("border-radius:").skip(1) {
+        let value: String = found
+            .chars()
+            .take_while(|c| *c != ';' && *c != '}')
+            .collect();
+        assert!(
+            ["var(--radius)", "50%", "27%", "inherit"].contains(&value.as_str())
+                || value.starts_with("46% "),
+            "a rounded corner: border-radius:{value}"
+        );
+    }
+}
+
+#[test]
+fn the_footer_is_on_every_page() {
+    for page in every_html_page(site()) {
+        assert_eq!(page.count("footer.site-footer"), 1, "{:?}", page.path());
+        assert_eq!(
+            page.attributes(".site-footer__mail", "href"),
+            ["mailto:edouard@vesara.ai"],
+            "{:?}",
+            page.path()
+        );
+    }
+}
+
+/// The value a custom property is declared with in the stylesheet, `var()` references followed.
+fn token(css: &str, name: &str) -> String {
+    let declaration = format!("{name}:");
+    let at = css
+        .find(&declaration)
+        .unwrap_or_else(|| panic!("{name} is declared in the stylesheet"));
+    let rest = &css[at + declaration.len()..];
+    let value = rest[..rest.find([';', '}']).unwrap()].trim();
+    match value.strip_prefix("var(").and_then(|v| v.strip_suffix(')')) {
+        Some(other) => token(css, other),
+        None => value.to_lowercase(),
+    }
+}
+
+/// The declarations of the first rule with exactly this selector.
+fn rule<'a>(css: &'a str, selector: &str) -> &'a str {
+    let start = css
+        .match_indices(&format!("{selector}{{"))
+        .map(|(at, _)| at)
+        .find(|&at| at == 0 || matches!(css.as_bytes()[at - 1], b'}' | b','))
+        .unwrap_or_else(|| panic!("{selector} has a rule"))
+        + selector.len()
+        + 1;
+    &css[start..start + css[start..].find('}').unwrap()]
+}
+
+/// A `#rgb` or `#rrggbb` colour as its three channels.
+fn colour(hex: &str) -> [u8; 3] {
+    let digits = hex
+        .strip_prefix('#')
+        .unwrap_or_else(|| panic!("{hex} is a hex colour"));
+    let digits: String = match digits.len() {
+        3 => digits.chars().flat_map(|c| [c, c]).collect(),
+        6 => digits.to_owned(),
+        _ => panic!("{hex} is a hex colour"),
+    };
+    let channel = |i: usize| u8::from_str_radix(&digits[i..i + 2], 16).unwrap();
+    [channel(0), channel(2), channel(4)]
+}
+
+/// WCAG 2 relative luminance.
+fn luminance(rgb: [u8; 3]) -> f64 {
+    let linear = |c: u8| {
+        let c = f64::from(c) / 255.0;
+        if c <= 0.039_28 {
+            c / 12.92
+        } else {
+            ((c + 0.055) / 1.055).powf(2.4)
+        }
+    };
+    0.2126 * linear(rgb[0]) + 0.7152 * linear(rgb[1]) + 0.0722 * linear(rgb[2])
+}
+
+/// WCAG 2 contrast ratio, from 1 to 21.
+fn contrast(a: [u8; 3], b: [u8; 3]) -> f64 {
+    let (a, b) = (luminance(a), luminance(b));
+    (a.max(b) + 0.05) / (a.min(b) + 0.05)
 }
 
 #[test]

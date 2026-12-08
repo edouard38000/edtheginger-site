@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
   <title>{% block title %}{{ config.title }}{% endblock title %}</title>
   <meta name="description" content="{% block description %}{{ config.description }}{% endblock description %}">
   <link rel="preload" href="{{ get_url(path='fonts/Montserrat-Black.ttf') }}" as="font" type="font/ttf" crossorigin>
@@ -11,14 +12,50 @@
 </head>
 <body class="{% block body_class %}{% endblock body_class %}">
   <a class="skip-link" href="#main">Skip to content</a>
+  {%- set home_url = get_url(path="@/_index.md") -%}
+  {%- set here = current_url | default(value="") -%}
+  {#- The three pages besides the home page, for the header and the footer. -#}
+  {%- set site_pages = [
+    ["Real or BS", get_url(path="@/real-or-bs.md")],
+    ["Playbooks", get_url(path="@/playbooks/_index.md")],
+    ["Videos", get_url(path="@/videos/_index.md")]
+  ] %}
   {% block header %}
   <header class="site-header">
-    <a class="site-header__title" href="{{ get_url(path='@/_index.md') }}">Edouard the Ginger</a>
+    <a class="site-header__title" href="{{ home_url }}">Edouard the Ginger</a>
+    <nav class="site-header__nav" aria-label="Pages">
+      <ul>
+        {%- for link in site_pages %}
+        <li><a href="{{ link[1] }}"{% if here == link[1] %} aria-current="page"{% endif %}>{{ link[0] }}</a></li>
+        {%- endfor %}
+      </ul>
+    </nav>
   </header>
   {% endblock header %}
   <main id="main">
     {% block content %}{% endblock content %}
   </main>
+  {#- The close of every page: one line to write in, the email, the links, and the name set as
+      large as the screen allows. The social links and the email come from [extra.dock] in
+      config.toml, like the Dock's. -#}
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p class="site-footer__kicker">Seen an AI claim that smells like BS?</p>
+      <a class="site-footer__mail" href="mailto:{{ config.extra.dock.email }}">Send it my way <span aria-hidden="true">&nearr;</span></a>
+      <ul class="site-footer__links">
+        {%- for link in site_pages %}
+        <li><a href="{{ link[1] }}">{{ link[0] }}</a></li>
+        {%- endfor %}
+        <li><a href="{{ config.extra.dock.instagram }}" rel="me noopener">Instagram</a></li>
+        <li><a href="{{ config.extra.dock.tiktok }}" rel="me noopener">TikTok</a></li>
+        <li><a href="#main">Back to top <span aria-hidden="true">&uarr;</span></a></li>
+      </ul>
+    </div>
+    <p class="site-footer__wordmark" aria-hidden="true">
+      <span class="site-footer__line">Edouard</span>
+      <span class="site-footer__line site-footer__line--end">the Ginger</span>
+    </p>
+  </footer>
   {% include "partials/dock.html" %}
 </body>
 </html>

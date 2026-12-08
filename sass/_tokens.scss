@@ -1,18 +1,95 @@
-// Brand tokens, shared by every page as CSS custom properties.
+// The tokens: the one place raw values live. Every page reads them as CSS custom properties.
+// Cinema dark (docs/adr/0002-cinema-dark.md): dark only, one accent, square corners.
 :root {
-  --color-background: #faf8f5;
+  // --- Colours --------------------------------------------------------------
+  // The canvas every page sits on, and the raised surface of panels (the Dock, cards).
+  --color-canvas: #161514;
+  --color-surface: #242220;
+  // Rules between sections and around panels.
+  --color-hairline: #33302d;
+  // Body text, quieter text (captions, notes, labels) and display text (titles, buttons).
+  --color-text: #c9c4bd;
+  --color-muted: #969089;
+  --color-display: #fff;
+  // The one accent. Big type, buttons and bands use it as is; small text on the canvas uses its
+  // lighter tint, which meets WCAG AA there (the pure orange does only for large text).
   --color-orange: #c63b00;
+  --color-orange-text: #ff6a2b;
+  --color-on-orange: #fff;
+  // The second signal, only where a Verdict or the Tally needs it.
   --color-yellow: #ffb926;
-  --color-charcoal: #191919;
-  --color-muted: #665f58;
-  --color-border: #d6cdc3;
-  --color-pale-fill: #f3f0eb;
+  --color-on-yellow: #161514;
+  // The ring round the link or button the keyboard is on.
+  --color-focus: #fff;
 
+  // The old names, kept so every page partial still compiles: each points at its role in the dark
+  // set. New rules use the names above.
+  --color-background: var(--color-canvas);
+  --color-charcoal: var(--color-display);
+  --color-border: var(--color-hairline);
+  --color-pale-fill: var(--color-surface);
+
+  // --- Type -----------------------------------------------------------------
+  // Montserrat Black capitals for display, Montserrat Bold for heads and buttons, the system font
+  // for body text.
   --font-display: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --weight-display: 900;
+  --weight-head: 700;
 
-  --gutter: 16px;
+  // The scale, largest first: the Hero name, the footer wordmark and email, a page title, a
+  // section head, a section number, a card title, the lede, body, small, the button, the label.
+  --text-display: clamp(48px, 13vw, 168px);
+  --text-wordmark: 12.6vw;
+  --text-footer: clamp(36px, 9vw, 96px);
+  --text-title: clamp(34px, 7vw, 72px);
+  --text-head: clamp(24px, 4vw, 40px);
+  --text-number: clamp(40px, 7vw, 72px);
+  --text-card: 17px;
+  --text-lede: 18px;
+  --text-body: 16px;
+  --text-small: 15px;
+  --text-button: 13px;
+  --text-label: 12px;
+
+  --leading-display: 0.86;
+  --leading-wordmark: 0.8;
+  --leading-title: 0.95;
+  --leading-head: 1;
+  --leading-body: 1.5;
+
+  --tracking-display: -0.035em;
+  --tracking-title: -0.025em;
+  --tracking-head: -0.01em;
+  --tracking-button: 0.1em;
+  --tracking-label: 0.08em;
+
+  // --- Spacing: the ladder ----------------------------------------------------
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+  --space-7: 64px;
+  --space-8: 96px;
+  --space-9: 128px;
+
+  // --- Shape ----------------------------------------------------------------
+  // Square corners everywhere.
+  --radius: 0;
+  --rule-width: 1px;
+  --focus-width: 3px;
+  --focus-offset: 3px;
+  --underline-width: 2px;
+  --underline-offset: 0.2em;
+  --button-height: 50px;
+
+  // --- Layout ---------------------------------------------------------------
+  --gutter: var(--space-3);
   --content-width: 72rem;
   --dock-height: 56px;
+  --dock-key: 44px;
   --dock-gap: 12px;
 }
