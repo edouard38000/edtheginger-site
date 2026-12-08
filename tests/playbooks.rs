@@ -412,9 +412,12 @@ fn the_screenshots_are_resized_described_and_lazy() {
 fn the_parts_are_headings_with_the_anchors_the_list_links_to() {
     let page = playbook_page();
     assert_eq!(
-        page.texts(".pb-part h2"),
+        page.texts(".pb-part h2 .pb-part__text"),
         ["Part 1: Start here", "Part 2: Finish"]
     );
+    // The big orange number of each part, in place of the crayon badge.
+    assert_eq!(page.texts(".pb-part h2 > .pb-part__n"), ["01", "02"]);
+    assert_eq!(page.count(".pb-part img"), 0);
     assert_eq!(
         page.attributes("header.pb-part", "id"),
         ["part-1", "part-2"]
@@ -571,9 +574,587 @@ fn screenshots_beside_their_steps_hold_both() {
 }
 
 #[test]
-fn a_subhead_can_take_the_clock_sticker() {
+fn a_subhead_that_names_a_sticker_shows_no_image() {
+    // The Entries still pass icon="check", "lightbulb" or "clock": the heading shows, the crayon
+    // sticker does not.
     let page = playbook_page();
-    let icons = page.attributes("h3.pb-subhead img.pb-subhead__icon", "src");
-    assert_eq!(icons.len(), 2, "lightbulb and clock");
-    assert!(icons[1].contains("processed_images/clock."), "{icons:?}");
+    assert_eq!(page.count(".pb-subhead"), 4);
+    assert_eq!(page.count(".pb-subhead img"), 0);
+}
+
+// --- Cinema dark (ticket 62) --------------------------------------------------------------------
+
+#[test]
+fn every_playbook_on_the_list_has_exactly_one_button() {
+    let page = page_site().page("playbooks/");
+    let cards = page.count(".playbooks__list > li");
+    assert_eq!(cards, fixture_playbooks().len() + 1, "every Playbook");
+    for position in 1..=cards {
+        let card = card(position);
+        assert_eq!(page.count(&format!("{card} a")), 1, "card {position}");
+        assert_eq!(
+            page.count(&format!("{card} a.button")),
+            1,
+            "card {position}"
+        );
+    }
+    // Newest first, numbered from the newest.
+    assert_eq!(
+        page.texts(".playbooks__list > li h2")[0],
+        "Fixture: the \"Field\" Guide"
+    );
+    assert_eq!(
+        page.texts(".playbook-card__number"),
+        (1..=cards).map(|n| format!("{n:02}")).collect::<Vec<_>>()
+    );
+}
+
+#[test]
+fn the_playbooks_list_shows_no_sticker() {
+    // Only covers: no tape, no NEW! pill.
+    let page = page_site().page("playbooks/");
+    assert_eq!(
+        page.count("main img"),
+        page.count("main img.playbook-card__image")
+    );
+}
+
+#[test]
+fn the_reading_bar_is_on_playbook_pages_and_on_no_other_page() {
+    let site = page_site();
+    let mut with_bar = Vec::new();
+    for file in site.html_files() {
+        let bars = Page::from_file(site, &file).count("[data-reading-bar]");
+        assert!(bars <= 1, "{file}: {bars} Reading bars");
+        if bars == 1 {
+            with_bar.push(file);
+        }
+    }
+    assert_eq!(with_bar, [format!("{PAGE_PATH}index.html")]);
+    // Decoration: hidden from screen readers, and it holds the fill the script moves.
+    let page = playbook_page();
+    assert_eq!(
+        page.count(".pb-bar[data-reading-bar][aria-hidden=true] > .pb-bar__fill"),
+        1
+    );
+}
+
+#[test]
+fn the_reading_bar_is_4px_high_empty_without_the_script_and_still_under_reduced_motion() {
+    let css = Css::of(page_site());
+    let bar = css.declarations("", ".pb-bar");
+    assert_eq!(bar.get("position"), Some("fixed"));
+    assert_eq!(bar.get("height"), Some("var(--space-1)"));
+    assert_eq!(token(&css, "--space-1"), "4px");
+    // The fill follows --pb-read, which only the script sets: without it the fill is 0 wide, and
+    // nothing of the page is hidden or waits for it.
+    let fill = css.declarations("", ".pb-bar__fill");
+    assert_eq!(fill.get("transform"), Some("scaleX(var(--pb-read, 0))"));
+    let still = css.declarations("(prefers-reduced-motion: reduce)", ".pb-bar__fill");
+    assert_eq!(still.get("transform"), Some("scaleX(0)"));
+    // The script leaves the bar empty for a reader who asked for reduced motion.
+    let script = page_site().file("js/playbook.js");
+    assert!(script.contains("(prefers-reduced-motion: reduce)"));
+    assert!(script.contains("--pb-read"));
+}
+
+#[test]
+fn the_parts_list_links_to_every_part() {
+    let page = playbook_page();
+    assert_eq!(page.count("article.pb.pb--parts > nav.pb__parts"), 1);
+    let parts = page.attributes("header.pb-part", "id");
+    assert!(!parts.is_empty());
+    let links = page.attributes("nav.pb__parts li > a", "href");
+    assert_eq!(
+        links,
+        parts.iter().map(|id| format!("#{id}")).collect::<Vec<_>>()
+    );
+    assert_eq!(
+        page.texts("nav.pb__parts li > a"),
+        ["01Start here", "02Finish"]
+    );
+    assert_eq!(page.count("nav.pb__parts li"), parts.len());
+}
+
+#[test]
+fn the_parts_list_is_hidden_on_a_phone_and_sticky_from_900px() {
+    let css = Css::of(page_site());
+    assert_eq!(
+        css.declarations("", ".pb__parts").get("display"),
+        Some("none")
+    );
+    let wide = css.declarations("(min-width: 900px)", ".pb__parts");
+    assert_eq!(wide.get("display"), Some("block"));
+    assert_eq!(wide.get("position"), Some("sticky"));
+    assert!(wide.get("top").is_some());
+    // No narrower screen gets the second column.
+    for rule in &css.rules {
+        if rule.selector.contains(".pb__parts") || rule.selector.contains(".pb--parts") {
+            assert!(
+                rule.media.is_empty() || rule.media == "(min-width: 900px)",
+                "{} in @media {}",
+                rule.selector,
+                rule.media
+            );
+        }
+    }
+}
+
+#[test]
+fn no_sticker_is_on_a_playbook_page_except_the_click_here_arrow() {
+    let page = playbook_page();
+    // Every image of the page is a screenshot, a logo of where a prompt goes, or the arrow.
+    let known = page.count(".pb-figure__image, .pb-shot__image")
+        + page.count(".pb-prompt__logo")
+        + page.count(".pb-buttons__click img");
+    assert_eq!(page.count("main img"), known);
+    let arrows = page.attributes(".pb-buttons__click img", "src");
+    assert_eq!(arrows.len(), page.count(".pb-buttons"));
+    for image in page.attributes("main img", "src") {
+        let is_arrow = image.contains("/arrow-click-left.");
+        assert_eq!(arrows.contains(&image), is_arrow, "{image}");
+        for sticker in [
+            "badge-",
+            "speech-bubble",
+            "check.",
+            "clock.",
+            "lightbulb.",
+            "exclamation.",
+            "tape",
+            "pill-",
+        ] {
+            assert!(
+                !image.rsplit('/').next().unwrap().starts_with(sticker),
+                "{image} is a sticker"
+            );
+        }
+    }
+    assert_eq!(page.texts(".pb-buttons__click"), ["CLICK HERE"]);
+    // (Placeholders outside a prompt sit on the canvas: the text tint, not the accent.)
+    let css = Css::of(page_site());
+    assert_eq!(
+        css.declarations("", ".pb-hot").get("color"),
+        Some("var(--color-orange-text)")
+    );
+    assert_eq!(
+        css.declarations("", ".pb-prompt .pb-hot").get("color"),
+        Some("var(--color-orange)")
+    );
+    // The sticker files stay in the site: the PDF playbooks and old links use them.
+    assert!(page_site().has_file("playbooks/stickers/badge-1.png"));
+    assert!(page_site().has_file("playbooks/stickers/speech-bubble.png"));
+}
+
+#[test]
+fn the_title_sits_in_orange_boxes_and_a_prompt_in_a_white_block_with_an_orange_edge() {
+    let css = Css::of(page_site());
+    assert_eq!(playbook_page().count("h1.pb__title > .pb-box"), 1);
+    let title = css.declarations("", ".pb-box");
+    assert_eq!(title.get("background"), Some("var(--color-orange)"));
+    assert_eq!(title.get("color"), Some("var(--color-on-orange)"));
+    assert_eq!(title.get("box-decoration-break"), Some("clone"));
+    let prompt = css.declarations("", ".pb-prompt");
+    assert_eq!(prompt.get("background"), Some("var(--color-display)"));
+    assert_eq!(prompt.get("color"), Some("var(--color-canvas)"));
+    assert_eq!(
+        prompt.get("border-left"),
+        Some("6px solid var(--color-orange)")
+    );
+    assert_eq!(token(&css, "--color-display"), "#fff");
+    // Steps, rows and the body's numbered lists are ruled rows.
+    for selector in [".pb-step", ".pb-row", ".pb__body>ol>li"] {
+        assert_eq!(
+            css.declarations("", selector).get("border-top"),
+            Some("var(--rule-width) solid var(--color-hairline)"),
+            "{selector}"
+        );
+    }
+    let number = css.declarations("", ".pb-part__n");
+    assert_eq!(number.get("color"), Some("var(--color-orange)"));
+    assert_eq!(number.get("font-size"), Some("var(--text-number)"));
+}
+
+// --- Phone layout: a Playbook page on a 360px screen --------------------------------------------
+//
+// Almost every reader opens a Playbook page on a phone. These checks read the built stylesheet,
+// as it applies below every min-width breakpoint, for what would make the page scroll sideways or
+// hard to use at 360px: a fixed width wider than the screen, text that cannot wrap, an image that
+// cannot shrink, a tap target under 44px. (Model: the phone-layout checks of PR 30, which measured
+// the same in a browser.)
+
+/// The narrowest phone a Playbook page is laid out for, and what is left of it between the page
+/// gutters.
+const PHONE: f64 = 360.0;
+
+/// Whether a rule shapes a Playbook page or the Playbooks list.
+fn is_playbook_rule(selector: &str) -> bool {
+    selector.contains(".pb") || selector.contains(".playbook")
+}
+
+#[test]
+fn no_playbook_rule_has_a_fixed_width_wider_than_a_360px_phone() {
+    let css = Css::of(page_site());
+    let gutter = px(&token(&css, "--gutter").replace("var(--space-3)", &token(&css, "--space-3")))
+        .expect("the gutter in px");
+    let room = PHONE - 2.0 * gutter;
+    let mut lengths = 0;
+    for rule in css.rules.iter().filter(|rule| rule.on_a_phone()) {
+        if !is_playbook_rule(&rule.selector) {
+            continue;
+        }
+        for (property, value) in &rule.declarations {
+            // What sets a floor under an element's width, or takes room beside it.
+            let sized = matches!(
+                property.as_str(),
+                "width" | "min-width" | "flex-basis" | "flex" | "grid-template-columns" | "gap"
+            ) || property.starts_with("padding")
+                || property.starts_with("margin");
+            if !sized {
+                continue;
+            }
+            for length in fixed_lengths(value) {
+                lengths += 1;
+                assert!(
+                    length <= room,
+                    "{} {{ {property}: {value} }} needs {length}px of a {room}px column",
+                    rule.selector
+                );
+            }
+        }
+    }
+    assert!(lengths > 10, "only {lengths} Playbook lengths were read");
+}
+
+#[test]
+fn long_prompts_links_and_screenshots_fit_the_phone_instead_of_widening_it() {
+    let css = Css::of(page_site());
+    // A prompt keeps its line breaks but wraps, even one long address with no space in it.
+    let prompt = css.declarations("", ".pb-prompt__text");
+    assert_eq!(prompt.get("white-space"), Some("pre-wrap"));
+    assert_eq!(prompt.get("overflow-wrap"), Some("anywhere"));
+    assert_eq!(prompt.get("min-width"), Some("0"));
+    // Body text breaks long words; every image shrinks to its column.
+    assert_eq!(
+        css.declarations("", "body").get("overflow-wrap"),
+        Some("break-word")
+    );
+    assert_eq!(
+        css.declarations("", "img,svg").get("max-width"),
+        Some("100%")
+    );
+    for image in [".pb-figure__image", ".pb-shot__image"] {
+        assert_eq!(
+            css.declarations("", image).get("width"),
+            Some("100%"),
+            "{image}"
+        );
+    }
+    // Grid and flex children may shrink below their content.
+    for selector in [
+        ".pb__body",
+        ".pb-step__body",
+        ".pb-shot",
+        ".playbooks__item",
+    ] {
+        assert_eq!(
+            css.declarations("", selector).get("min-width"),
+            Some("0"),
+            "{selector}"
+        );
+    }
+    // Phone screenshots: one per row on a phone, up to 280px wide, so what is on them can be read.
+    assert_eq!(
+        css.declarations("", ".pb-shots")
+            .get("grid-template-columns"),
+        Some("minmax(0, 1fr)")
+    );
+    assert_eq!(
+        css.declarations("", ".pb-shot__image").get("max-width"),
+        Some("280px")
+    );
+    // The page is laid out for the device width.
+    assert_eq!(
+        playbook_page().attributes("meta[name=viewport]", "content"),
+        ["width=device-width, initial-scale=1"]
+    );
+}
+
+#[test]
+fn reading_text_is_at_least_16px_and_tap_targets_at_least_44px() {
+    let css = Css::of(page_site());
+    assert_eq!(token(&css, "--text-body"), "16px");
+    assert_eq!(
+        css.declarations("", ".pb").get("font-size"),
+        Some("var(--text-body)")
+    );
+    // What a reader reads keeps the body size (or more): no smaller size is set on it.
+    for selector in [
+        ".pb__body>p",
+        ".pb-step__body",
+        ".pb-row__value",
+        ".pb-note",
+        ".pb-figure__caption",
+        ".pb-prompt__example",
+        ".pb-part__intro p",
+    ] {
+        let rules: Vec<&Rule> = css
+            .rules
+            .iter()
+            .filter(|rule| rule.on_a_phone() && squeeze(&rule.selector) == selector)
+            .collect();
+        assert!(!rules.is_empty(), "{selector} is in the stylesheet");
+        for rule in rules {
+            assert!(
+                rule.declarations
+                    .iter()
+                    .all(|(name, _)| name != "font-size"),
+                "{selector} sets a font-size"
+            );
+        }
+    }
+    assert_eq!(
+        css.declarations("", ".pb-prompt__text").get("font-size"),
+        Some("var(--text-body)")
+    );
+    // Tags (labels, keys, buttons) are short capitals, 13px at the smallest.
+    assert_eq!(token(&css, "--text-button"), "13px");
+    for selector in [".pb-label", ".pb-row__key", ".pb-prompt__copy"] {
+        assert_eq!(
+            css.declarations("", selector).get("font-size"),
+            Some("var(--text-button)"),
+            "{selector}"
+        );
+    }
+    // Tap targets: the back link, the Copy button, a skill's link and the link buttons.
+    assert_eq!(token(&css, "--dock-key"), "44px");
+    assert_eq!(token(&css, "--button-height"), "50px");
+    // A link of the body's list of parts is 18px of text plus 13px above and under it.
+    let part_link = css.declarations("", ".pb__body>ol a");
+    assert_eq!(part_link.get("display"), Some("inline-block"));
+    assert_eq!(part_link.get("padding-block"), Some("13px"));
+    for selector in [".pb__back", ".pb-prompt__copy", ".pb-skill__grab"] {
+        assert_eq!(
+            css.declarations("", selector).get("min-height"),
+            Some("var(--dock-key)"),
+            "{selector}"
+        );
+    }
+    assert_eq!(
+        css.declarations("", ".button").get("min-height"),
+        Some("var(--button-height)")
+    );
+    assert_eq!(playbook_page().count("a.pb-button:not(.button)"), 0);
+}
+
+/// One rule of the built stylesheet: the `@media` condition it sits in (`""` for none), its
+/// selector and its declarations.
+struct Rule {
+    media: String,
+    selector: String,
+    declarations: Vec<(String, String)>,
+}
+
+impl Rule {
+    /// Whether the rule applies on a 360px phone: outside any `@media`, or in one that does not
+    /// ask for a minimum width.
+    fn on_a_phone(&self) -> bool {
+        !self.media.contains("min-width")
+    }
+}
+
+/// The declarations of one selector, by property.
+struct Declarations(Vec<(String, String)>);
+
+impl Declarations {
+    fn get(&self, property: &str) -> Option<&str> {
+        // The last one wins, as in a browser.
+        self.0
+            .iter()
+            .rev()
+            .find(|(name, _)| name == property)
+            .map(|(_, value)| value.as_str())
+    }
+}
+
+/// The built stylesheet, read rule by rule.
+struct Css {
+    rules: Vec<Rule>,
+}
+
+impl Css {
+    fn of(site: &Site) -> Css {
+        let text = site.file("main.css");
+        let mut rules = Vec::new();
+        read_rules(text.trim_start_matches('\u{feff}'), "", &mut rules);
+        assert!(rules.len() > 50, "the stylesheet was read");
+        Css { rules }
+    }
+
+    /// Every declaration of the rules with exactly this selector (or with it in their selector
+    /// list) inside exactly this `@media` condition.
+    fn declarations(&self, media: &str, selector: &str) -> Declarations {
+        let wanted = squeeze(selector);
+        Declarations(
+            self.rules
+                .iter()
+                .filter(|rule| rule.media == media)
+                .filter(|rule| {
+                    squeeze(&rule.selector) == wanted
+                        || rule.selector.split(',').any(|one| squeeze(one) == wanted)
+                })
+                .flat_map(|rule| rule.declarations.clone())
+                .collect(),
+        )
+    }
+}
+
+/// A selector without its optional spaces, so `.a > .b` and `.a>.b` compare equal.
+fn squeeze(selector: &str) -> String {
+    selector
+        .trim()
+        .replace(" > ", ">")
+        .replace(", ", ",")
+        .replace(" + ", "+")
+}
+
+/// Reads `selector { declarations }` blocks, going into `@media` blocks.
+fn read_rules(mut css: &str, media: &str, rules: &mut Vec<Rule>) {
+    while let Some(open) = css.find('{') {
+        let head = css[..open].trim();
+        // The matching closing brace.
+        let mut depth = 0;
+        let mut close = None;
+        for (index, character) in css[open..].char_indices() {
+            match character {
+                '{' => depth += 1,
+                '}' => {
+                    depth -= 1;
+                    if depth == 0 {
+                        close = Some(open + index);
+                        break;
+                    }
+                }
+                _ => {}
+            }
+        }
+        let close = close.expect("balanced braces in main.css");
+        let body = &css[open + 1..close];
+        if let Some(condition) = head.strip_prefix("@media") {
+            read_rules(body, condition.trim(), rules);
+        } else if !head.starts_with('@') {
+            rules.push(Rule {
+                media: media.to_owned(),
+                selector: head.to_owned(),
+                declarations: body
+                    .split(';')
+                    .filter_map(|declaration| {
+                        let (property, value) = declaration.split_once(':')?;
+                        Some((property.trim().to_owned(), value.trim().to_owned()))
+                    })
+                    .collect(),
+            });
+        }
+        css = &css[close + 1..];
+    }
+}
+
+/// The value of a token, e.g. `--space-1`.
+fn token(css: &Css, name: &str) -> String {
+    css.declarations("", ":root")
+        .get(name)
+        .unwrap_or_else(|| panic!("the token {name}"))
+        .to_owned()
+}
+
+/// A length in px: `24px`, or `1.5rem` and `1.5em` at 16px. `None` for anything else.
+fn px(length: &str) -> Option<f64> {
+    let length = length.trim();
+    if let Some(number) = length.strip_suffix("rem").or(length.strip_suffix("em")) {
+        return number.parse::<f64>().ok().map(|n| n * 16.0);
+    }
+    length.strip_suffix("px")?.parse().ok()
+}
+
+/// The lengths a value asks for whatever the screen: every px, rem or em length in it, with the
+/// lower bound of each `minmax()` and the tracks of each `repeat()`. Anything inside `min()`,
+/// `clamp()`, `calc()` or `var()` follows the screen or a token and is left out.
+fn fixed_lengths(value: &str) -> Vec<f64> {
+    let mut found = Vec::new();
+    for token in top_level(value, &[' ', ',']) {
+        let Some((function, inside)) = token
+            .strip_suffix(')')
+            .and_then(|token| token.split_once('('))
+        else {
+            found.extend(px(token));
+            continue;
+        };
+        let arguments = top_level(inside, &[',']);
+        match function {
+            "minmax" => found.extend(arguments.first().and_then(|floor| px(floor))),
+            "repeat" => found.extend(
+                arguments
+                    .iter()
+                    .skip(1)
+                    .flat_map(|track| fixed_lengths(track)),
+            ),
+            _ => {}
+        }
+    }
+    found
+}
+
+/// The pieces of a value between separators that are outside any parentheses.
+fn top_level<'a>(value: &'a str, separators: &[char]) -> Vec<&'a str> {
+    let mut pieces = Vec::new();
+    let mut depth = 0;
+    let mut start = 0;
+    for (index, character) in value.char_indices() {
+        match character {
+            '(' => depth += 1,
+            ')' => depth -= 1,
+            _ if depth == 0 && separators.contains(&character) => {
+                pieces.push(value[start..index].trim());
+                start = index + character.len_utf8();
+            }
+            _ => {}
+        }
+    }
+    pieces.push(value[start..].trim());
+    pieces.retain(|piece| !piece.is_empty());
+    pieces
+}
+
+#[test]
+fn the_stylesheet_reader_reads_rules_media_and_lengths() {
+    let mut rules = Vec::new();
+    read_rules(
+        ".a{width:10px;color:red}@media (min-width: 900px){.b>.c,.d{top:0}}@font-face{src:url(x)}",
+        "",
+        &mut rules,
+    );
+    assert_eq!(rules.len(), 2);
+    assert_eq!(rules[0].declarations[0], ("width".into(), "10px".into()));
+    assert!(rules[0].on_a_phone());
+    assert_eq!(rules[1].media, "(min-width: 900px)");
+    assert!(!rules[1].on_a_phone());
+    let css = Css { rules };
+    assert_eq!(
+        css.declarations("(min-width: 900px)", ".b > .c").get("top"),
+        Some("0")
+    );
+    assert_eq!(fixed_lengths("400px"), [400.0]);
+    assert_eq!(fixed_lengths("1 1 16rem"), [256.0]);
+    assert_eq!(fixed_lengths("2.75rem minmax(0, 1fr)"), [44.0]);
+    assert_eq!(fixed_lengths("500px minmax(0, 1fr)"), [500.0]);
+    assert_eq!(
+        fixed_lengths("calc(var(--n) * 10rem) minmax(20px, 1fr)"),
+        [20.0]
+    );
+    assert_eq!(fixed_lengths("0 0 0 3.75rem"), [60.0]);
+    assert_eq!(
+        fixed_lengths("repeat(auto-fit, minmax(140px, 1fr))"),
+        [140.0]
+    );
+    assert_eq!(fixed_lengths("min(100%, 40rem)"), Vec::<f64>::new());
+    assert_eq!(fixed_lengths("100%"), Vec::<f64>::new());
 }

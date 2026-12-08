@@ -1,6 +1,6 @@
-// Playbooks page. Owned by ticket #4.
-// The playbook look: cream page, title in orange boxes, white cards with a thin border,
-// sticker tags and an orange button. Phone width first: one column, more on wide screens.
+// Playbooks page: every Playbook, newest first, as a poster with its number, its title, what it
+// helps you do and one button. Cinema dark (docs/adr/0002-cinema-dark.md), matching the Playbook
+// rail of the home page. Phone width first: one column, more on wide screens.
 
 .playbooks__sr-only {
   position: absolute;
@@ -14,43 +14,31 @@
   border: 0;
 }
 
+// The head of the page: the title, the tagline in small orange capitals, then a rule.
 .playbooks__header {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  margin-block: 8px 28px;
+  margin-block: var(--space-4) var(--space-5);
+  padding-bottom: var(--space-4);
+  border-bottom: var(--rule-width) solid var(--color-hairline);
 }
 
-// The page title: white capitals in an orange box, like a playbook's first page.
 .playbooks__title {
   margin: 0;
-  padding: 0.14em 0.3em 0.12em;
-  background: var(--color-orange);
-  color: var(--color-on-orange);
-  font-size: clamp(2.25rem, 12vw, 4.5rem);
-  letter-spacing: -0.01em;
-  transform: rotate(-1.5deg);
 }
 
-// The second box: white capitals, set a little to the right of the first.
 .playbooks__tagline {
-  margin: -2px 0 0 12px;
-  padding: 0.4em 0.7em;
-  background: var(--color-orange);
-  color: #fff;
+  margin: var(--space-3) 0 0;
+  color: var(--color-orange-text);
   font-family: var(--font-display);
-  font-weight: 900;
-  font-size: clamp(0.8125rem, 3.6vw, 1.125rem);
-  line-height: 1.15;
-  letter-spacing: 0.02em;
+  font-weight: var(--weight-head);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
-  transform: rotate(0.8deg);
 }
 
 .playbooks__intro {
   max-width: 34rem;
-  margin: 20px 0 0;
-  font-size: 1.0625rem;
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-lede);
 }
 
 .playbooks__empty {
@@ -60,7 +48,7 @@
 .playbooks__list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 28px 24px;
+  gap: var(--space-6) var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -72,88 +60,61 @@
 }
 
 .playbook-card {
-  position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
-  background: var(--color-surface);
-  border: var(--rule-width) solid var(--color-hairline);
-  border-radius: var(--corner-radius);
+  min-width: 0;
 }
 
-// The top of a card: the cover as a taped photo, or an orange title block when there is none.
+// The poster: a 4:5 frame showing the top of the cover (where its title is), the number in an
+// orange box on its top right corner.
 .playbook-card__cover {
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  aspect-ratio: 5 / 4;
-  margin: 12px 12px 0;
-  background: var(--color-canvas);
-  border-radius: var(--corner-radius);
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--color-surface);
 }
 
-// The cover keeps its own shape inside the frame, whatever its proportions.
 .playbook-card__image {
-  position: absolute;
-  inset: 8px 0 0;
-  width: auto;
-  max-width: calc(100% - 48px);
-  height: auto;
-  max-height: calc(100% - 52px);
-  margin: auto;
-  border: 6px solid #fff;
-  box-shadow: 0 4px 14px rgb(25 25 25 / 18%);
-  transform: rotate(-2deg);
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
 }
 
-.playbook-card__tape {
+.playbook-card__number {
   position: absolute;
-  top: -14px;
-  left: 50%;
-  z-index: 1;
-  width: 104px;
-  transform: translateX(-50%) rotate(-3deg);
-  pointer-events: none;
-}
-
-.playbook-card__cover--title {
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-end;
-  gap: 8px;
-  padding: 20px;
+  top: 0;
+  right: 0;
+  padding: var(--space-2) var(--space-3);
   background: var(--color-orange);
+  color: var(--color-on-orange);
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: var(--text-head);
+  line-height: 1;
+  letter-spacing: var(--tracking-head);
 }
 
-.playbook-card__block-label {
-  color: #fff;
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-size: 0.8125rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+// A Playbook with no cover: its title in display capitals on the accent.
+.playbook-card__cover--title {
+  display: flex;
+  align-items: flex-end;
+  padding: var(--space-4);
+  background: var(--color-orange);
 }
 
 .playbook-card__block-title {
   max-width: 100%;
   color: var(--color-on-orange);
   font-family: var(--font-display);
-  font-weight: 900;
-  font-size: clamp(1.75rem, 9vw, 2.5rem);
-  line-height: 1;
+  font-weight: var(--weight-display);
+  font-size: var(--text-head);
+  line-height: var(--leading-head);
+  letter-spacing: var(--tracking-head);
   text-transform: uppercase;
-}
-
-// The crayon "NEW!" pill on the newest Playbook.
-.playbook-card__new {
-  position: absolute;
-  top: -12px;
-  right: 6px;
-  z-index: 2;
-  width: 88px;
-  transform: rotate(8deg);
-  pointer-events: none;
+  overflow-wrap: break-word;
 }
 
 .playbook-card__body {
@@ -161,83 +122,47 @@
   flex: 1;
   flex-direction: column;
   align-items: flex-start;
-  padding: 16px;
+  padding-top: var(--space-3);
 }
 
+// Playbook, Online or PDF, the month: one quiet line of small capitals.
 .playbook-card__tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin: 0 0 12px;
+  gap: 0 var(--space-2);
+  margin: 0 0 var(--space-2);
   padding: 0;
   list-style: none;
-}
-
-// Sticker tags: small pills with a white edge and a soft shadow, each a little askew.
-.playbook-card__tag {
-  padding: 3px 10px;
-  background: var(--color-orange);
-  color: #fff;
-  border: 2px solid #fff;
-  border-radius: var(--corner-radius);
-  box-shadow: 0 1px 4px rgb(25 25 25 / 28%);
+  color: var(--color-muted);
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 0.6875rem;
-  line-height: 1.4;
-  letter-spacing: 0.06em;
+  font-weight: var(--weight-head);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
-  transform: rotate(-2deg);
 }
 
-.playbook-card__tag:nth-child(even) {
-  transform: rotate(1.5deg);
-}
-
-.playbook-card__tag--yellow {
-  background: var(--color-display);
-  color: var(--color-canvas);
-}
-
-.playbook-card__tag--pale {
-  background: var(--color-pale-fill);
-  color: var(--color-charcoal);
+.playbook-card__tag + .playbook-card__tag::before {
+  content: "\00b7";
+  margin-right: var(--space-2);
 }
 
 .playbook-card__title {
-  margin: 0 0 6px;
-  color: var(--color-charcoal);
-  font-size: 1.375rem;
+  margin: 0 0 var(--space-2);
+  font-weight: var(--weight-head);
+  font-size: var(--text-card);
+  line-height: 1.25;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .playbook-card__description {
-  margin: 0 0 16px;
-  color: var(--color-text);
+  margin: 0 0 var(--space-3);
 }
 
+// The one button of a Playbook (.button in the base), as wide as its card, at the card's foot.
 .playbook-card__button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5em;
   align-self: stretch;
-  min-height: var(--button-height);
   margin-top: auto;
-  padding: 0 var(--space-4);
-  background: var(--color-orange);
-  color: var(--color-on-orange);
-  border-radius: var(--corner-radius);
-  font-family: var(--font-display);
-  font-weight: var(--weight-head);
-  font-size: var(--text-button);
-  letter-spacing: var(--tracking-button);
-  text-decoration: none;
-  text-transform: uppercase;
-}
-
-.playbook-card__button:hover {
-  background: var(--color-display);
-  color: var(--color-canvas);
 }
 
 .playbook-card__arrow {
@@ -245,7 +170,7 @@
 }
 
 .playbook-card__button:hover .playbook-card__arrow {
-  transform: translateX(4px);
+  transform: translateX(var(--space-1));
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -263,6 +188,5 @@
 @media (min-width: 1024px) {
   .playbooks__list {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 36px 28px;
   }
 }
