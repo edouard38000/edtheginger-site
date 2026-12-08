@@ -5,9 +5,13 @@ use std::sync::OnceLock;
 
 use site_checks::{Page, Site};
 
-fn page() -> Page {
+fn site() -> &'static Site {
     static SITE: OnceLock<Site> = OnceLock::new();
-    SITE.get_or_init(Site::build).page("real-or-bs/")
+    SITE.get_or_init(Site::build)
+}
+
+fn page() -> Page {
+    site().page("real-or-bs/")
 }
 
 /// How many fixture Video Entries carry this Verdict, read from the Entries themselves.
@@ -193,9 +197,7 @@ fn an_item_links_to_the_page_of_its_playbook_when_the_playbook_is_a_page() {
 
 #[test]
 fn the_404_page_has_one_button_and_it_goes_to_the_home_page() {
-    static SITE: OnceLock<Site> = OnceLock::new();
-    let site = SITE.get_or_init(Site::build);
-    let page = Page::from_file(site, "404.html");
+    let page = Page::from_file(site(), "404.html");
     assert_eq!(page.texts("main h1"), ["Page not found"]);
     assert_eq!(
         page.attributes("main a", "href"),
