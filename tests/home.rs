@@ -1,6 +1,7 @@
-//! The home page, top to bottom: the Hero (video, name, tagline, links), the Wheel (the newest
-//! Videos on a turning wheel), the Playbook shelf, the Ed's Daily slot and My Story (the Poster: lit portrait, beam lines, tool
-//! tiles, captions, title; then the story text or the coming-soon line).
+//! The home page, top to bottom: the Hero (video, links, name, tagline, the one primary button), the
+//! Playbook shelf (the Playbook rail), the Wheel (the newest Videos on a turning wheel), the Ed's
+//! Daily band with its slot, and My Story (the Poster: lit portrait, beam lines, tool tiles,
+//! captions, title; beside it the story text or the coming-soon line).
 //! Built from the fixture Entries: five Videos, and two Playbooks, "Prompt Pack" (2026-01-20, no
 //! cover) and "Inbox Zero" (2026-01-12, with a cover).
 
@@ -43,21 +44,51 @@ fn template() -> String {
 // --- Section order ------------------------------------------------------------------------------
 
 #[test]
-fn the_sections_are_hero_wheel_playbooks_eds_daily_my_story() {
+fn the_sections_are_hero_playbook_shelf_wheel_eds_daily_my_story() {
     let home = home();
     assert_eq!(
         home.count(
-            "main > section.hero + section.wheel[data-slot=wheel] + section.shelf \
-             + .home-slot[data-slot=eds-daily] + section.story"
+            "main > section.hero + section.shelf + section.wheel[data-slot=wheel] \
+             + section.daily + section.story"
         ),
         1,
-        "Hero, the Wheel, the Playbook shelf, the Ed's Daily slot, My Story, in that order"
+        "Hero, the Playbook shelf, the Wheel, Ed's Daily, My Story, in that order"
     );
     assert_eq!(
         home.count("main > *"),
         5,
         "nothing else in the page: {:?}",
         home.attributes("main > *", "class")
+    );
+}
+
+/// Every section under the Hero opens with its number, counted as the sections come.
+#[test]
+fn the_section_heads_are_numbered_in_order() {
+    let home = home();
+    assert_eq!(
+        home.texts(
+            ".shelf .home-head__number, .wheel .home-head__number, .daily .daily__number, \
+             .story .home-head__number"
+        ),
+        ["01", "02", "03", "04"]
+    );
+    assert_eq!(
+        home.texts("main h2:not(.poster__title)"),
+        [
+            "Latest Playbooks",
+            "Latest Videos",
+            "Ed\u{2019}s Daily",
+            "My Story"
+        ],
+        "one heading per numbered section"
+    );
+    assert_eq!(
+        home.count(
+            ".home-head__number:not([aria-hidden=true]), .daily__number:not([aria-hidden=true])"
+        ),
+        0,
+        "the numbers are decoration: screen readers get the headings"
     );
 }
 
@@ -85,15 +116,83 @@ fn the_hero_name_is_the_one_h1_and_real_text() {
     let words: Vec<&str> = title.split_whitespace().collect();
     assert_eq!(words.join(" ").to_uppercase(), "EDOUARD THE GINGER");
     assert_eq!(
-        home.texts(".hero h1 .hero__name"),
+        home.texts(".hero h1 > .hero__name"),
         ["Edouard", "the Ginger"],
-        "EDOUARD left of the centre mark, THE GINGER right of it"
+        "EDOUARD over THE GINGER"
+    );
+    assert_eq!(home.count(".hero h1 > *"), 2, "the name and nothing else");
+    assert_eq!(
+        home.count(".hero svg.hero__mark[aria-hidden=true]"),
+        1,
+        "the brand mark is decoration"
+    );
+}
+
+/// The Hero's one main action: a primary button to the newest Playbook. The fixtures' newest is
+/// "Prompt Pack", a legacy PDF.
+#[test]
+fn the_hero_has_one_primary_button_to_the_newest_playbook() {
+    let home = home();
+    assert_eq!(home.count(".hero .button"), 1, "one button in the Hero");
+    assert_eq!(
+        home.count(".hero a.button:not(.button--secondary)"),
+        1,
+        "and it is the primary one"
     );
     assert_eq!(
-        home.count(
-            ".hero h1 > .hero__name--first + svg.hero__mark[aria-hidden=true] + .hero__name--last"
-        ),
-        1
+        home.count("main .button"),
+        1,
+        "no other button competes with it on the page"
+    );
+    assert_eq!(
+        home.attributes(".hero a.button", "href"),
+        ["https://example.com/playbooks/prompt-pack.pdf"]
+    );
+    assert_eq!(home.attributes(".hero a.button", "rel"), ["external"]);
+    let name = home.texts(".hero a.button").join(" ");
+    let name = name.replace('\u{2192}', "");
+    assert_eq!(
+        name.split_whitespace().collect::<Vec<_>>().join(" "),
+        "Newest Playbook: Prompt Pack (PDF)",
+        "screen readers hear which Playbook it opens"
+    );
+}
+
+/// A Playbook that is a page on the site is opened there, not at its legacy PDF.
+#[test]
+fn the_hero_button_opens_the_page_of_a_playbook_that_has_one() {
+    let page = "+++\ntitle = \"Newest Page\"\ndate = 2026-03-01\n\
+                description = \"Fixture: a Playbook page newer than every other.\"\n+++\n\nIts text.\n";
+    let site = Site::try_build_with(&[("content/playbooks/newest-page.md", page.as_bytes())])
+        .unwrap_or_else(|message| panic!("{message}"));
+    let home = site.page("");
+    assert_eq!(
+        home.attributes(".hero a.button", "href"),
+        [format!("{SUB_PATH_BASE_URL}/playbooks/newest-page/")]
+    );
+    assert_eq!(
+        home.count(".hero a.button[rel]"),
+        0,
+        "a link inside the site"
+    );
+    assert_eq!(
+        home.attributes(".rail__item:first-child a.rail__go", "href"),
+        [format!("{SUB_PATH_BASE_URL}/playbooks/newest-page/")],
+        "the same Playbook leads the rail"
+    );
+}
+
+/// The Hero is full-bleed: the video covers the first screen under a scrim that ends in the canvas.
+#[test]
+fn the_hero_fills_the_first_screen_under_a_scrim() {
+    let css = site().file("main.css");
+    assert!(css_rule(&css, ".hero").contains("min-height:100svh"));
+    assert!(css_rule(&css, ".hero__stage").contains("inset:0"));
+    assert!(css_rule(&css, ".hero__poster img,.hero__video").contains("object-fit:cover"));
+    let scrim = css_rule(&css, ".hero__stage::after");
+    assert!(
+        scrim.contains("linear-gradient(") && scrim.contains("var(--color-canvas)"),
+        "{scrim}"
     );
 }
 
@@ -270,22 +369,6 @@ fn the_tall_hero_is_nine_by_sixteen_and_the_wide_one_sixteen_by_nine() {
     assert_eq!(width * 9, height * 16, "wide poster {width} x {height}");
 }
 
-/// On landscape screens the stage is the full width (16:9), the orientation the sources use.
-#[test]
-fn on_landscape_screens_the_hero_is_full_width() {
-    let css = site().file("main.css");
-    let landscape = css
-        .find("@media (orientation: landscape)")
-        .expect("a landscape rule for the Hero");
-    let rule = &css[landscape..];
-    let rule = &rule[..rule.find('}').unwrap()];
-    assert!(rule.contains(".hero"), "{rule}");
-    assert!(
-        rule.replace(' ', "").contains("--hero-width:100%"),
-        "{rule}"
-    );
-}
-
 /// The Hero video pauses out of view and when the tab is hidden, and picks its file again when
 /// the screen turns: static/js/hero.js, loaded with `defer`.
 #[test]
@@ -348,6 +431,25 @@ fn the_hero_links_go_to_the_three_other_pages() {
 }
 
 // --- The slots ---------------------------------------------------------------------------------
+
+/// Ed's Daily is one band in the accent colour, the only one on the page, and still a slot.
+#[test]
+fn eds_daily_is_one_orange_band_named_by_its_heading() {
+    let home = home();
+    let label = home.attributes("main > section.daily", "aria-labelledby");
+    assert_eq!(label.len(), 1, "the band is labelled");
+    assert_eq!(
+        home.texts(&format!("section.daily h2#{}", label[0])),
+        ["Ed\u{2019}s Daily"]
+    );
+    assert_eq!(
+        home.count("section.daily .home-slot[data-slot=eds-daily]"),
+        1,
+        "the signup's slot is inside the band"
+    );
+    let css = site().file("main.css");
+    assert!(css_rule(&css, ".daily").contains("background:var(--color-orange)"));
+}
 
 #[test]
 fn the_eds_daily_slot_is_empty_for_now() {
@@ -667,8 +769,8 @@ fn only_a_sideways_drag_turns_the_wheel() {
 fn a_card_lifts_on_hover_and_focus_and_the_top_card_on_touch_screens() {
     let css = site().file("main.css");
     assert!(css.contains(
-        ".wheel__slot.is-lifted .wheel__card{box-shadow:0 22px 40px rgba(25,25,25,.28),\
-         0 6px 12px rgba(25,25,25,.18);transform:translateY(-14px) rotate(var(--upright, 0deg)) \
+        ".wheel__slot.is-lifted .wheel__card{box-shadow:0 22px 40px var(--wheel-shade),\
+         0 6px 12px var(--wheel-shade-soft);transform:translateY(-14px) rotate(var(--upright, 0deg)) \
          scale(1.08)}"
     ));
     assert!(
@@ -809,6 +911,11 @@ fn my_story_opens_with_the_poster_then_the_coming_soon_line() {
         1,
         "the heading, the Poster, then the story text"
     );
+    assert_eq!(
+        home.count("section.story > .story__header .home-head__number"),
+        1,
+        "a numbered head"
+    );
     let title = home.texts(".story .poster h2.poster__title").join(" ");
     let words: Vec<&str> = title.split_whitespace().collect();
     assert_eq!(words.join(" ").to_uppercase(), "EDOUARD THE GINGER");
@@ -836,6 +943,26 @@ fn my_story_shows_the_story_once_it_is_written() {
         ["I grew up somewhere. Fixture story."]
     );
     assert_eq!(home.count(".story__text em"), 1, "the story is Markdown");
+}
+
+/// On wide screens the Poster and the story sit side by side; the story's first paragraph is the
+/// statement, set large.
+#[test]
+fn on_wide_screens_the_poster_sits_beside_the_statement() {
+    let css = site().file("main.css");
+    let wide = css
+        .split("@media (min-width: 64rem){")
+        .nth(1)
+        .expect("a block for wide screens");
+    assert!(
+        css_rule(wide, ".story").contains("grid-template-columns:1fr 1fr"),
+        "two columns"
+    );
+    let statement = css_rule(&css, ".story__text>:first-child");
+    assert!(
+        statement.contains("font-size:var(--text-head)"),
+        "{statement}"
+    );
 }
 
 #[test]
@@ -1139,20 +1266,107 @@ fn the_home_page_links_to_the_three_other_pages() {
     }
 }
 
+/// Every image a visitor gets on the home page, by what it is. None is a crayon sticker but the
+/// CLICK HERE arrow under the Hero's button.
+const HOME_IMAGES: &str = ".hero__poster img, img.wheel__still, img.rail__cover, \
+                           img.poster__portrait, .tool__tile img, .hero__click img";
+
 #[test]
-fn stickers_are_decoration_and_come_resized_from_the_site_itself() {
+fn the_only_sticker_on_the_home_page_is_the_click_here_arrow() {
     let home = home();
-    let stickers = home.attributes("img.sticker", "src");
-    assert!(!stickers.is_empty(), "taped-photo and sticker details");
     assert_eq!(
-        home.count("img.sticker"),
-        home.count("img.sticker[alt=''][aria-hidden=true]"),
-        "stickers are hidden from screen readers"
+        home.count("main img"),
+        home.count(HOME_IMAGES),
+        "an image that is none of: the Hero poster, a Wheel still, a rail cover, the portrait, \
+         a tool logo, the CLICK HERE arrow"
     );
-    for sticker in stickers {
-        let file = built_file(&sticker);
-        assert!(file.starts_with("processed_images/"), "{file}");
-        assert!(site().has_file(file), "{file} is in the built site");
+    assert_eq!(home.count("main img.sticker"), 1, "one sticker");
+    let arrow = home.attributes(
+        ".hero .button + .hero__click[aria-hidden=true] > img.sticker[alt='']",
+        "src",
+    );
+    assert_eq!(arrow.len(), 1, "it is the arrow under the Hero's button");
+    assert_eq!(home.texts(".hero__click"), ["CLICK HERE"]);
+    let file = built_file(&arrow[0]);
+    assert!(file.starts_with("processed_images/"), "resized: {file}");
+    assert!(site().has_file(file), "{file} is in the built site");
+
+    // The arrow is the one sticker file the page is built from.
+    let template = template();
+    let stickers: Vec<&str> = template
+        .split('"')
+        .filter(|text| text.ends_with(".png"))
+        .collect();
+    assert_eq!(stickers, ["playbooks/stickers/arrow-click-left.png"]);
+    assert_eq!(
+        home.count(".playbook-card__tape, .playbook-card__new"),
+        0,
+        "no tape, no NEW! pill"
+    );
+}
+
+/// Nothing of the sticker look is left in the home page's styles: no tilted box, no charcoal
+/// shadow, and no colour typed outside the tokens.
+#[test]
+fn the_home_styles_use_the_tokens_and_tilt_nothing() {
+    let sass = std::fs::read_to_string(format!("{ROOT}/sass/pages/_home.scss")).unwrap();
+    for (number, line) in sass.lines().enumerate() {
+        let code = line.split("//").next().unwrap();
+        // "#c63b00" is a colour; "#{...}" (Sass) and "#beam-line" (an id) are not.
+        let hex = code.split('#').skip(1).any(|after| {
+            let digits = after.chars().take_while(char::is_ascii_hexdigit).count();
+            let ends = !after[digits..].starts_with(|c: char| c.is_alphanumeric() || c == '-');
+            [3, 4, 6, 8].contains(&digits) && ends
+        });
+        assert!(
+            !hex && !code.contains("rgb(") && !code.contains("hsl("),
+            "a colour outside the tokens on line {}: {line}",
+            number + 1
+        );
+        assert!(
+            !code.contains("rotate(-1deg)") && !code.contains("rotate(-4deg)"),
+            "a tilted box on line {}: {line}",
+            number + 1
+        );
+    }
+}
+
+/// With JavaScript off nothing is hidden: no section waits for a script to show it, and the two
+/// scripts only add to the page (the Wheel's buttons are the one thing they reveal).
+#[test]
+fn the_page_is_complete_without_javascript() {
+    let home = home();
+    assert_eq!(
+        home.count("main [hidden]"),
+        home.count(".wheel__controls button[hidden]"),
+        "only the Wheel's buttons wait for the script"
+    );
+    assert_eq!(
+        home.count("main noscript"),
+        0,
+        "no second version of the page"
+    );
+    assert_eq!(
+        home.count("main a:not([href]), main a[href=''], main a[href='#']"),
+        0,
+        "every link goes somewhere by itself"
+    );
+    let css = site().file("main.css");
+    for selector in [
+        ".hero__layer",
+        ".rail",
+        ".rail__item",
+        ".daily",
+        ".story",
+        ".home-head",
+    ] {
+        let rule = css_rule(&css, selector);
+        assert!(
+            !rule.contains("opacity:0")
+                && !rule.contains("visibility:hidden")
+                && !rule.contains("display:none"),
+            "{selector} is hidden until a script runs: {rule}"
+        );
     }
 }
 
@@ -1173,31 +1387,38 @@ fn the_playbook_shelf_is_named_by_its_heading() {
 }
 
 #[test]
-fn the_playbook_shelf_lists_every_playbook_newest_first() {
+fn the_rail_lists_every_playbook_newest_first_with_its_number() {
+    let home = home();
+    assert_eq!(home.count("section.shelf > ol.rail > li.rail__item"), 2);
     assert_eq!(
-        home().texts(".shelf .shelf__card-title"),
+        home.texts(".rail .rail__title"),
         ["Prompt Pack", "Inbox Zero"]
     );
+    assert_eq!(home.texts(".rail .rail__number"), ["01", "02"]);
 }
 
 #[test]
-fn each_grab_it_here_button_links_to_the_pdf_of_its_entry() {
+fn each_rail_card_has_one_link_to_the_pdf_of_its_entry() {
     let home = home();
     assert_eq!(
-        home.attributes(".shelf a.playbook-card__button", "href"),
+        home.attributes(".rail__item a", "href"),
         [
             "https://example.com/playbooks/prompt-pack.pdf",
             "https://example.com/playbooks/inbox-zero-playbook.pdf"
-        ]
+        ],
+        "one link per card"
     );
     assert_eq!(
-        home.attributes(".shelf a.playbook-card__button", "rel"),
+        home.attributes(".rail a.rail__go", "rel"),
         ["external", "external"]
     );
     let names: Vec<String> = home
-        .texts(".shelf a.playbook-card__button")
+        .texts(".rail a.rail__go")
         .iter()
-        .map(|text| text.replace('\u{2192}', "").trim().to_owned())
+        .map(|text| {
+            let text = text.replace('\u{2192}', "");
+            text.split_whitespace().collect::<Vec<_>>().join(" ")
+        })
         .collect();
     assert_eq!(
         names,
@@ -1205,15 +1426,15 @@ fn each_grab_it_here_button_links_to_the_pdf_of_its_entry() {
             "Grab it here: the Prompt Pack Playbook (PDF)",
             "Grab it here: the Inbox Zero Playbook (PDF)"
         ],
-        "screen readers hear which Playbook each button grabs"
+        "screen readers hear which Playbook each link grabs"
     );
 }
 
 #[test]
-fn the_shelf_shows_a_cover_or_the_title_block() {
+fn a_rail_card_shows_the_cover_or_a_typographic_poster() {
     let home = home();
     // Inbox Zero has a cover: resized at build time, described, loaded lazily.
-    let covers = ".shelf img.playbook-card__image";
+    let covers = ".rail .rail__poster img.rail__cover";
     assert_eq!(
         home.attributes(covers, "alt"),
         ["Cover of the Inbox Zero Playbook"]
@@ -1222,22 +1443,51 @@ fn the_shelf_shows_a_cover_or_the_title_block() {
     let file = built_file(&home.attributes(covers, "src")[0]).to_owned();
     assert!(file.starts_with("processed_images/"), "{file}");
     assert!(site().has_file(&file), "{file} is in the built site");
-    // Prompt Pack has none: the orange title block, as on the Playbooks page.
+    // Prompt Pack has none: its title set in type, decoration beside the real title under it.
     assert_eq!(
-        home.texts(".shelf .playbook-card__cover--title .playbook-card__block-title"),
+        home.texts(".rail .rail__poster--type[aria-hidden=true] .rail__type-title"),
         ["Prompt Pack"]
     );
+    assert_eq!(home.count(".rail .rail__poster--type img"), 0);
 }
 
+/// One row that scrolls sideways inside itself and snaps card by card, at every width; each poster
+/// is 4:5. A thumb scrolls it, so on touch screens it shows no bar.
 #[test]
-fn the_newest_playbook_on_the_shelf_gets_the_new_pill() {
-    let home = home();
-    assert_eq!(home.count(".shelf .playbook-card__new"), 1);
-    assert_eq!(
-        home.count(".shelf__item:first-child .playbook-card__new"),
-        1,
-        "the pill is on the newest Playbook"
+fn the_rail_scrolls_sideways_and_snaps_per_card() {
+    let css = site().file("main.css");
+    // The compressed stylesheet keeps or drops spaces inside values: compare without them.
+    let css = css.replace(' ', "");
+    let rail = css_rule(&css, ".rail");
+    for part in [
+        "display:flex",
+        "overflow-x:auto",
+        "scroll-snap-type:xmandatory",
+        "scrollbar-width:none",
+    ] {
+        assert!(rail.contains(part), "{part} in .rail: {rail}");
+    }
+    let item = css_rule(&css, ".rail__item");
+    assert!(item.contains("scroll-snap-align:start"), "{item}");
+    assert!(
+        item.contains("flex:00min(72vw,300px)"),
+        "a card is narrower than a 390px screen, so the next one peeks in: {item}"
     );
+    assert!(css_rule(&css, ".rail__poster").contains("aspect-ratio:4/5"));
+    assert!(
+        css_rule(&css, ".rail__go::after").contains("inset:0"),
+        "the link covers the whole card"
+    );
+    for (query, block) in css
+        .split("@media")
+        .skip(1)
+        .map(|media| media.split_once('{').unwrap())
+    {
+        assert!(
+            !block.starts_with(".rail{") || query.contains("hover"),
+            "the rail stays a rail at every width: @media {query}"
+        );
+    }
 }
 
 #[test]
@@ -1273,7 +1523,7 @@ fn the_shelf_shows_at_most_the_six_newest_playbooks() {
         .collect();
     let site = Site::try_build_with(&files).unwrap_or_else(|message| panic!("{message}"));
     assert_eq!(
-        site.page("").texts(".shelf .shelf__card-title"),
+        site.page("").texts(".rail .rail__title"),
         [
             "Extra 05",
             "Extra 04",
@@ -1282,7 +1532,12 @@ fn the_shelf_shows_at_most_the_six_newest_playbooks() {
             "Extra 01",
             "Prompt Pack"
         ],
-        "seven Playbooks, the six newest on the shelf"
+        "seven Playbooks, the six newest on the rail"
+    );
+    assert_eq!(
+        site.page("").attributes(".hero a.button", "href"),
+        ["https://example.com/playbooks/extra-05.pdf"],
+        "the Hero's button follows the newest"
     );
 }
 
@@ -1305,7 +1560,17 @@ fn a_site_with_no_playbooks_has_no_shelf() {
     )
     .unwrap_or_else(|message| panic!("{message}"));
     let home = site.page("");
-    assert_eq!(home.count(".shelf"), 0, "no shelf");
+    assert_eq!(home.count(".shelf, .rail"), 0, "no shelf");
+    assert_eq!(
+        home.count(".hero .button, .hero__click"),
+        0,
+        "no button to nothing"
+    );
+    assert_eq!(
+        home.texts(".home-head__number, .daily__number"),
+        ["01", "02", "03"],
+        "the numbers close up"
+    );
     assert!(
         !home
             .texts("main h2")
@@ -1314,9 +1579,7 @@ fn a_site_with_no_playbooks_has_no_shelf() {
         "no empty heading"
     );
     assert_eq!(
-        home.count(
-            "main > section.hero + section.wheel + .home-slot[data-slot=eds-daily] + section.story"
-        ),
+        home.count("main > section.hero + section.wheel + section.daily + section.story"),
         1,
         "the rest of the page is still there, in order"
     );

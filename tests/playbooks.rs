@@ -466,12 +466,18 @@ fn steps_rows_labels_and_link_buttons_are_shown() {
 fn a_card_links_to_the_page_of_a_page_playbook_and_to_the_pdf_of_a_pdf_only_one() {
     let site = page_site();
     let page_address = format!("{SUB_PATH_BASE_URL}/{PAGE_PATH}");
-    // The Playbooks list only: the home page's own checks (tests/home.rs) cover its Playbook shelf.
-    {
-        let (listing, card) = ("playbooks/", ".playbooks__list > li");
+    // The Playbooks page's cards, and the cards of the Playbook rail on the home page.
+    for (listing, card, link) in [
+        (
+            "playbooks/",
+            ".playbooks__list > li",
+            "a.playbook-card__button",
+        ),
+        ("", ".rail__item", "a.rail__go"),
+    ] {
         let page = site.page(listing);
         // The Playbook page is the newest fixture Playbook, so it comes first.
-        let first = format!("{card}:first-child a.playbook-card__button");
+        let first = format!("{card}:first-child {link}");
         assert_eq!(
             page.attributes(&first, "href"),
             std::slice::from_ref(&page_address),
@@ -489,10 +495,7 @@ fn a_card_links_to_the_page_of_a_page_playbook_and_to_the_pdf_of_a_pdf_only_one(
         );
         // The PDF-only Playbooks keep their PDF button.
         assert_eq!(
-            page.attributes(
-                &format!("{card}:not(:first-child) a.playbook-card__button"),
-                "href"
-            ),
+            page.attributes(&format!("{card}:not(:first-child) {link}"), "href"),
             [
                 "https://example.com/playbooks/prompt-pack.pdf",
                 "https://example.com/playbooks/inbox-zero-playbook.pdf"
@@ -588,7 +591,11 @@ fn every_playbook_on_the_list_has_exactly_one_button() {
     for position in 1..=cards {
         let card = card(position);
         assert_eq!(page.count(&format!("{card} a")), 1, "card {position}");
-        assert_eq!(page.count(&format!("{card} a.button")), 1, "card {position}");
+        assert_eq!(
+            page.count(&format!("{card} a.button")),
+            1,
+            "card {position}"
+        );
     }
     // Newest first, numbered from the newest.
     assert_eq!(
@@ -830,7 +837,12 @@ fn long_prompts_links_and_screenshots_fit_the_phone_instead_of_widening_it() {
         );
     }
     // Grid and flex children may shrink below their content.
-    for selector in [".pb__body", ".pb-step__body", ".pb-shot", ".playbooks__item"] {
+    for selector in [
+        ".pb__body",
+        ".pb-step__body",
+        ".pb-shot",
+        ".playbooks__item",
+    ] {
         assert_eq!(
             css.declarations("", selector).get("min-width"),
             Some("0"),
