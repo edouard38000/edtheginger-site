@@ -1,16 +1,21 @@
-// Videos page. Owned by ticket #5.
-// The base is a grid of covers, one group per Format: phones, and any screen with JavaScript off.
-// static/js/videos.js adds .videos--desktop on wide screens: the Desktop layout.
+// Videos page.
+// The base is a grid of covers, one group per Format under a ruled head: phones, and any screen
+// with JavaScript off. static/js/videos.js adds .videos--desktop on wide screens: the Desktop
+// layout.
+
+.videos__bar {
+  padding-top: var(--space-4);
+}
 
 .videos__bar h1 {
-  margin-bottom: 16px;
+  margin-bottom: var(--space-4);
 }
 
 // The Format links: show one Format at a time.
 .videos__formats ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -19,24 +24,23 @@
 .videos__format-link {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 2px solid var(--color-charcoal);
+  min-height: var(--space-6);
+  padding: 0 var(--space-3);
+  border: var(--rule-width) solid var(--color-hairline);
   border-radius: var(--corner-radius);
-  background: var(--color-background);
-  color: var(--color-charcoal);
+  color: var(--color-display);
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 0.8125rem;
-  line-height: 1.1;
+  font-weight: var(--weight-head);
+  font-size: var(--text-label);
+  line-height: 1.2;
+  letter-spacing: var(--tracking-label);
   text-decoration: none;
   text-transform: uppercase;
 }
 
 .videos__format-link:hover {
-  border-color: var(--color-orange);
-  background: var(--color-orange);
-  color: var(--color-on-orange);
+  border-color: var(--color-display);
+  color: var(--color-display);
 }
 
 // JavaScript off: "All" is the current link as long as no Format is targeted.
@@ -52,7 +56,7 @@
 }
 
 .videos__group {
-  scroll-margin-top: 16px;
+  scroll-margin-top: var(--space-3);
 }
 
 .videos__group[hidden] {
@@ -65,15 +69,15 @@
 }
 
 .videos__group-title {
-  margin: 28px 0 12px;
-  color: var(--color-charcoal);
-  font-size: 1.25rem;
+  margin: var(--space-6) 0 var(--space-4);
+  padding-bottom: var(--space-3);
+  border-bottom: var(--rule-width) solid var(--color-hairline);
 }
 
 .videos__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px 12px;
+  gap: var(--space-5) var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -82,7 +86,7 @@
 @media (min-width: 600px) {
   .videos__grid {
     grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
-    gap: 28px 16px;
+    gap: var(--space-6) var(--space-4);
   }
 }
 
@@ -99,32 +103,31 @@
   width: 100%;
   aspect-ratio: 9 / 16;
   object-fit: cover;
-  border: 1px solid var(--color-border);
+  border: var(--rule-width) solid var(--color-hairline);
   border-radius: var(--corner-radius);
-  background: var(--color-pale-fill);
+  background: var(--color-surface);
 }
 
 .video__title {
-  margin: 8px 0 2px;
-  color: var(--color-charcoal);
-  font-size: 0.9375rem;
-  line-height: 1.15;
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--text-card);
+  line-height: 1.2;
 }
 
 .video__format {
-  margin: 0 0 8px;
+  margin: 0 0 var(--space-3);
   color: var(--color-muted);
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 0.6875rem;
-  letter-spacing: 0.04em;
+  font-weight: var(--weight-head);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
 }
 
 .video__links {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -134,32 +137,16 @@
   flex: 1 1 auto;
 }
 
+// A platform link is a .button as wide as its place.
 .video__link {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--button-height);
-  padding: 0 var(--space-2);
-  border-radius: var(--corner-radius);
-  background: var(--color-orange);
-  color: var(--color-on-orange);
-  font-family: var(--font-display);
-  font-weight: var(--weight-head);
-  font-size: var(--text-button);
-  letter-spacing: var(--tracking-button);
-  text-transform: uppercase;
-  text-decoration: none;
-}
-
-.video__link:hover {
-  background: var(--color-display);
-  color: var(--color-canvas);
+  padding-inline: var(--space-2);
 }
 
 .video__no-link {
   margin: 0;
   color: var(--color-muted);
-  font-size: 0.8125rem;
+  font-size: var(--text-small);
 }
 
 // Added by the script: opens the links of a Video in the Desktop layout.
@@ -181,25 +168,23 @@ body.page-videos:has(.videos--desktop) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px 24px;
-    margin-bottom: 12px;
+    gap: var(--space-2) var(--space-5);
+    margin-bottom: var(--space-3);
+    padding-top: 0;
   }
 
   .videos__bar h1 {
     margin: 0;
-    font-size: 1.75rem;
-  }
-
-  .videos__format-link {
-    min-height: 36px;
+    font-size: var(--text-head);
+    line-height: var(--leading-head);
   }
 
   .videos__stage {
     position: relative;
     min-height: 420px;
-    border: 1px solid var(--color-border);
+    border: var(--rule-width) solid var(--color-hairline);
     border-radius: var(--corner-radius);
-    background: var(--color-pale-fill);
+    background: var(--color-surface);
   }
 
   .videos__wallpaper {
@@ -225,7 +210,7 @@ body.page-videos:has(.videos--desktop) {
     content: "";
     position: absolute;
     inset: 0;
-    background: color-mix(in srgb, var(--color-canvas) 40%, transparent);
+    background: color-mix(in srgb, var(--color-canvas) 55%, transparent);
   }
 
   // The groups stay in the page, in order, but take no room: each Video is placed on the stage.
@@ -234,7 +219,9 @@ body.page-videos:has(.videos--desktop) {
     width: 1px;
     height: 1px;
     margin: 0;
+    padding: 0;
     overflow: hidden;
+    border: 0;
     clip-path: inset(50%);
     white-space: nowrap;
   }
@@ -263,9 +250,7 @@ body.page-videos:has(.videos--desktop) {
   }
 
   .video__cover img {
-    border: 2px solid var(--color-background);
-    border-radius: var(--corner-radius);
-    box-shadow: 0 4px 14px rgb(25 25 25 / 35%);
+    border-color: var(--color-display);
   }
 
   // The whole icon is the target: the cover link when the Video has one link, the button otherwise.
@@ -282,8 +267,8 @@ body.page-videos:has(.videos--desktop) {
 
   .video__cover:focus-visible::after,
   .video__open:focus-visible {
-    outline: 3px solid var(--color-charcoal);
-    outline-offset: 3px;
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-offset);
   }
 
   .video__open {
@@ -299,17 +284,18 @@ body.page-videos:has(.videos--desktop) {
     cursor: pointer;
   }
 
+  // The script counts on two lines of this label fitting in 40px with its gap.
   .video__title {
     display: -webkit-box;
     max-width: 100%;
-    margin: 6px 0 0;
+    margin: var(--space-1) 0 0;
     // No vertical padding: a third line would show through it under the two-line clamp.
-    padding: 0 7px;
+    padding: 0 var(--space-2);
     overflow: hidden;
     border-radius: var(--corner-radius);
     background: color-mix(in srgb, var(--color-canvas) 88%, transparent);
-    font-size: 0.6875rem;
-    line-height: 1.5;
+    font-size: var(--text-label);
+    line-height: 1.4;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     line-clamp: 2;
@@ -322,24 +308,23 @@ body.page-videos:has(.videos--desktop) {
     color: var(--color-on-orange);
   }
 
-  // The card with the Format and the links, beside the icon.
+  // The card with the Format and the links, beside the icon. The script counts on its width.
   .video__card {
     display: none;
     position: absolute;
     top: 0;
-    left: calc(100% - 6px);
+    left: calc(100% - var(--space-2));
     z-index: 2;
     width: 184px;
-    padding: 12px;
-    border: 2px solid var(--color-charcoal);
+    padding: var(--space-3);
+    border: var(--rule-width) solid var(--color-hairline);
     border-radius: var(--corner-radius);
-    background: var(--color-background);
-    box-shadow: 0 10px 28px rgb(25 25 25 / 28%);
+    background: var(--color-canvas);
     text-align: left;
   }
 
   .video--flip .video__card {
-    right: calc(100% - 6px);
+    right: calc(100% - var(--space-2));
     left: auto;
   }
 
