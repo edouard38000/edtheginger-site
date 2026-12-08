@@ -93,7 +93,16 @@
   }
   var revealer = new IntersectionObserver(function (entries) {
     entries.forEach(function (entry) {
-      if (entry.isIntersecting) show(entry.target);
+      if (!entry.isIntersecting) return;
+      var el = entry.target;
+      show(el);
+      // A card brings the rest of its row with it: in a rail that scrolls sideways, the cards
+      // off to the side are in place before the visitor gets to them.
+      if (cards.indexOf(el) < 0) return;
+      Array.prototype.forEach.call(el.parentElement.children, function (other) {
+        var waits = other.classList.contains("motion-reveal") && !other.classList.contains("motion-in");
+        if (waits && other.offsetTop === el.offsetTop) show(other);
+      });
     });
   }, { threshold: 0.01 });
   // The keyboard never lands on something still hidden.
