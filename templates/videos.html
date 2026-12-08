@@ -58,10 +58,10 @@
             {% if links > 0 %}
             <ul class="video__links">
               {% if video.extra.tiktok %}
-              <li><a class="video__link video__link--tiktok" href="{{ video.extra.tiktok | safe }}" rel="noopener" aria-label="Watch {{ video.title }} on TikTok">TikTok</a></li>
+              <li><a class="button video__link video__link--tiktok" href="{{ video.extra.tiktok | safe }}" rel="noopener" aria-label="Watch {{ video.title }} on TikTok">TikTok</a></li>
               {% endif %}
               {% if video.extra.instagram %}
-              <li><a class="video__link video__link--instagram" href="{{ video.extra.instagram | safe }}" rel="noopener" aria-label="Watch {{ video.title }} on Instagram">Instagram</a></li>
+              <li><a class="button video__link video__link--instagram" href="{{ video.extra.instagram | safe }}" rel="noopener" aria-label="Watch {{ video.title }} on Instagram">Instagram</a></li>
               {% endif %}
             </ul>
             {% else %}
