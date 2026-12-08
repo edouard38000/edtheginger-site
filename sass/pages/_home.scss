@@ -143,9 +143,10 @@
     to bottom,
     color-mix(in srgb, var(--color-canvas) 55%, transparent) 0%,
     transparent 22%,
-    transparent 40%,
-    color-mix(in srgb, var(--color-canvas) 70%, transparent) 70%,
-    var(--color-canvas) 96%
+    transparent 30%,
+    color-mix(in srgb, var(--color-canvas) 65%, transparent) 55%,
+    color-mix(in srgb, var(--color-canvas) 88%, transparent) 75%,
+    var(--color-canvas) 94%
   );
   pointer-events: none;
 }
@@ -289,6 +290,7 @@
 
 .rail__item {
   flex: 0 0 min(72vw, 300px);
+  min-width: 0;
   scroll-snap-align: start;
 }
 
@@ -334,6 +336,8 @@
 .rail__number {
   position: absolute;
   z-index: 2;
+  // The card's link is under it: a tap on the number opens the Playbook too.
+  pointer-events: none;
   top: var(--space-2);
   left: var(--space-3);
   color: var(--color-display);
@@ -372,7 +376,7 @@
   line-height: var(--leading-head);
   letter-spacing: var(--tracking-head);
   text-transform: uppercase;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
   hyphens: auto;
 }
 
@@ -1073,6 +1077,11 @@ $wheel-step: math.div(360deg, $wheel-slots);
   .poster {
     --stage-width: calc(var(--poster-height) * 0.72);
     --poster-half: calc((min(100vw, var(--content-width)) - var(--gutter) * 2 - var(--space-6)) / 4);
+  }
+
+  // The title fits the column.
+  .poster__title {
+    font-size: clamp(2.6rem, 5.6vw, 4.75rem);
   }
 
   // The tiles keep the spacing they have on a phone.

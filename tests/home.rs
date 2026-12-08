@@ -1456,11 +1456,13 @@ fn a_rail_card_shows_the_cover_or_a_typographic_poster() {
 #[test]
 fn the_rail_scrolls_sideways_and_snaps_per_card() {
     let css = site().file("main.css");
+    // The compressed stylesheet keeps or drops spaces inside values: compare without them.
+    let css = css.replace(' ', "");
     let rail = css_rule(&css, ".rail");
     for part in [
         "display:flex",
         "overflow-x:auto",
-        "scroll-snap-type:x mandatory",
+        "scroll-snap-type:xmandatory",
         "scrollbar-width:none",
     ] {
         assert!(rail.contains(part), "{part} in .rail: {rail}");
@@ -1468,7 +1470,7 @@ fn the_rail_scrolls_sideways_and_snaps_per_card() {
     let item = css_rule(&css, ".rail__item");
     assert!(item.contains("scroll-snap-align:start"), "{item}");
     assert!(
-        item.contains("flex:0 0 min(72vw, 300px)"),
+        item.contains("flex:00min(72vw,300px)"),
         "a card is narrower than a 390px screen, so the next one peeks in: {item}"
     );
     assert!(css_rule(&css, ".rail__poster").contains("aspect-ratio:4/5"));
@@ -1477,7 +1479,7 @@ fn the_rail_scrolls_sideways_and_snaps_per_card() {
         "the link covers the whole card"
     );
     for (query, block) in css
-        .split("@media ")
+        .split("@media")
         .skip(1)
         .map(|media| media.split_once('{').unwrap())
     {
