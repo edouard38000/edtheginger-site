@@ -1,8 +1,9 @@
 {% extends "base.html" %}
-{# Home page, top to bottom: the Hero, the Wheel, the Playbook shelf, the slot of the Ed's Daily
-   signup, then My Story (opened by the Poster). The shelf and the Poster's count are computed from the
-   Entries; the Hero's files and tagline, the Poster's captions and tools, and My Story's text are held
-   in content/_index.md. #}
+{# Home page, top to bottom: the Hero, the Playbook shelf (the Playbook rail), the Wheel, the Ed's
+   Daily band (the slot of its signup), then My Story (the Poster beside the story). The rail, the
+   Hero's button and the Poster's count are computed from the Entries; the Hero's files and tagline,
+   the Poster's captions and tools, and My Story's text are held in content/_index.md. Every section
+   but the Hero opens with a numbered head (01, 02, ...), counted as the sections come. #}
 {% block body_class %}page-home{% endblock body_class %}
 {# The Hero owns the top of the page, so the shared header is left out here. #}
 {% block header %}{% endblock header %}
@@ -22,11 +23,16 @@
 {%- set real_or_bs_url = get_url(path="@/real-or-bs.md") -%}
 {%- set playbooks_url = get_url(path="@/playbooks/_index.md") -%}
 {%- set videos_url = get_url(path="@/videos/_index.md") -%}
-{#- Crayon stickers from static/home/, resized to twice their shown width. -#}
-{%- set tape = resize_image(path="home/tape-strip.png", width=184, op="fit_width") -%}
-{%- set pill_new = resize_image(path="home/pill-new.png", width=176, op="fit_width") -%}
-{#- The Hero: a video ([extra.hero] in content/_index.md) behind a fixed text layer, EDOUARD | THE
-    GINGER and the tagline, as real text. Two pairs of files: the tall one (9:16) for portrait
+{#- The Playbooks, newest first: the Hero's button opens the first, the rail lists the first six. -#}
+{%- set shelf = playbooks | sort(attribute="date") | reverse -%}
+{#- The one crayon sticker left on the page: the CLICK HERE arrow, resized to twice its shown width. -#}
+{%- set arrow = resize_image(path="playbooks/stickers/arrow-click-left.png", width=64, op="fit_width", format="webp", quality=85) -%}
+{#- The number of the section head being written. -#}
+{%- set_global head = 0 -%}
+{#- The Hero: a video ([extra.hero] in content/_index.md) filling the first screen, behind a text
+    layer: the links to the three other pages at the top; at the foot EDOUARD THE GINGER and the
+    tagline, as real text, then the page's one primary button, to the newest Playbook (its page, or
+    its PDF), with the CLICK HERE arrow under it. No Playbook, no button. Two pairs of files: the tall one (9:16) for portrait
     screens (phones), the wide one (16:9) for landscape screens. Each source matches one orientation
     and "no reduce motion", so the browser downloads only the one it picks, and with "reduce
     motion" no source is chosen and nothing plays, without any script. The tall source comes
@@ -49,22 +55,78 @@
       <source src="{{ get_url(path=hero.wide_video) }}" type="video/mp4" media="(orientation: landscape) and (prefers-reduced-motion: no-preference)">
     </video>
   </div>
-  <div class="hero__layer">
-    <h1 class="hero__title" id="hero-title">
-      <span class="hero__name hero__name--first">Edouard</span>
-      <svg class="hero__mark" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false"><path d="M20 0 C21.5 13 27 18.5 40 20 C27 21.5 21.5 27 20 40 C18.5 27 13 21.5 0 20 C13 18.5 18.5 13 20 0 Z"/></svg>
-      <span class="hero__name hero__name--last">the Ginger</span>
-    </h1>
-    <p class="hero__tagline">{{ section.extra.tagline }}</p>
-  </div>
   <nav class="hero__links" aria-label="Pages">
+    <svg class="hero__mark" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false"><path d="M20 0 C21.5 13 27 18.5 40 20 C27 21.5 21.5 27 20 40 C18.5 27 13 21.5 0 20 C13 18.5 18.5 13 20 0 Z"/></svg>
     <ul>
       <li><a href="{{ real_or_bs_url }}">Real or BS</a></li>
       <li><a href="{{ playbooks_url }}">Playbooks</a></li>
       <li><a href="{{ videos_url }}">Videos</a></li>
     </ul>
   </nav>
+  <div class="hero__layer">
+    <h1 class="hero__title" id="hero-title">
+      <span class="hero__name hero__name--first">Edouard</span>
+      <span class="hero__name hero__name--last">the Ginger</span>
+    </h1>
+    <p class="hero__tagline">{{ section.extra.tagline }}</p>
+    {%- if shelf | length > 0 %}
+    {%- set newest = shelf | first %}
+    <p class="hero__action">
+      {%- if newest.content | trim %}
+      <a class="button hero__button" href="{{ newest.permalink | safe }}">Newest Playbook<span class="playbooks__sr-only">: {{ newest.title }}</span> <span aria-hidden="true">&rarr;</span></a>
+      {%- else %}
+      <a class="button hero__button" href="{{ newest.extra.pdf | safe }}" rel="external">Newest Playbook<span class="playbooks__sr-only">: {{ newest.title }} (PDF)</span> <span aria-hidden="true">&rarr;</span></a>
+      {%- endif %}
+      <span class="hero__click" aria-hidden="true"><img class="sticker" src="{{ arrow.url }}" width="28" height="{{ (arrow.height * 28 / arrow.width) | round | int }}" alt="" decoding="async">CLICK HERE</span>
+    </p>
+    {%- endif %}
+  </div>
 </section>
+
+{#- The Playbook shelf, as the Playbook rail: the newest Playbooks (at most six), newest first, on
+    one row that scrolls sideways and snaps card by card. Each card is a 4:5 poster (the Playbook's
+    cover, or its title set in type when it has none) under a big number, then the title and one
+    link, to its page or to its PDF; the link covers the whole card. No Playbooks, no shelf. #}
+{% if shelf | length > 0 -%}
+<section class="shelf" aria-labelledby="shelf-heading">
+  {%- set_global head = head + 1 %}
+  <header class="home-head shelf__header">
+    <span class="home-head__number" aria-hidden="true">0{{ head }}</span>
+    <div class="home-head__titles">
+      <h2 class="home-head__title shelf__title" id="shelf-heading">Latest Playbooks</h2>
+      <p class="home-head__tagline shelf__tagline">Do it yourself, step by step</p>
+    </div>
+    <a class="home-head__all shelf__all" href="{{ playbooks_url }}">All<span class="playbooks__sr-only"> Playbooks</span> <span aria-hidden="true">&rarr;</span></a>
+  </header>
+  <ol class="rail">
+    {%- for playbook in shelf %}{% if loop.index <= 6 %}
+    <li class="rail__item">
+      <article class="rail__card">
+        {%- if playbook.extra.cover %}
+        {%- set rail_cover = resize_image(path=playbook.extra.cover, width=600, op="fit_width", format="webp", quality=80) %}
+        <div class="rail__poster">
+          <img class="rail__cover" src="{{ rail_cover.url }}" width="{{ rail_cover.width }}" height="{{ rail_cover.height }}" alt="Cover of the {{ playbook.title }} Playbook" loading="lazy" decoding="async">
+          <span class="rail__number" aria-hidden="true">0{{ loop.index }}</span>
+        </div>
+        {%- else %}
+        <div class="rail__poster rail__poster--type" aria-hidden="true">
+          <span class="rail__number">0{{ loop.index }}</span>
+          <span class="rail__type-label">Playbook</span>
+          <span class="rail__type-title">{{ playbook.title }}</span>
+        </div>
+        {%- endif %}
+        <h3 class="rail__title">{{ playbook.title }}</h3>
+        {%- if playbook.content | trim %}
+        <a class="rail__go" href="{{ playbook.permalink | safe }}">Grab it here<span class="playbooks__sr-only">: the {{ playbook.title }} Playbook</span> <span aria-hidden="true">&rarr;</span></a>
+        {%- else %}
+        <a class="rail__go" href="{{ playbook.extra.pdf | safe }}" rel="external">Grab it here<span class="playbooks__sr-only">: the {{ playbook.title }} Playbook (PDF)</span> <span aria-hidden="true">&rarr;</span></a>
+        {%- endif %}
+      </article>
+    </li>
+    {%- endif %}{% endfor %}
+  </ol>
+</section>
+{%- endif %}
 
 {#- The Wheel: the eight newest Videos as tilted cards round the top of a wheel whose hub sits low.
     The rim has sixteen slots (the number is fixed in sass/pages/_home.scss); the Videos fill them
@@ -88,9 +150,13 @@
 {%- set wheel_places = wheel_places | split(pat=",") -%}
 {% if wheel_count > 0 -%}
 <section class="wheel" data-slot="wheel" aria-labelledby="wheel-heading">
-  <header class="wheel__header">
-    <h2 class="wheel__title" id="wheel-heading">Latest Videos</h2>
-    <p class="wheel__tagline">Pick one to watch</p>
+  {%- set_global head = head + 1 %}
+  <header class="home-head wheel__header">
+    <span class="home-head__number" aria-hidden="true">0{{ head }}</span>
+    <div class="home-head__titles">
+      <h2 class="home-head__title wheel__title" id="wheel-heading">Latest Videos</h2>
+      <p class="home-head__tagline wheel__tagline">Pick one to watch</p>
+    </div>
   </header>
   <div class="wheel__stage">
     <div class="wheel__hub" aria-hidden="true">
@@ -136,63 +202,29 @@
 </section>
 {%- endif %}
 
-{#- The Playbook shelf: the newest Playbooks (at most six), each with its cover and its button (to its page, or to its PDF).
-    The cards are the Playbooks page's cards, cut down; a Playbook with no cover gets the title
-    block. No Playbooks, no shelf. #}
-{% if playbooks | length > 0 -%}
-{%- set shelf = playbooks | sort(attribute="date") | reverse -%}
-<section class="shelf" aria-labelledby="shelf-heading">
-  <header class="shelf__header">
-    <h2 class="shelf__title" id="shelf-heading">Latest Playbooks</h2>
-    <p class="shelf__tagline">Do it yourself, step by step</p>
-  </header>
-  <ul class="shelf__list">
-    {%- for playbook in shelf %}{% if loop.index <= 6 %}
-    <li class="shelf__item">
-      <article class="playbook-card shelf__card">
-        {%- if playbook.extra.cover %}
-        {%- set shelf_cover = resize_image(path=playbook.extra.cover, width=480, height=600, op="fit", format="webp", quality=80) %}
-        <div class="playbook-card__cover shelf__cover">
-          <img class="sticker playbook-card__tape" src="{{ tape.url }}" width="104" height="{{ (tape.height * 104 / tape.width) | round | int }}" alt="" aria-hidden="true" decoding="async">
-          <img class="playbook-card__image" src="{{ shelf_cover.url }}" width="{{ shelf_cover.width }}" height="{{ shelf_cover.height }}" alt="Cover of the {{ playbook.title }} Playbook" loading="lazy" decoding="async">
-        </div>
-        {%- else %}
-        <div class="playbook-card__cover playbook-card__cover--title shelf__cover" aria-hidden="true">
-          <img class="sticker playbook-card__tape" src="{{ tape.url }}" width="104" height="{{ (tape.height * 104 / tape.width) | round | int }}" alt="" aria-hidden="true" decoding="async">
-          <span class="playbook-card__block-label">Playbook</span>
-          <span class="playbook-card__block-title">{{ playbook.title }}</span>
-        </div>
-        {%- endif %}
-        {%- if loop.first and shelf | length > 1 %}
-        <img class="sticker playbook-card__new" src="{{ pill_new.url }}" width="88" height="{{ (pill_new.height * 88 / pill_new.width) | round | int }}" alt="" aria-hidden="true" decoding="async">
-        {%- endif %}
-        <div class="playbook-card__body">
-          <h3 class="playbook-card__title shelf__card-title">{{ playbook.title }}</h3>
-          {%- if playbook.content | trim %}
-          <a class="playbook-card__button" href="{{ playbook.permalink | safe }}">Grab it here<span class="playbooks__sr-only">: the {{ playbook.title }} Playbook</span><span class="playbook-card__arrow" aria-hidden="true">&rarr;</span></a>
-          {%- else %}
-          <a class="playbook-card__button" href="{{ playbook.extra.pdf | safe }}" rel="external">Grab it here<span class="playbooks__sr-only">: the {{ playbook.title }} Playbook (PDF)</span><span class="playbook-card__arrow" aria-hidden="true">&rarr;</span></a>
-          {%- endif %}
-        </div>
-      </article>
-    </li>
-    {%- endif %}{% endfor %}
-  </ul>
-  <a class="shelf__all" href="{{ playbooks_url }}">All Playbooks <span aria-hidden="true">&rarr;</span></a>
+{#- Ed's Daily: one full-width orange band, the only block in the accent colour. Its signup fills
+    the slot inside it (#36); until then the band says what is coming. #}
+{%- set_global head = head + 1 %}
+<section class="daily" aria-labelledby="daily-heading">
+  <div class="daily__inner">
+    <span class="daily__number" aria-hidden="true">0{{ head }}</span>
+    <h2 class="daily__title" id="daily-heading">Ed&rsquo;s Daily</h2>
+    <p class="daily__line">My daily newsletter. The signup opens here soon.</p>
+    <div class="home-slot home-slot--eds-daily" data-slot="eds-daily"></div>
+  </div>
 </section>
-{%- endif %}
 
-{#- The Ed's Daily signup fills this slot (#36). #}
-<div class="home-slot home-slot--eds-daily" data-slot="eds-daily"></div>
-
-{#- My Story: the Poster, then the story (the body of content/_index.md) or, until it is written,
-    the coming-soon line ([extra] story_coming_soon). -#}
+{#- My Story: the Poster and, beside it on wide screens (under it on phones), the story (the body
+    of content/_index.md) or, until it is written, the coming-soon line ([extra]
+    story_coming_soon). Its first paragraph is set large, as a statement. -#}
+{%- set_global head = head + 1 %}
 <section class="story" aria-labelledby="story-heading">
-<header class="story__header">
-  <h2 class="story__title" id="story-heading">My Story</h2>
+<header class="home-head story__header">
+  <span class="home-head__number" aria-hidden="true">0{{ head }}</span>
+  <h2 class="home-head__title story__title" id="story-heading">My Story</h2>
 </header>
 {#- The portrait ([extra] portrait in content/_index.md) fills the Poster; its edges fade into the
-    Poster's background, which continues the image's own dark-to-orange glow. The two white lines
+    canvas. The two white lines
     are the top and bottom edges of the band of light across the eyes ([extra.beam]); they are
     drawn in the image's own pixels, so they sit on the edges of the light at every width. -#}
 {%- set portrait_file = section.extra.portrait -%}

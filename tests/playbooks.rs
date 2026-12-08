@@ -464,13 +464,18 @@ fn steps_rows_labels_and_link_buttons_are_shown() {
 fn a_card_links_to_the_page_of_a_page_playbook_and_to_the_pdf_of_a_pdf_only_one() {
     let site = page_site();
     let page_address = format!("{SUB_PATH_BASE_URL}/{PAGE_PATH}");
-    for (listing, card) in [
-        ("playbooks/", ".playbooks__list > li"),
-        ("", ".shelf__item"),
+    // The Playbooks page's cards, and the cards of the Playbook rail on the home page.
+    for (listing, card, link) in [
+        (
+            "playbooks/",
+            ".playbooks__list > li",
+            "a.playbook-card__button",
+        ),
+        ("", ".rail__item", "a.rail__go"),
     ] {
         let page = site.page(listing);
         // The Playbook page is the newest fixture Playbook, so it comes first.
-        let first = format!("{card}:first-child a.playbook-card__button");
+        let first = format!("{card}:first-child {link}");
         assert_eq!(
             page.attributes(&first, "href"),
             std::slice::from_ref(&page_address),
@@ -488,10 +493,7 @@ fn a_card_links_to_the_page_of_a_page_playbook_and_to_the_pdf_of_a_pdf_only_one(
         );
         // The PDF-only Playbooks keep their PDF button.
         assert_eq!(
-            page.attributes(
-                &format!("{card}:not(:first-child) a.playbook-card__button"),
-                "href"
-            ),
+            page.attributes(&format!("{card}:not(:first-child) {link}"), "href"),
             [
                 "https://example.com/playbooks/prompt-pack.pdf",
                 "https://example.com/playbooks/inbox-zero-playbook.pdf"
