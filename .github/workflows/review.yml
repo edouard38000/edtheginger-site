@@ -1,7 +1,8 @@
 # The review loop (edouard38000/review-loop), pinned at v7. Copied from the
-# caller in review-loop's README. Every job runs on this repo's victus
-# self-hosted runner, which suits a private repo only: before this repo goes
-# public again, see "Where it runs" in review-loop's README.
+# caller in review-loop's README. No `runner` input, so every job runs on
+# GitHub's hosted `ubuntu-latest`: the repo is public, so hosted minutes are
+# free, and a self-hosted runner would run a fork's code ("Where it runs" in
+# review-loop's README).
 # Use `pull_request`, never `pull_request_target`.
 name: Review
 
@@ -13,7 +14,6 @@ jobs:
   review:
     uses: edouard38000/review-loop/.github/workflows/review.yml@v7
     with:
-      runner: '["self-hosted","victus"]'
       # The docs, named one by one. The default `*.md,docs/**` would skip as
       # docs-only a change to the markdown Zola publishes: every file under
       # content/ is a page of the site (Entries, Playbooks, section pages), and

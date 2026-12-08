@@ -24,6 +24,9 @@ That one command checks formatting and lints, runs the Rust test suite (which bu
 the fixture Entries and asserts on the generated pages), checks internal links and builds the real
 site into `public/`. `just serve` previews the real site locally.
 
+Pull requests are reviewed, and merged when clean, by the review loop
+(`.github/workflows/review.yml`, [edouard38000/review-loop](https://github.com/edouard38000/review-loop) v7).
+
 The task runner is a `justfile` and not Rust code because it only chains four commands; `just`
 itself is a Rust tool.
 
