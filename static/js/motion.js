@@ -61,9 +61,12 @@
   // --- Sections and cards, as they scroll into view -----------------------------------------------
   if (!("IntersectionObserver" in window)) return;
 
-  // Sections anywhere in the page; the blocks of an article that has no section of its own (a
+  // Sections (not one inside another: a page may lay its cards out away from their group, and a
+  // hidden group would hide them with it); the blocks of an article that has no section of its own (a
   // Playbook page); and cards: the items of a list that hold an article or a heading.
-  var targets = Array.from(document.querySelectorAll("main section"));
+  var targets = Array.from(document.querySelectorAll("main section")).filter(function (section) {
+    return !section.parentElement.closest("section");
+  });
   document.querySelectorAll("main > article").forEach(function (article) {
     if (article.querySelector("section")) return;
     targets = targets.concat(Array.from(article.querySelectorAll(":scope > * > *")));
@@ -77,21 +80,28 @@
     targets.push(item);
   });
 
+  function show(el) {
+    revealer.unobserve(el);
+    el.classList.add("motion-in");
+    // Once in place it is the page's own element again: its own transitions and transforms.
+    el.addEventListener("transitionend", function done(event) {
+      if (event.target !== el || event.propertyName !== "opacity") return;
+      el.removeEventListener("transitionend", done);
+      el.classList.remove("motion-reveal", "motion-in");
+      el.style.removeProperty("--motion-i");
+    });
+  }
   var revealer = new IntersectionObserver(function (entries) {
     entries.forEach(function (entry) {
-      if (!entry.isIntersecting) return;
-      var el = entry.target;
-      revealer.unobserve(el);
-      el.classList.add("motion-in");
-      // Once in place it is the page's own element again: its own transitions and transforms.
-      el.addEventListener("transitionend", function done(event) {
-        if (event.target !== el || event.propertyName !== "opacity") return;
-        el.removeEventListener("transitionend", done);
-        el.classList.remove("motion-reveal", "motion-in");
-        el.style.removeProperty("--motion-i");
-      });
+      if (entry.isIntersecting) show(entry.target);
     });
-  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.01 });
+  }, { threshold: 0.01 });
+  // The keyboard never lands on something still hidden.
+  document.addEventListener("focusin", function (event) {
+    for (var el = event.target; el && el.closest; el = el.parentElement) {
+      if (el.classList.contains("motion-reveal") && !el.classList.contains("motion-in")) show(el);
+    }
+  });
 
   // Only what starts below the first screen gets the hidden start state: what the visitor already
   // sees never blinks out. Positions are all read before any class is written.

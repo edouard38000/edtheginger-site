@@ -195,15 +195,17 @@ fn there_is_a_way_to_see_one_format_at_a_time() {
 fn nothing_embeds_a_player_and_the_only_script_is_the_sites_own() {
     let page = videos();
     assert_eq!(page.count("iframe, video, audio, embed, object"), 0);
-    let scripts = page.attributes("script", "src");
-    assert_eq!(page.count("script"), 1);
+    // The page's own script, beside the motion layer's (on every page, see skeleton.rs).
+    let own = "script:not([src*='/js/motion.js'])";
+    let scripts = page.attributes(own, "src");
+    assert_eq!(page.count(own), 1);
     assert_eq!(scripts.len(), 1, "the script is a file, not inline");
     assert!(
         scripts[0].starts_with(&format!("{SUB_PATH_BASE_URL}/js/videos.js")),
         "{} is served by the site itself",
         scripts[0]
     );
-    assert_eq!(page.count("script[defer]"), 1);
+    assert_eq!(page.count("script"), page.count("script[defer]"));
     assert!(site().has_file("js/videos.js"));
 }
 

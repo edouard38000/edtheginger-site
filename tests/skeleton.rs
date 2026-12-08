@@ -389,7 +389,7 @@ fn every_page_loads_the_motion_script() {
 
 /// With JavaScript off, or with "reduce motion", the motion layer hides and moves nothing: every
 /// one of its rules needs the class the script puts on `<html>` and sits inside the "no reduce
-/// motion" query. The Hero video and the Wheel are never among them.
+/// motion" query, on a screen (never on paper).
 #[test]
 fn the_motion_styles_need_the_script_and_no_reduce_motion() {
     let css = site().file("main.css");
@@ -403,7 +403,7 @@ fn the_motion_styles_need_the_script_and_no_reduce_motion() {
         assert!(
             inside
                 .iter()
-                .any(|at| at.starts_with("@media") && at.contains(MOTION_ALLOWED)),
+                .any(|at| at.starts_with("@media screen and ") && at.contains(MOTION_ALLOWED)),
             "{selector} is outside the \"no reduce motion\" query"
         );
         if keyframes {
@@ -413,10 +413,6 @@ fn the_motion_styles_need_the_script_and_no_reduce_motion() {
             assert!(
                 part.trim().starts_with(".js-motion "),
                 "{part} applies without the motion script"
-            );
-            assert!(
-                !part.contains(".hero__video") && !part.contains(".wheel"),
-                "{part} touches the Hero video or the Wheel"
             );
         }
         hiding += usize::from(declarations.contains("opacity:0"));
@@ -464,7 +460,10 @@ fn the_motion_script_is_small_and_does_nothing_with_reduce_motion() {
             "{change} before the reduce-motion check"
         );
     }
-    assert!(script.contains("IntersectionObserver"));
+    // The Hero (its video) and the Wheel are never hidden: the script leaves them alone.
+    assert!(script.contains("var KEEP = \".hero, .wheel\";"));
+    assert!(script.contains("!kept(el)"));
+    assert!(script.contains("IntersectionObserver") && script.contains("focusin"));
     assert!(script.contains("classList.add(\"js-motion\")"));
     assert!(script.contains("aria-label") && script.contains("\"aria-hidden\", \"true\""));
     assert!(
@@ -484,18 +483,31 @@ fn the_motion_script_is_small_and_does_nothing_with_reduce_motion() {
 fn none_of_the_dropped_effects_is_present() {
     let css = site().file("main.css");
     let script = site().file("js/motion.js");
+    let selectors: Vec<String> = css_rules(&css).into_iter().map(|rule| rule.0).collect();
     for dropped in [
-        ".intro",
-        ".cursor",
+        "intro",
+        "cursor",
         "has-cursor",
-        ".marquee",
-        ".grain",
-        "@keyframes grain",
-        "view-transition",
-        "page-out",
+        "marquee",
+        "grain",
         "is-magnetic",
         "is-tilting",
     ] {
+        // The class itself or one of its parts (`.intro--out`, `.cursor__dot`), not a class that
+        // only starts the same way.
+        let class = format!(".{dropped}");
+        let found = selectors.iter().any(|selector| {
+            selector.match_indices(&class).any(|(at, _)| {
+                let rest = &selector[at + class.len()..];
+                rest.starts_with("__")
+                    || rest.starts_with("--")
+                    || !rest
+                        .starts_with(|c: char| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+            })
+        });
+        assert!(!found, "{class} is in the stylesheet");
+    }
+    for dropped in ["@keyframes grain", "view-transition", "page-out"] {
         assert!(!css.contains(dropped), "{dropped} is in the stylesheet");
     }
     // The script's own comments name none of them either, so the whole file is searched.

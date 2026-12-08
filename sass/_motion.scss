@@ -17,7 +17,8 @@
   --motion-reveal-rise: var(--space-5);
 }
 
-@media (prefers-reduced-motion: no-preference) {
+// Screen only: on paper nothing scrolls into view, so nothing may wait hidden.
+@media screen and (prefers-reduced-motion: no-preference) {
   // The Hero name, letter by letter. The hidden start is the animation's own first frame
   // (fill-mode backwards), so a letter always ends in place.
   .js-motion .motion-word {
