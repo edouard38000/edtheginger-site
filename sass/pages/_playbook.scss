@@ -128,6 +128,9 @@
 .pb-part {
   margin: var(--space-7) 0 var(--space-3);
   scroll-margin-top: var(--space-4);
+  // A part is where a link of the parts list lands. The motion layer fades it in like any block,
+  // but it must not rise: a jump would stop on the place it rises from, and cut its number off.
+  translate: none !important;
 }
 
 // The part's number, big and orange, then its title in white capitals.

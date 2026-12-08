@@ -700,6 +700,16 @@ fn the_parts_list_is_hidden_on_a_phone_and_sticky_from_900px() {
     }
 }
 
+/// A link of the parts list lands on a part with room above it. The motion layer (skeleton.rs)
+/// fades a part in but must not make it rise: the jump would stop on the place it rises from.
+#[test]
+fn a_part_keeps_its_place_when_the_motion_layer_fades_it_in() {
+    let css = Css::of(page_site());
+    let part = css.declarations("", ".pb-part");
+    assert!(part.get("scroll-margin-top").is_some());
+    assert_eq!(part.get("translate"), Some("none !important"));
+}
+
 #[test]
 fn no_sticker_is_on_a_playbook_page_except_the_click_here_arrow() {
     let page = playbook_page();
