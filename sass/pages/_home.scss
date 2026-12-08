@@ -56,7 +56,7 @@
   overflow: hidden;
   isolation: isolate;
   background: #0b0908;
-  border-radius: var(--radius);
+  border-radius: var(--corner-radius);
   color: var(--hero-ink);
 }
 
@@ -287,7 +287,7 @@ $wheel-step: math.div(360deg, $wheel-slots);
   width: 100%;
   height: 100%;
   overflow: hidden;
-  border-radius: var(--radius);
+  border-radius: var(--corner-radius);
   // Pale while the still loads, so the Wheel never flashes black.
   background: var(--color-pale-fill);
   box-shadow: 0 10px 22px rgb(25 25 25 / 20%), 0 2px 5px rgb(25 25 25 / 14%);
@@ -391,7 +391,7 @@ $wheel-step: math.div(360deg, $wheel-slots);
   height: 44px;
   padding: 0;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border-radius: var(--corner-radius);
   background: var(--color-surface);
   color: var(--color-charcoal);
   cursor: pointer;
@@ -506,7 +506,7 @@ $wheel-step: math.div(360deg, $wheel-slots);
   height: var(--poster-height);
   overflow: hidden;
   isolation: isolate;
-  border-radius: var(--radius);
+  border-radius: var(--corner-radius);
   color: var(--poster-ink);
   // The portrait's own background, continued past its edges: it darkens to the top and warms
   // to burnt orange lower down, then to the black of the jumper, nearly the same across its

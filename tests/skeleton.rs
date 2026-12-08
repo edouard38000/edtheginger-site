@@ -99,7 +99,7 @@ fn the_stylesheet_holds_the_cinema_dark_tokens() {
         ("--color-display", "#fff"),
         ("--color-orange", "#c63b00"),
         ("--color-yellow", "#ffb926"),
-        ("--radius", "0"),
+        ("--corner-radius", "0"),
         ("--button-height", "50px"),
     ] {
         assert_eq!(token(&css, name), value, "{name}");
@@ -120,7 +120,7 @@ fn no_cream_colour_is_left() {
         "#d6cdc3",
         "#665f58",
         "#191919",
-        "250 248 245",
+        "250,248,245",
     ] {
         assert!(!css.contains(cream), "{cream} is still in the stylesheet");
     }
@@ -150,20 +150,20 @@ fn the_colour_pairs_meet_wcag_aa() {
             "--color-display",
             "--color-canvas",
             4.5,
-            "display text, secondary button label",
+            "display text, secondary button label and outline",
         ),
         ("--color-orange-text", "--color-canvas", 4.5, "links"),
+        (
+            "--color-orange-text",
+            "--color-surface",
+            4.5,
+            "links on a panel",
+        ),
         (
             "--color-on-orange",
             "--color-orange",
             4.5,
             "primary button (13px bold)",
-        ),
-        (
-            "--color-display",
-            "--color-canvas",
-            3.0,
-            "secondary button outline",
         ),
         (
             "--color-orange",
@@ -176,6 +176,18 @@ fn the_colour_pairs_meet_wcag_aa() {
             "--color-yellow",
             4.5,
             "text on a Verdict or the Tally",
+        ),
+        (
+            "--color-yellow",
+            "--color-orange",
+            3.0,
+            "the Tally and the Real or BS title (large text)",
+        ),
+        (
+            "--color-muted",
+            "--color-hairline",
+            3.0,
+            "the teaser number on Real or BS (large text)",
         ),
         (
             "--color-focus",
@@ -218,7 +230,7 @@ fn buttons_are_square_and_everything_focusable_has_a_ring() {
     let button = rule(&css, ".button");
     for part in [
         "min-height:var(--button-height)",
-        "border-radius:var(--radius)",
+        "border-radius:var(--corner-radius)",
         "background:var(--color-orange)",
         "font-size:var(--text-button)",
         "font-weight:var(--weight-head)",
@@ -229,7 +241,7 @@ fn buttons_are_square_and_everything_focusable_has_a_ring() {
     }
     assert_eq!(token(&css, "--text-button"), "13px");
     assert_eq!(token(&css, "--weight-head"), "700");
-    assert_eq!(token(&css, "--tracking-button"), ".1em");
+    assert_eq!(token(&css, "--tracking-button"), "0.1em");
     // Only the round things stay round: the Wheel's hub, the tool tiles, a crayon number.
     for found in css.split("border-radius:").skip(1) {
         let value: String = found
@@ -237,7 +249,7 @@ fn buttons_are_square_and_everything_focusable_has_a_ring() {
             .take_while(|c| *c != ';' && *c != '}')
             .collect();
         assert!(
-            ["var(--radius)", "50%", "27%", "inherit"].contains(&value.as_str())
+            ["var(--corner-radius)", "50%", "27%", "inherit"].contains(&value.as_str())
                 || value.starts_with("46% "),
             "a rounded corner: border-radius:{value}"
         );

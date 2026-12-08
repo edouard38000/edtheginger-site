@@ -97,7 +97,7 @@ hr {
   min-height: var(--button-height);
   padding: 0 var(--space-5);
   border: var(--rule-width) solid var(--color-orange);
-  border-radius: var(--radius);
+  border-radius: var(--corner-radius);
   background: var(--color-orange);
   color: var(--color-on-orange);
   font-family: var(--font-display);
@@ -180,6 +180,10 @@ main {
   color: var(--color-canvas);
   font-family: var(--font-display);
   font-weight: var(--weight-head);
+}
+
+.skip-link:hover {
+  color: var(--color-canvas);
 }
 
 .skip-link:focus {

@@ -20,7 +20,7 @@
   list-style: none;
   background: var(--color-surface);
   border: var(--rule-width) solid var(--color-hairline);
-  border-radius: var(--radius);
+  border-radius: var(--corner-radius);
   pointer-events: auto;
 }
 
@@ -30,7 +30,7 @@
   justify-content: center;
   width: var(--dock-key);
   height: var(--dock-key);
-  border-radius: var(--radius);
+  border-radius: var(--corner-radius);
   background: var(--color-orange);
   color: var(--color-on-orange);
 }
