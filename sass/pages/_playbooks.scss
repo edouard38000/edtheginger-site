@@ -21,12 +21,12 @@
   margin-block: 8px 28px;
 }
 
-// The page title: yellow capitals in an orange box, like a playbook's first page.
+// The page title: white capitals in an orange box, like a playbook's first page.
 .playbooks__title {
   margin: 0;
   padding: 0.14em 0.3em 0.12em;
   background: var(--color-orange);
-  color: var(--color-yellow);
+  color: var(--color-on-orange);
   font-size: clamp(2.25rem, 12vw, 4.5rem);
   letter-spacing: -0.01em;
   transform: rotate(-1.5deg);
@@ -76,10 +76,9 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  background: #fff;
-  border: 1px solid var(--color-border);
-  border-radius: 14px;
-  box-shadow: 0 2px 0 var(--color-border);
+  background: var(--color-surface);
+  border: var(--rule-width) solid var(--color-hairline);
+  border-radius: var(--corner-radius);
 }
 
 // The top of a card: the cover as a taped photo, or an orange title block when there is none.
@@ -90,8 +89,8 @@
   justify-content: center;
   aspect-ratio: 5 / 4;
   margin: 12px 12px 0;
-  background: var(--color-pale-fill);
-  border-radius: 8px;
+  background: var(--color-canvas);
+  border-radius: var(--corner-radius);
 }
 
 // The cover keeps its own shape inside the frame, whatever its proportions.
@@ -138,7 +137,7 @@
 
 .playbook-card__block-title {
   max-width: 100%;
-  color: var(--color-yellow);
+  color: var(--color-on-orange);
   font-family: var(--font-display);
   font-weight: 900;
   font-size: clamp(1.75rem, 9vw, 2.5rem);
@@ -180,7 +179,7 @@
   background: var(--color-orange);
   color: #fff;
   border: 2px solid #fff;
-  border-radius: 999px;
+  border-radius: var(--corner-radius);
   box-shadow: 0 1px 4px rgb(25 25 25 / 28%);
   font-family: var(--font-display);
   font-weight: 700;
@@ -196,8 +195,8 @@
 }
 
 .playbook-card__tag--yellow {
-  background: var(--color-yellow);
-  color: var(--color-charcoal);
+  background: var(--color-display);
+  color: var(--color-canvas);
 }
 
 .playbook-card__tag--pale {
@@ -213,7 +212,7 @@
 
 .playbook-card__description {
   margin: 0 0 16px;
-  color: var(--color-charcoal);
+  color: var(--color-text);
 }
 
 .playbook-card__button {
@@ -222,22 +221,23 @@
   justify-content: center;
   gap: 0.5em;
   align-self: stretch;
-  min-height: 48px;
+  min-height: var(--button-height);
   margin-top: auto;
-  padding: 12px 18px;
+  padding: 0 var(--space-4);
   background: var(--color-orange);
-  color: #fff;
-  border-radius: 10px;
+  color: var(--color-on-orange);
+  border-radius: var(--corner-radius);
   font-family: var(--font-display);
-  font-weight: 900;
-  font-size: 1rem;
-  letter-spacing: 0.04em;
+  font-weight: var(--weight-head);
+  font-size: var(--text-button);
+  letter-spacing: var(--tracking-button);
   text-decoration: none;
   text-transform: uppercase;
 }
 
 .playbook-card__button:hover {
-  background: var(--color-charcoal);
+  background: var(--color-display);
+  color: var(--color-canvas);
 }
 
 .playbook-card__arrow {

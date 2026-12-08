@@ -1,4 +1,5 @@
-// Base layout shared by every page. Phone width first.
+// Base layout shared by every page: the dark canvas, the type, links, buttons, the focus ring,
+// the header and the footer. Phone width first. Values come from the tokens only.
 *,
 *::before,
 *::after {
@@ -8,53 +9,117 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  // Dark only: form controls and scrollbars follow.
+  color-scheme: dark;
+  background: var(--color-canvas);
 }
 
 body {
   margin: 0;
-  // Room for the Dock, so it never covers the end of a page.
-  padding-bottom: calc(var(--dock-height) + var(--dock-gap) * 2 + env(safe-area-inset-bottom, 0px));
-  background: var(--color-background);
-  color: var(--color-charcoal);
+  background: var(--color-canvas);
+  color: var(--color-text);
   font-family: var(--font-body);
-  font-size: 1rem;
-  line-height: 1.5;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
 }
 
+// Display: Montserrat Black capitals. Heads under it: Montserrat Bold.
 h1,
 h2,
 h3 {
   margin: 0 0 0.5em;
+  color: var(--color-display);
   font-family: var(--font-display);
-  font-weight: 900;
-  line-height: 1.05;
+  font-weight: var(--weight-display);
+  line-height: var(--leading-head);
   text-transform: uppercase;
 }
 
 h1 {
-  color: var(--color-orange);
-  font-size: clamp(2rem, 9vw, 4rem);
+  font-size: var(--text-title);
+  line-height: var(--leading-title);
+  letter-spacing: var(--tracking-title);
+}
+
+h2 {
+  font-size: var(--text-head);
+  letter-spacing: var(--tracking-head);
+}
+
+h3 {
+  font-weight: var(--weight-head);
 }
 
 p {
   margin: 0 0 1em;
 }
 
+// Links: the accent's text tint, underlined in the accent.
 a {
-  color: var(--color-orange);
-  text-underline-offset: 0.15em;
+  color: var(--color-orange-text);
+  text-decoration-color: var(--color-orange);
+  text-decoration-thickness: var(--underline-width);
+  text-underline-offset: var(--underline-offset);
 }
 
-a:focus-visible {
-  outline: 3px solid var(--color-charcoal);
-  outline-offset: 3px;
+a:hover {
+  color: var(--color-display);
+}
+
+// The focus ring: on every link, button and control the keyboard reaches.
+:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
 }
 
 img,
 svg {
   max-width: 100%;
   height: auto;
+}
+
+hr {
+  height: 0;
+  margin: var(--space-6) 0;
+  border: 0;
+  border-top: var(--rule-width) solid var(--color-hairline);
+}
+
+// Buttons: 50px high, square, Montserrat Bold capitals. The primary one is orange; the secondary
+// one is an outline.
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--button-height);
+  padding: 0 var(--space-5);
+  border: var(--rule-width) solid var(--color-orange);
+  border-radius: var(--corner-radius);
+  background: var(--color-orange);
+  color: var(--color-on-orange);
+  font-family: var(--font-display);
+  font-weight: var(--weight-head);
+  font-size: var(--text-button);
+  line-height: 1.2;
+  letter-spacing: var(--tracking-button);
+  text-decoration: none;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.button:hover {
+  border-color: var(--color-display);
+  background: var(--color-display);
+  color: var(--color-canvas);
+}
+
+.button--secondary {
+  border-color: var(--color-display);
+  background: transparent;
+  color: var(--color-display);
 }
 
 .site-header,
@@ -65,36 +130,158 @@ main {
   padding-inline: var(--gutter);
 }
 
+// The header: the name on the left, the pages on the right, small tracked capitals on a rule.
 .site-header {
-  padding-block: 16px;
-}
-
-.site-header__title {
-  color: var(--color-charcoal);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding-block: var(--space-3);
+  border-bottom: var(--rule-width) solid var(--color-hairline);
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 0.875rem;
-  letter-spacing: 0.04em;
-  text-decoration: none;
+  font-weight: var(--weight-head);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
 }
 
+.site-header a {
+  display: inline-block;
+  padding-block: var(--space-2);
+  color: var(--color-display);
+  text-decoration: none;
+}
+
+.site-header a:hover,
+.site-header a[aria-current="page"] {
+  color: var(--color-orange-text);
+}
+
+.site-header__nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 main {
-  padding-block: 8px 32px;
+  padding-block: var(--space-4) var(--space-5);
 }
 
 .skip-link {
   position: absolute;
   left: var(--gutter);
-  top: -100px;
-  padding: 8px 12px;
-  background: var(--color-charcoal);
-  color: var(--color-background);
+  top: calc(var(--space-9) * -1);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-display);
+  color: var(--color-canvas);
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: var(--weight-head);
+}
+
+.skip-link:hover {
+  color: var(--color-canvas);
 }
 
 .skip-link:focus {
-  top: 8px;
+  top: var(--space-2);
   z-index: 20;
+}
+
+// The footer, the close of every page: a line to write in, the email large, the links, then the
+// name across the full width, with room left under it for the Dock.
+.site-footer {
+  margin-top: var(--space-8);
+  overflow: hidden;
+  border-top: var(--rule-width) solid var(--color-hairline);
+}
+
+.site-footer__inner {
+  width: 100%;
+  max-width: var(--content-width);
+  margin-inline: auto;
+  padding: var(--space-7) var(--gutter) 0;
+}
+
+.site-footer__kicker {
+  margin: 0 0 var(--space-3);
+  color: var(--color-muted);
+  font-family: var(--font-display);
+  font-weight: var(--weight-head);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.site-footer__mail {
+  display: inline-block;
+  color: var(--color-display);
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: var(--text-footer);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+  text-decoration: underline;
+  text-decoration-color: var(--color-orange);
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.12em;
+  text-transform: uppercase;
+}
+
+.site-footer__mail:hover {
+  color: var(--color-orange-text);
+}
+
+.site-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+  margin: var(--space-5) 0 0;
+  padding: var(--space-3) 0 0;
+  border-top: var(--rule-width) solid var(--color-hairline);
+  list-style: none;
+  font-family: var(--font-display);
+  font-weight: var(--weight-head);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.site-footer__links a {
+  display: inline-block;
+  padding-block: var(--space-2);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.site-footer__links a:hover {
+  color: var(--color-orange-text);
+}
+
+// The name, as wide as the screen, cut by the bottom edge. Decorative: hidden from screen readers.
+.site-footer__wordmark {
+  display: grid;
+  margin: var(--space-6) 0 0;
+  padding: 0 var(--gutter) calc(var(--dock-height) + var(--dock-gap) * 2 + env(safe-area-inset-bottom, 0px));
+  color: var(--color-display);
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: var(--text-wordmark);
+  line-height: var(--leading-wordmark);
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+  user-select: none;
+}
+
+.site-footer__line {
+  display: block;
+  padding-block: 0.04em;
+}
+
+.site-footer__line--end {
+  color: var(--color-orange);
+  text-align: right;
 }

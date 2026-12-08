@@ -56,7 +56,7 @@
   overflow: hidden;
   isolation: isolate;
   background: #0b0908;
-  border-radius: 0 0 28px 28px;
+  border-radius: var(--corner-radius);
   color: var(--hero-ink);
 }
 
@@ -287,7 +287,7 @@ $wheel-step: math.div(360deg, $wheel-slots);
   width: 100%;
   height: 100%;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: var(--corner-radius);
   // Pale while the still loads, so the Wheel never flashes black.
   background: var(--color-pale-fill);
   box-shadow: 0 10px 22px rgb(25 25 25 / 20%), 0 2px 5px rgb(25 25 25 / 14%);
@@ -391,8 +391,8 @@ $wheel-step: math.div(360deg, $wheel-slots);
   height: 44px;
   padding: 0;
   border: 1px solid var(--color-border);
-  border-radius: 50%;
-  background: #fff;
+  border-radius: var(--corner-radius);
+  background: var(--color-surface);
   color: var(--color-charcoal);
   cursor: pointer;
 }
@@ -498,7 +498,7 @@ $wheel-step: math.div(360deg, $wheel-slots);
   // at --eyes-at of the Poster's height and the face in the middle, at every screen size.
   --stage-width: calc(var(--poster-height) * 0.72);
   --eyes-at: 0.4;
-  --poster-ink: #faf8f5;
+  --poster-ink: var(--color-display);
   --poster-dark: #0f0603;
   --grain: url("home/grain.png");
 
@@ -506,7 +506,7 @@ $wheel-step: math.div(360deg, $wheel-slots);
   height: var(--poster-height);
   overflow: hidden;
   isolation: isolate;
-  border-radius: 28px;
+  border-radius: var(--corner-radius);
   color: var(--poster-ink);
   // The portrait's own background, continued past its edges: it darkens to the top and warms
   // to burnt orange lower down, then to the black of the jumper, nearly the same across its
@@ -640,7 +640,7 @@ $wheel-step: math.div(360deg, $wheel-slots);
   place-items: center;
   width: var(--size);
   height: var(--size);
-  background: #faf8f5;
+  background: var(--color-display);
   border-radius: 27%;
   box-shadow: 0 6px 14px rgb(21 10 5 / 30%), 0 1px 2px rgb(21 10 5 / 30%);
   transform: rotate(var(--r));
@@ -754,7 +754,7 @@ $wheel-step: math.div(360deg, $wheel-slots);
 }
 
 .poster__name--yellow {
-  color: var(--color-yellow);
+  color: var(--color-orange);
 }
 
 // The small words along the bottom: the three other pages.
@@ -775,12 +775,12 @@ $wheel-step: math.div(360deg, $wheel-slots);
   padding-block: 6px;
   color: var(--poster-ink);
   text-decoration: underline;
-  text-decoration-color: rgb(250 248 245 / 45%);
+  text-decoration-color: color-mix(in srgb, var(--poster-ink) 45%, transparent);
   text-underline-offset: 0.3em;
 }
 
 .poster__words a:hover {
-  color: var(--color-yellow);
+  color: var(--color-orange-text);
 }
 
 .poster__words a:focus-visible {
