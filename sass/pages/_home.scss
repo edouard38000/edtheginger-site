@@ -1,12 +1,24 @@
 @use "sass:math";
 
-// Home page. Phone width first, top to bottom: the Hero, the Wheel, the Playbook shelf,
-// the Ed's Daily slot, then My Story (the Poster and the story text).
+// Home page in cinema dark. Phone width first, top to bottom: the Hero, the Playbook shelf (the
+// Playbook rail), the Wheel, the Ed's Daily band, then My Story (the Poster beside the story).
+// Colours come from the tokens only.
 
+// The Hero, the rail, the Wheel and the band reach the screen's edges; everything else sits in
+// one centred column with the page gutter.
 .page-home main {
-  padding-top: 0;
+  max-width: none;
+  padding: 0;
 }
 
+.home-head,
+.daily__inner,
+.story__text {
+  width: min(100% - var(--gutter) * 2, var(--content-width) - var(--gutter) * 2);
+  margin-inline: auto;
+}
+
+// The CLICK HERE arrow, the one crayon sticker left.
 .page-home .sticker {
   display: block;
   max-width: none;
@@ -15,66 +27,91 @@
 }
 
 // ---------------------------------------------------------------------------
-// The Poster, opening My Story: the cut-out portrait on a faded orange background, tool tiles around
-// the head, captions, the corner mark, thin lines and the title. Full width, about
-// one phone screen tall.
+// A section head: the big orange number, the title with its small line, a link to the full page
+// on the right, all on a hairline rule.
 // ---------------------------------------------------------------------------
-.page-home main {
-  max-width: none;
-  padding-inline: 0;
+.home-head {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+  padding-bottom: var(--space-3);
+  border-bottom: var(--rule-width) solid var(--color-hairline);
 }
 
-// Everything but the Hero and the Poster sits in one centred column with the page gutter.
-.page-home .shelf,
-.wheel__header,
-.home-slot,
-.story__header,
-.story__text {
-  width: min(100% - var(--gutter) * 2, var(--content-width) - var(--gutter) * 2);
-  margin-inline: auto;
+.home-head__number,
+.daily__number {
+  color: var(--color-orange);
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: var(--text-number);
+  line-height: 0.8;
+  letter-spacing: var(--tracking-display);
+}
+
+.home-head__titles {
+  min-width: 0;
+}
+
+.home-head__title {
+  margin: 0;
+}
+
+.home-head__tagline {
+  margin: var(--space-2) 0 0;
+  color: var(--color-muted);
+  font-family: var(--font-display);
+  font-weight: var(--weight-head);
+  font-size: var(--text-label);
+  line-height: 1.2;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.home-head__all {
+  flex: none;
+  margin-left: auto;
+  padding-block: var(--space-2);
+  color: var(--color-display);
+  font-family: var(--font-display);
+  font-weight: var(--weight-head);
+  font-size: var(--text-label);
+  line-height: 1.2;
+  letter-spacing: var(--tracking-button);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.home-head__all:hover {
+  color: var(--color-orange-text);
 }
 
 // ---------------------------------------------------------------------------
-// The Hero: the video under a fixed layer of white text: EDOUARD left and THE GINGER right of a
-// centre mark, the tagline small at the foot. The row of links sits under the video. Portrait
-// screens (phones) get the tall video (9:16), full width; landscape screens get the wide one
-// (16:9), full width too, with no empty sides. The orientation here is the one the template's
-// <source media> picks the file by.
+// The Hero: the video fills the first screen, edge to edge, under a scrim that darkens the top
+// (the links) and runs into the canvas at the foot (the name, the tagline, the button). Portrait
+// screens (phones) get the tall video (9:16), landscape screens the wide one (16:9): the
+// orientation the template's <source media> picks the file by. Either is cropped to cover the
+// screen, never letterboxed.
 // ---------------------------------------------------------------------------
 .hero {
-  // The first screen holds the video and the links, above the Dock.
+  // The Dock is fixed over the foot of the first screen: the Hero's text ends above it.
   --hero-dock: calc(var(--dock-height) + var(--dock-gap) * 2 + env(safe-area-inset-bottom, 0px));
-  --hero-links: 52px;
-  // The room the first screen leaves for the video.
-  --hero-room: max(28rem, 100svh - var(--hero-dock) - var(--hero-links));
-  // 9:16, as tall as the screen allows: the full width of a phone.
-  --hero-width: min(100vw, var(--hero-room) * 9 / 16);
-  --hero-height: min(100vw * 16 / 9, var(--hero-room));
-  --hero-ink: #fff;
 
   position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 100vh;
+  min-height: 100svh;
   overflow: hidden;
   isolation: isolate;
-  background: #0b0908;
-  border-radius: var(--corner-radius);
-  color: var(--hero-ink);
-}
-
-// 16:9 on landscape screens: always the full width, as tall as the first screen allows. When the
-// screen is shorter than 16:9, the video is cropped a little at the top and bottom, never
-// letterboxed.
-@media (orientation: landscape) {
-  .hero {
-    --hero-width: 100%;
-    --hero-height: min(100vw * 9 / 16, var(--hero-room));
-  }
+  background: var(--color-canvas);
+  color: var(--color-display);
 }
 
 .hero__stage {
-  position: relative;
-  width: var(--hero-width);
-  height: var(--hero-height);
-  margin-inline: auto;
+  position: absolute;
+  inset: 0;
 }
 
 // The poster sits under the video, which is see-through until its first frame and stays so with
@@ -97,110 +134,270 @@
   }
 }
 
-// A shade over the video where the text sits (the middle band and the foot), so the white text
-// reads on every shot, the light ones too.
+// The scrim, so the text reads on every shot, the light ones too.
 .hero__stage::after {
   content: "";
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(to top, rgb(11 9 8 / 75%) 0%, rgb(11 9 8 / 0%) 26%),
-    linear-gradient(to bottom, rgb(11 9 8 / 0%) 38%, rgb(11 9 8 / 32%) 50%, rgb(11 9 8 / 0%) 62%);
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-canvas) 55%, transparent) 0%,
+    transparent 22%,
+    transparent 40%,
+    color-mix(in srgb, var(--color-canvas) 70%, transparent) 70%,
+    var(--color-canvas) 96%
+  );
   pointer-events: none;
 }
 
-.hero__layer {
+// The row at the top: the brand mark, then the three other pages.
+.hero__links {
   position: absolute;
-  inset: 0 0 var(--hero-links);
-  z-index: 1;
-  display: grid;
-  grid-template-rows: 1fr auto;
-  width: min(100%, 64rem);
-  margin-inline: auto;
-  padding: 0 var(--gutter) 22px;
-  text-shadow: 0 1px 12px rgb(0 0 0 / 55%);
-  pointer-events: none;
-}
-
-.hero__title {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  inset: 0 0 auto;
+  z-index: 2;
+  display: flex;
   align-items: center;
-  gap: 12px;
-  align-self: center;
-  margin: 0;
-  color: var(--hero-ink);
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: min(100%, var(--content-width));
+  margin-inline: auto;
+  padding: var(--space-2) var(--gutter);
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(1.125rem, 5.4vw, 2.75rem);
-  line-height: 1;
-  letter-spacing: 0.02em;
+  font-weight: var(--weight-head);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
-}
-
-.hero__name--first {
-  justify-self: start;
-}
-
-.hero__name--last {
-  justify-self: end;
-  text-align: right;
 }
 
 .hero__mark {
   display: block;
-  width: clamp(28px, 9vw, 52px);
+  flex: none;
+  width: var(--space-4);
   height: auto;
-  fill: var(--hero-ink);
-  filter: drop-shadow(0 1px 8px rgb(0 0 0 / 45%));
+  fill: var(--color-display);
 }
 
-.hero__tagline {
-  justify-self: center;
-  max-width: min(100%, 22em);
-  text-wrap: balance;
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 0.75rem;
-  line-height: 1.35;
-  letter-spacing: 0.08em;
-  text-align: center;
-  text-transform: uppercase;
-}
-
-// The row of links under the video: the three other pages.
 .hero__links ul {
   display: flex;
-  justify-content: center;
-  gap: 28px;
-  height: var(--hero-links);
+  gap: var(--space-4);
   margin: 0;
-  padding: 0 var(--gutter);
+  padding: 0;
   list-style: none;
-  align-items: center;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 0.8125rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .hero__links a {
   display: inline-block;
-  padding-block: 12px;
-  color: var(--hero-ink);
-  text-decoration: underline;
-  text-decoration-color: rgb(255 255 255 / 40%);
-  text-underline-offset: 0.35em;
+  padding-block: var(--space-3);
+  color: var(--color-display);
+  text-decoration: none;
 }
 
 .hero__links a:hover {
-  text-decoration-color: currentcolor;
+  color: var(--color-orange-text);
 }
 
-.hero__links a:focus-visible {
-  outline-color: var(--hero-ink);
+.hero__layer {
+  position: relative;
+  z-index: 1;
+  width: min(100%, var(--content-width));
+  margin-inline: auto;
+  padding: var(--space-8) var(--gutter) calc(var(--hero-dock) + var(--space-3));
+}
+
+// EDOUARD in white over THE GINGER in orange.
+.hero__title {
+  margin: 0;
+  font-size: var(--text-display);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+}
+
+.hero__name {
+  display: block;
+}
+
+.hero__name--last {
+  color: var(--color-orange);
+}
+
+.hero__tagline {
+  max-width: 34ch;
+  margin: var(--space-3) 0 0;
+  color: var(--color-text);
+  font-size: var(--text-lede);
+}
+
+// The one primary button, with CLICK HERE under it.
+.hero__action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 0;
+}
+
+.hero__click {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: var(--space-3);
+  color: var(--color-display);
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: var(--text-button);
+  letter-spacing: var(--tracking-label);
+}
+
+// The crayon arrow is drawn pointing left: turned a quarter, it points up at the button.
+.hero__click img {
+  height: auto;
+  transform: rotate(90deg);
+}
+
+// ---------------------------------------------------------------------------
+// The Playbook shelf, as the Playbook rail: one row of 4:5 posters that scrolls sideways inside
+// itself, from one edge of the screen to the other, and snaps card by card. The first card lines
+// up with the page column. The page itself never scrolls sideways.
+// ---------------------------------------------------------------------------
+.shelf {
+  margin-top: var(--space-6);
+}
+
+.rail {
+  // The page column's left edge, as padding: the gutter, plus the side margin on wide screens.
+  --rail-edge: max(var(--gutter), (100% - var(--content-width)) / 2 + var(--gutter));
+
+  display: flex;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0 var(--rail-edge) var(--space-3);
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--rail-edge);
+  // A thumb scrolls it; with a mouse, the thin bar under it does.
+  scrollbar-width: none;
+}
+
+@media (hover: hover) {
+  .rail {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-hairline) transparent;
+  }
+}
+
+.rail__item {
+  flex: 0 0 min(72vw, 300px);
+  scroll-snap-align: start;
+}
+
+// The link at the foot covers the whole card.
+.rail__card {
+  position: relative;
+}
+
+.rail__poster {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--color-surface);
+}
+
+// Cropped from the top, where a cover has its title.
+.rail__cover {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+// A shade in the top corner, so the white number reads on a light cover too.
+.rail__poster::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-canvas) 85%, transparent) 0%,
+    transparent 45%
+  );
+  pointer-events: none;
+}
+
+.rail__poster--type::before {
+  content: none;
+}
+
+.rail__number {
+  position: absolute;
+  z-index: 2;
+  top: var(--space-2);
+  left: var(--space-3);
+  color: var(--color-display);
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: var(--text-number);
+  line-height: 1;
+  letter-spacing: var(--tracking-display);
+  text-shadow: 0 2px 20px color-mix(in srgb, var(--color-canvas) 60%, transparent);
+}
+
+// A Playbook with no cover: its title set in type on the raised surface.
+.rail__poster--type {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: var(--rule-width) solid var(--color-hairline);
+}
+
+.rail__type-label {
+  color: var(--color-orange-text);
+  font-family: var(--font-display);
+  font-weight: var(--weight-head);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.rail__type-title {
+  color: var(--color-display);
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: var(--text-head);
+  line-height: var(--leading-head);
+  letter-spacing: var(--tracking-head);
+  text-transform: uppercase;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.rail__title {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-card);
+  line-height: 1.25;
+  text-transform: none;
+}
+
+.rail__go {
+  display: inline-block;
+  margin-top: var(--space-1);
+  padding-block: var(--space-2);
+  font-family: var(--font-display);
+  font-weight: var(--weight-head);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-button);
+  text-transform: uppercase;
+}
+
+.rail__go::after {
+  content: "";
+  position: absolute;
+  inset: 0;
 }
 
 // ---------------------------------------------------------------------------
@@ -216,31 +413,32 @@ $wheel-step: math.div(360deg, $wheel-slots);
 
 .wheel {
   position: relative;
-  margin-top: 56px;
+  margin-top: var(--space-7);
 }
 
 .wheel__stage {
   --card-w: 104px;
   --card-h: 146px;
   --radius: 200px;
+  --wheel-shade: color-mix(in srgb, var(--color-canvas) 80%, transparent);
+  --wheel-shade-soft: color-mix(in srgb, var(--color-canvas) 50%, transparent);
   // The hub: the top card's top edge sits 24px under the top of the stage.
   --hub-y: calc(24px + var(--card-h) / 2 + var(--radius));
 
   position: relative;
   height: calc(var(--hub-y) + 12px);
-  margin-top: 4px;
   overflow: hidden;
   contain: layout paint;
 }
 
-// A dashed circle inside the rim, round the hub, with the brand mark in the orange box.
+// A dashed circle inside the rim, round the hub, with the brand mark in the orange square.
 .wheel__hub {
   position: absolute;
   left: 50%;
   top: var(--hub-y);
   width: calc((var(--radius) - var(--card-h) / 2 - 18px) * 2);
   aspect-ratio: 1;
-  border: 2px dashed var(--color-border);
+  border: 2px dashed var(--color-hairline);
   border-radius: 50%;
   transform: translate(-50%, -50%);
 }
@@ -253,8 +451,8 @@ $wheel-step: math.div(360deg, $wheel-slots);
   height: 36px;
   padding: 7px;
   background: var(--color-orange);
-  fill: #fff;
-  transform: translate(-50%, calc(-50% - var(--radius) * 0.32)) rotate(-4deg);
+  fill: var(--color-on-orange);
+  transform: translate(-50%, calc(-50% - var(--radius) * 0.32));
 }
 
 .wheel__ring {
@@ -288,9 +486,10 @@ $wheel-step: math.div(360deg, $wheel-slots);
   height: 100%;
   overflow: hidden;
   border-radius: var(--corner-radius);
-  // Pale while the still loads, so the Wheel never flashes black.
-  background: var(--color-pale-fill);
-  box-shadow: 0 10px 22px rgb(25 25 25 / 20%), 0 2px 5px rgb(25 25 25 / 14%);
+  // The raised surface while the still loads.
+  background: var(--color-surface);
+  // The shade a card throws on its neighbours, in the canvas colour.
+  box-shadow: 0 10px 22px var(--wheel-shade-soft), 0 2px 5px var(--wheel-shade-soft);
   transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
 }
 
@@ -302,7 +501,7 @@ $wheel-step: math.div(360deg, $wheel-slots);
 }
 
 .wheel__slot.is-lifted .wheel__card {
-  box-shadow: 0 22px 40px rgb(25 25 25 / 28%), 0 6px 12px rgb(25 25 25 / 18%);
+  box-shadow: 0 22px 40px var(--wheel-shade), 0 6px 12px var(--wheel-shade-soft);
   transform: translateY(-14px) rotate(var(--upright, 0deg)) scale(1.08);
 }
 
@@ -312,14 +511,9 @@ $wheel-step: math.div(360deg, $wheel-slots);
   }
 
   .wheel__slot.is-top .wheel__card {
-    box-shadow: 0 22px 40px rgb(25 25 25 / 28%), 0 6px 12px rgb(25 25 25 / 18%);
+    box-shadow: 0 22px 40px var(--wheel-shade), 0 6px 12px var(--wheel-shade-soft);
     transform: translateY(-14px) scale(1.08);
   }
-}
-
-.wheel__card:focus-visible {
-  outline: 3px solid var(--color-orange);
-  outline-offset: 3px;
 }
 
 .wheel__still,
@@ -390,20 +584,15 @@ $wheel-step: math.div(360deg, $wheel-slots);
   width: 44px;
   height: 44px;
   padding: 0;
-  border: 1px solid var(--color-border);
+  border: var(--rule-width) solid var(--color-hairline);
   border-radius: var(--corner-radius);
   background: var(--color-surface);
-  color: var(--color-charcoal);
+  color: var(--color-display);
   cursor: pointer;
 }
 
 .wheel__button[hidden] {
   display: none;
-}
-
-.wheel__button:focus-visible {
-  outline: 3px solid var(--color-orange);
-  outline-offset: 2px;
 }
 
 // A chevron: two borders of a square, turned.
@@ -442,52 +631,76 @@ $wheel-step: math.div(360deg, $wheel-slots);
   border-color: transparent transparent transparent currentcolor;
 }
 
+// ---------------------------------------------------------------------------
+// Ed's Daily: one full-width orange band, the only block in the accent colour. The signup fills
+// the slot inside it.
+// ---------------------------------------------------------------------------
+.daily {
+  margin-top: var(--space-7);
+  padding-block: var(--space-7);
+  background: var(--color-orange);
+  color: var(--color-on-orange);
+}
+
+.daily__number {
+  display: block;
+  margin-bottom: var(--space-3);
+  color: var(--color-canvas);
+}
+
+.daily__title {
+  max-width: 14ch;
+  margin: 0;
+  color: var(--color-on-orange);
+  font-size: var(--text-title);
+  line-height: var(--leading-title);
+  letter-spacing: var(--tracking-title);
+}
+
+.daily__line {
+  max-width: 40ch;
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-lede);
+}
+
+.home-slot {
+  margin-top: var(--space-4);
+}
+
 // The empty slot, filled by the Ed's Daily signup.
 .home-slot:empty {
   display: none;
 }
 
 // ---------------------------------------------------------------------------
-// My Story: the Poster, then the story text or the coming-soon line.
+// My Story: the Poster, then the story text or the coming-soon line; side by side on wide screens.
+// The first paragraph is set large, as a statement.
 // ---------------------------------------------------------------------------
 .story {
-  margin-top: 64px;
-}
-
-// The section title, as the brand sets coloured text: white Montserrat capitals in the orange
-// box, a little askew, like the shelf's tagline box.
-.story__header {
-  margin-bottom: 20px;
-}
-
-.story__title {
-  display: inline-block;
-  margin: 0;
-  padding: 0.3em 0.6em;
-  background: var(--color-orange);
-  color: #fff;
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-size: 1.5rem;
-  line-height: 1.05;
-  text-transform: uppercase;
-  transform: rotate(-1deg);
+  margin-top: var(--space-7);
 }
 
 .story__text {
-  margin-top: 24px;
-  max-width: 40rem;
-  font-size: 1.0625rem;
-  line-height: 1.55;
+  margin-top: var(--space-4);
+  font-size: var(--text-lede);
 }
 
-.story__coming-soon {
-  margin: 0;
-  color: var(--color-muted);
+.story__text > * {
+  max-width: 40rem;
+}
+
+.story__text > :first-child {
+  max-width: 22ch;
+  margin: 0 0 var(--space-4);
+  color: var(--color-display);
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1rem;
-  text-align: center;
+  font-weight: var(--weight-head);
+  font-size: var(--text-head);
+  line-height: 1.15;
+}
+
+.story__text > :last-child {
+  margin-bottom: 0;
 }
 
 .poster {
@@ -499,44 +712,31 @@ $wheel-step: math.div(360deg, $wheel-slots);
   --stage-width: calc(var(--poster-height) * 0.72);
   --eyes-at: 0.4;
   --poster-ink: var(--color-display);
-  --poster-dark: #0f0603;
-  --grain: url("home/grain.png");
+  --poster-shade: color-mix(in srgb, var(--color-canvas) 85%, transparent);
+  // Half the Poster's width: the tool tiles stay inside it. The full screen until My Story has
+  // two columns.
+  --poster-half: 50vw;
+  --stage-height: calc(var(--stage-width) * var(--ratio));
+  --stage-top: calc(var(--poster-height) * var(--eyes-at) - var(--stage-height) * var(--eye-y));
 
   position: relative;
   height: var(--poster-height);
   overflow: hidden;
   isolation: isolate;
   border-radius: var(--corner-radius);
+  background: var(--color-canvas);
   color: var(--poster-ink);
-  // The portrait's own background, continued past its edges: it darkens to the top and warms
-  // to burnt orange lower down, then to the black of the jumper, nearly the same across its
-  // width. Colours sampled down the image's left edge (portrait-relit-ai), placed at the same
-  // heights as in the image, so its faded edges, and the strip below it on short phones, never
-  // show.
-  --stage-height: calc(var(--stage-width) * var(--ratio));
-  --stage-top: calc(var(--poster-height) * var(--eyes-at) - var(--stage-height) * var(--eye-y));
+}
 
-  // Grain on top, as in the image, so the gradient never bands.
-  background:
-    var(--grain) 0 0 / 160px 160px repeat,
-    linear-gradient(
-      to bottom,
-      #0f0f0e calc(var(--stage-top) + var(--stage-height) * 0.017),
-      #131210 calc(var(--stage-top) + var(--stage-height) * 0.122),
-      #1b1712 calc(var(--stage-top) + var(--stage-height) * 0.227),
-      #271c12 calc(var(--stage-top) + var(--stage-height) * 0.332),
-      #321d0e calc(var(--stage-top) + var(--stage-height) * 0.437),
-      #3c1e0c calc(var(--stage-top) + var(--stage-height) * 0.49),
-      #46200a calc(var(--stage-top) + var(--stage-height) * 0.542),
-      #562309 calc(var(--stage-top) + var(--stage-height) * 0.594),
-      #6d2807 calc(var(--stage-top) + var(--stage-height) * 0.647),
-      #802a06 calc(var(--stage-top) + var(--stage-height) * 0.699),
-      #8f2e05 calc(var(--stage-top) + var(--stage-height) * 0.752),
-      #892f08 calc(var(--stage-top) + var(--stage-height) * 0.804),
-      #3c1b0c calc(var(--stage-top) + var(--stage-height) * 0.857),
-      #080a0a calc(var(--stage-top) + var(--stage-height) * 0.909),
-      #070a09 calc(var(--stage-top) + var(--stage-height) * 0.96)
-    );
+// The portrait's top edge fades into the canvas.
+.poster::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: 14%;
+  background: linear-gradient(to bottom, var(--color-canvas) 30%, transparent 100%);
+  pointer-events: none;
 }
 
 // A shade at the foot, so the title reads over the jumper and the Poster ends dark.
@@ -546,7 +746,7 @@ $wheel-step: math.div(360deg, $wheel-slots);
   inset: auto 0 0;
   z-index: 2;
   height: 34%;
-  background: linear-gradient(to top, rgb(12 5 2 / 92%) 0%, rgb(12 5 2 / 62%) 36%, rgb(12 5 2 / 0%) 100%);
+  background: linear-gradient(to top, var(--color-canvas) 0%, var(--poster-shade) 30%, transparent 100%);
   pointer-events: none;
 }
 
@@ -565,10 +765,10 @@ $wheel-step: math.div(360deg, $wheel-slots);
   width: 100%;
   max-width: none;
   height: auto;
-  // Its left and right edges fade into the Poster's background (which continues the image's
-  // own background), so no edge shows where the Poster is wider than the image.
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 16%, #000 84%, transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0%, #000 16%, #000 84%, transparent 100%);
+  // Its left and right edges fade into the canvas, so no edge shows where the Poster is wider
+  // than the image. (A mask reads only the alpha of its colours.)
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, var(--color-canvas) 16%, var(--color-canvas) 84%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, var(--color-canvas) 16%, var(--color-canvas) 84%, transparent 100%);
 }
 
 // Thin white lines: the top and bottom edges of the band of light across the eyes.
@@ -585,7 +785,7 @@ $wheel-step: math.div(360deg, $wheel-slots);
 }
 
 .poster__line {
-  stroke: #fff;
+  stroke: var(--color-display);
   stroke-width: 1px;
   vector-effect: non-scaling-stroke;
   opacity: 0.45;
@@ -600,11 +800,11 @@ $wheel-step: math.div(360deg, $wheel-slots);
 .poster__captions,
 .poster__mark,
 .poster__words {
-  text-shadow: 0 0 6px rgb(12 5 2 / 85%), 0 0 2px rgb(12 5 2 / 70%);
+  text-shadow: 0 0 6px var(--poster-shade), 0 0 2px var(--poster-shade);
 }
 
 // --- Tool tiles -------------------------------------------------------------
-// Rounded cream squares with each tool's logo. Each tile sits at (--x, --y): --x is
+// Rounded white squares with each tool's logo. Each tile sits at (--x, --y): --x is
 // its distance from the middle of the face and --y its distance from the top of the
 // stage, both in hundredths of the stage. The head is the area --x -22..25, --y 13..62.
 .poster__tools {
@@ -619,15 +819,14 @@ $wheel-step: math.div(360deg, $wheel-slots);
 .tool {
   // 44 px, a little smaller on the shortest phones so the columns never touch.
   --size: clamp(36px, calc(var(--stage-width) * 0.084), 44px);
-  --r: 0deg;
 
   position: absolute;
   // Kept inside the Poster on every width: the Poster's edges, in the stage's coordinates,
-  // are half the viewport either side of the face.
+  // are half its width either side of the face.
   left: clamp(
-    calc(var(--stage-width) * var(--face-x) - 50vw + var(--size) / 2 + 20px),
+    calc(var(--stage-width) * var(--face-x) - var(--poster-half) + var(--size) / 2 + 20px),
     calc(var(--face-x) * 100% + var(--x) * 1%),
-    calc(var(--stage-width) * var(--face-x) + 50vw - var(--size) / 2 - 20px)
+    calc(var(--stage-width) * var(--face-x) + var(--poster-half) - var(--size) / 2 - 20px)
   );
   top: calc(var(--y) * 1%);
   display: none;
@@ -642,8 +841,6 @@ $wheel-step: math.div(360deg, $wheel-slots);
   height: var(--size);
   background: var(--color-display);
   border-radius: 27%;
-  box-shadow: 0 6px 14px rgb(21 10 5 / 30%), 0 1px 2px rgb(21 10 5 / 30%);
-  transform: rotate(var(--r));
 }
 
 .tool__tile img {
@@ -653,7 +850,7 @@ $wheel-step: math.div(360deg, $wheel-slots);
   object-fit: contain;
 }
 
-// The name is read by screen readers at every size and shown under the tile on wide screens.
+// The name is for screen readers.
 .tool__name {
   position: absolute;
   width: 1px;
@@ -663,19 +860,19 @@ $wheel-step: math.div(360deg, $wheel-slots);
   white-space: nowrap;
 }
 
-// A phone shows the first 8 tools, four on each side of the head.
+// The first 8 tools show, four on each side of the head.
 .tool:nth-child(-n + 8) {
   display: block;
 }
 
-.tool:nth-child(1) { --x: -30; --y: 36; --r: -4deg; }
-.tool:nth-child(2) { --x: 30; --y: 40; --r: 5deg; }
-.tool:nth-child(3) { --x: -30; --y: 45.5; --r: 6deg; }
-.tool:nth-child(4) { --x: 30; --y: 49.5; --r: -5deg; }
-.tool:nth-child(5) { --x: -30; --y: 55; --r: 3deg; }
-.tool:nth-child(6) { --x: 30; --y: 59; --r: -3deg; }
-.tool:nth-child(7) { --x: -30; --y: 64.5; --r: -6deg; }
-.tool:nth-child(8) { --x: 30; --y: 68.5; --r: 4deg; }
+.tool:nth-child(1) { --x: -30; --y: 36; }
+.tool:nth-child(2) { --x: 30; --y: 40; }
+.tool:nth-child(3) { --x: -30; --y: 45.5; }
+.tool:nth-child(4) { --x: 30; --y: 49.5; }
+.tool:nth-child(5) { --x: -30; --y: 55; }
+.tool:nth-child(6) { --x: 30; --y: 59; }
+.tool:nth-child(7) { --x: -30; --y: 64.5; }
+.tool:nth-child(8) { --x: 30; --y: 68.5; }
 
 // --- Captions, mark, title --------------------------------------------------
 .poster__inner {
@@ -746,11 +943,11 @@ $wheel-step: math.div(360deg, $wheel-slots);
   display: flex;
   flex-direction: column;
   margin: 0 0 12px;
-  color: #fff;
+  color: var(--poster-ink);
   font-size: clamp(2.6rem, 13.2vw, 4.75rem);
   line-height: 0.92;
   letter-spacing: -0.015em;
-  text-shadow: 0 2px 18px rgb(21 10 5 / 55%);
+  text-shadow: 0 2px 18px var(--poster-shade);
 }
 
 .poster__name--yellow {
@@ -788,109 +985,28 @@ $wheel-step: math.div(360deg, $wheel-slots);
 }
 
 // ---------------------------------------------------------------------------
-// The Playbook shelf: the newest Playbooks as the Playbooks page's cards, cut down
-// to the cover, the title and the button. A row that scrolls sideways on phones,
-// the next card peeking in; a grid of three on wider screens.
-// ---------------------------------------------------------------------------
-.shelf {
-  margin-top: 56px;
-}
-
-.shelf__header,
-.wheel__header {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  margin-bottom: 4px;
-}
-
-.shelf__title,
-.wheel__title {
-  margin: 0;
-  color: var(--color-charcoal);
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-size: 1.5rem;
-  line-height: 1.05;
-  text-transform: uppercase;
-}
-
-// The Playbooks page's second box, smaller: white capitals on orange, a little askew.
-.shelf__tagline,
-.wheel__tagline {
-  margin: 8px 0 0;
-  padding: 0.35em 0.65em;
-  background: var(--color-orange);
-  color: #fff;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 0.8125rem;
-  line-height: 1.15;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  transform: rotate(-1deg);
-}
-
-// Phones: one row, wider than the screen, that scrolls inside itself. It reaches the screen's
-// edges (the negative margins undo the page gutter), so the page itself never scrolls sideways.
-// The top padding leaves room for the tape and the NEW! pill, which stick out of the cards.
-.shelf__list {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: min(74vw, 20rem);
-  gap: 16px;
-  margin: 0 calc(var(--gutter) * -1);
-  padding: 24px var(--gutter) 14px;
-  list-style: none;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: var(--gutter);
-}
-
-.shelf__item {
-  display: flex;
-  min-width: 0;
-  scroll-snap-align: start;
-}
-
-// The Playbooks page's stylesheet comes after this one, so its card rules are overridden from
-// inside .shelf. A portrait page fits better in a square frame than in its wide one.
-.shelf .shelf__cover {
-  aspect-ratio: 1;
-}
-
-.shelf .playbook-card__image {
-  max-height: calc(100% - 36px);
-}
-
-.shelf .playbook-card__block-title {
-  font-size: 1.375rem;
-  overflow-wrap: break-word;
-  hyphens: auto;
-}
-
-.shelf .shelf__card-title {
-  margin-bottom: 14px;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1.0625rem;
-  line-height: 1.2;
-}
-
-.shelf__all {
-  display: inline-block;
-  padding-block: 6px;
-  color: var(--color-charcoal);
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 0.9375rem;
-}
-
-// ---------------------------------------------------------------------------
 // Wider screens.
 // ---------------------------------------------------------------------------
 @media (min-width: 44rem) {
+  .shelf,
+  .wheel,
+  .daily,
+  .story {
+    margin-top: var(--space-8);
+  }
+
+  .shelf {
+    margin-top: var(--space-7);
+  }
+
+  .daily {
+    padding-block: var(--space-8);
+  }
+
+  .hero__layer {
+    padding-bottom: calc(var(--hero-dock) + var(--space-5));
+  }
+
   .wheel__stage {
     --card-w: 160px;
     --card-h: 224px;
@@ -917,35 +1033,14 @@ $wheel-step: math.div(360deg, $wheel-slots);
     --size: 56px;
   }
 
-  // Tablets: the left column ends above the title.
+  // The left column ends above the title.
   .tool:nth-child(5) { --y: 52; }
   .tool:nth-child(6) { --y: 56; }
   .tool:nth-child(7) { --y: 60; }
   .tool:nth-child(8) { --y: 63; }
-
-  .shelf {
-    margin-top: 64px;
-  }
-
-  .shelf__title,
-  .wheel__title,
-  .story__title {
-    font-size: 1.75rem;
-  }
-
-  .shelf__list {
-    grid-auto-flow: row;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 32px 24px;
-    margin-inline: 0;
-    padding-inline: 0;
-    overflow-x: visible;
-    scroll-snap-type: none;
-  }
-
 }
 
-// Wide screens: every tool, larger, scattered like desktop icons with its name under it.
+// Wide screens: My Story in two columns, the Poster beside the statement.
 @media (min-width: 64rem) {
   .wheel__stage {
     --card-w: 188px;
@@ -953,71 +1048,36 @@ $wheel-step: math.div(360deg, $wheel-slots);
     --radius: 420px;
   }
 
-  .poster__foot {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 24px;
+  .story {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--space-6);
+    align-items: end;
+    width: min(100% - var(--gutter) * 2, var(--content-width) - var(--gutter) * 2);
+    margin-inline: auto;
   }
 
-  .poster__title {
-    margin-bottom: 0;
+  .story__header {
+    grid-column: 1 / -1;
+    width: auto;
+    margin-inline: 0;
   }
 
-  .poster__words {
-    gap: 40px;
-    padding-bottom: 4px;
-    font-size: 0.8125rem;
+  .story__text {
+    width: auto;
+    margin: 0;
+    padding-bottom: var(--space-5);
   }
 
-  .tool {
-    --size: 68px;
+  // The Poster is one column wide: a narrower portrait, and the tiles stay inside the column.
+  .poster {
+    --stage-width: calc(var(--poster-height) * 0.72);
+    --poster-half: calc((min(100vw, var(--content-width)) - var(--gutter) * 2 - var(--space-6)) / 4);
   }
 
-  .tool:nth-child(-n + 14) {
-    display: block;
-  }
-
-  .tool:nth-child(3n) {
-    --size: 60px;
-  }
-
-  .tool:nth-child(4n + 1) {
-    --size: 76px;
-  }
-
-  .tool__name {
-    position: static;
-    display: block;
-    width: 9em;
-    height: auto;
-    margin: 8px 0 0 calc(var(--size) / 2 - 4.5em);
-    overflow: visible;
-    clip-path: none;
-    color: var(--poster-ink);
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 0.6875rem;
-    letter-spacing: 0.04em;
-    text-align: center;
-    text-shadow: 0 1px 6px rgb(21 10 5 / 70%);
-    text-transform: uppercase;
-  }
-
-  .tool:nth-child(1) { --x: -34.3; --y: 39.4; }
-  .tool:nth-child(2) { --x: 35.6; --y: 36.4; }
-  .tool:nth-child(3) { --x: -38.1; --y: 20.2; }
-  .tool:nth-child(4) { --x: 38.1; --y: 22.2; }
-  .tool:nth-child(5) { --x: -57.2; --y: 32.3; }
-  .tool:nth-child(6) { --x: 55.9; --y: 31.3; }
-  .tool:nth-child(7) { --x: -50.8; --y: 52.6; }
-  .tool:nth-child(8) { --x: 53.4; --y: 46.5; }
-  .tool:nth-child(9) { --x: -75; --y: 48; }
-  .tool:nth-child(10) { --x: 76.2; --y: 44.5; }
-  .tool:nth-child(11) { --x: 38.1; --y: 62.7; }
-  .tool:nth-child(12) { --x: -33; --y: 62.7; }
-  .tool:nth-child(13) { --x: -76.2; --y: 58.7; }
-  .tool:nth-child(14) { --x: 76.2; --y: 62.7; }
+  // The tiles keep the spacing they have on a phone.
+  .tool:nth-child(5) { --y: 55; }
+  .tool:nth-child(6) { --y: 59; }
+  .tool:nth-child(7) { --y: 64.5; }
+  .tool:nth-child(8) { --y: 68.5; }
 }
-
-
