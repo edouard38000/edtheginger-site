@@ -16,7 +16,7 @@
   {% if video.extra.verdict and video.extra.verdict == "real" %}{% set_global real_count = real_count + 1 %}{% endif %}
   {% if video.extra.verdict and video.extra.verdict == "bs" %}{% set_global bs_count = bs_count + 1 %}{% endif %}
 {% endfor %}
-{# Stickers are served at twice their shown size, for sharp screens. #}
+{# The two drawings are served at twice their shown size, for sharp screens. #}
 {% set check = resize_image(path="real-or-bs/check.png", width=160, op="fit_width") %}
 {% set magnifier = resize_image(path="real-or-bs/magnifier.png", width=112, op="fit_width") %}
 <section class="real-or-bs">
@@ -44,11 +44,12 @@
       {% set_global shown = shown + 1 %}
       <div class="real-list__body">
         <h3 class="real-list__tested">{{ video.extra.tested }}</h3>
+        <p class="real-list__verdict"><span class="visually-hidden">Verdict: </span>Real</p>
         <p class="real-list__episode">Episode {{ video.extra.episode }}, {{ video.title }}</p>
         <p class="real-list__description">{{ video.description }}</p>
         {% if video.extra.playbook %}
         {% set playbook = get_page(path=video.extra.playbook) %}
-        {% if playbook.content | trim %}<a class="real-list__playbook" href="{{ playbook.permalink | safe }}">Grab the Playbook<span class="visually-hidden">: {{ playbook.title }}</span></a>{% else %}<a class="real-list__playbook" href="{{ playbook.extra.pdf | safe }}">Grab the Playbook<span class="visually-hidden">: {{ playbook.title }} (PDF)</span></a>{% endif %}
+        {% if playbook.content | trim %}<a class="button real-list__playbook" href="{{ playbook.permalink | safe }}">Grab the Playbook<span class="visually-hidden">: {{ playbook.title }}</span></a>{% else %}<a class="button real-list__playbook" href="{{ playbook.extra.pdf | safe }}">Grab the Playbook<span class="visually-hidden">: {{ playbook.title }} (PDF)</span></a>{% endif %}
         {% endif %}
       </div>
     </li>

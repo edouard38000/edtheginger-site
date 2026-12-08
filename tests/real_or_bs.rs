@@ -45,6 +45,30 @@ fn the_tally_equals_the_verdict_counts() {
     );
 }
 
+/// A Verdict is said in words, never by colour alone: the Tally names both, and every item of the
+/// REAL list carries its Verdict as text.
+#[test]
+fn verdicts_carry_a_text_label() {
+    let page = page();
+    let tally = page.texts(".tally span");
+    assert!(tally[0].starts_with("REAL"), "{tally:?}");
+    assert!(tally[1].starts_with("BS"), "{tally:?}");
+    assert_eq!(page.count(".tally .tally__real"), 1);
+    assert_eq!(page.count(".tally .tally__bs"), 1);
+    let labels = page.texts(&format!("{ITEMS} .real-list__verdict"));
+    assert_eq!(labels.len(), fixture_verdicts("real"), "one per item");
+    for label in labels {
+        assert_eq!(
+            label.split_whitespace().collect::<Vec<_>>(),
+            ["Verdict:", "Real"]
+        );
+    }
+    assert_eq!(
+        page.count(".real-list__item--teaser .real-list__verdict"),
+        0
+    );
+}
+
 #[test]
 fn bs_videos_never_appear_in_the_real_list() {
     let page = page();
@@ -165,4 +189,19 @@ fn an_item_links_to_the_page_of_its_playbook_when_the_playbook_is_a_page() {
     let label = page.texts("ol.real-list a").join("");
     assert!(label.starts_with("Grab the Playbook"), "{label}");
     assert!(!label.contains("PDF"), "{label}");
+}
+
+#[test]
+fn the_404_page_has_one_button_and_it_goes_to_the_home_page() {
+    static SITE: OnceLock<Site> = OnceLock::new();
+    let site = SITE.get_or_init(Site::build);
+    let page = Page::from_file(site, "404.html");
+    assert_eq!(page.texts("main h1"), ["Page not found"]);
+    assert_eq!(
+        page.attributes("main a", "href"),
+        [format!("{}/", site_checks::SUB_PATH_BASE_URL)],
+        "the only link of the page goes to the home page"
+    );
+    assert_eq!(page.count("main a.button"), 1);
+    assert_eq!(page.count("main .button"), 1);
 }
