@@ -304,7 +304,8 @@ fn every_prompt_box_holds_the_exact_text_and_a_copy_button() {
     // Hidden until the script shows it, so it is harmless without JavaScript.
     assert_eq!(page.count(".pb-prompt button[data-copy][hidden]"), 3);
     assert_eq!(page.texts(".pb-prompt button"), ["Copy", "Copy", "Copy"]);
-    let scripts = page.attributes("script[src]", "src");
+    // The page's own script, beside the motion layer's (on every page, see skeleton.rs).
+    let scripts = page.attributes("script[src]:not([src*='/js/motion.js'])", "src");
     assert_eq!(scripts.len(), 1);
     assert!(
         scripts[0].starts_with(&format!("{SUB_PATH_BASE_URL}/js/playbook.js")),
