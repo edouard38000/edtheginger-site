@@ -4,7 +4,9 @@
 //! static files and page stubs next to the fixture Entries from `tests/fixtures`, runs
 //! `zola build` on the result and gives the generated pages back. The real Entries in
 //! `content/` are never built here, so a check on the pages never depends on real content.
-//! The checks that read them are [`entries_without_a_date`] and [`clips_refused`].
+//! The checks that read them are [`entries_without_a_date`] and [`clips_refused`], plus
+//! `tests/real_playbooks.rs`, which adds the real Playbook Entries to the fixture site to check
+//! that the home page's "Newest Playbook" button follows the real content.
 
 use std::fs;
 use std::path::{Path, PathBuf};
