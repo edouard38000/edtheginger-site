@@ -8,6 +8,8 @@
 //! `tests/real_playbooks.rs`, which adds the real Playbook Entries to the fixture site to check
 //! that the home page's "Newest Playbook" button follows the real content.
 
+pub mod sync;
+
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
