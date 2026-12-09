@@ -11,7 +11,7 @@ use site_checks::sync::Listing;
 /// The orange of the Playbook covers, painted over the whole fixture page.
 pub const ORANGE: [u8; 3] = [0xC6, 0x3B, 0x00];
 
-/// A one-page A4 PDF painted orange, with the given Title and Subject (UTF-16BE, so any text).
+/// A one-page A4 PDF painted orange with black HELLO in Helvetica at the top, with the given Title and Subject (UTF-16BE, so any text).
 pub fn pdf(title: Option<&str>, subject: Option<&str>) -> Vec<u8> {
     let hex = |text: &str| {
         let mut out = String::from("<FEFF");
@@ -28,11 +28,12 @@ pub fn pdf(title: Option<&str>, subject: Option<&str>) -> Vec<u8> {
     if let Some(subject) = subject {
         let _ = write!(info, "/Subject {} ", hex(subject));
     }
-    let content = "0.776 0.231 0 rg 0 0 595.28 841.89 re f";
+    let content =
+        "0.776 0.231 0 rg 0 0 595.28 841.89 re f BT 0 g /F1 96 Tf 40 700 Td (HELLO) Tj ET";
     let objects = [
         "<< /Type /Catalog /Pages 2 0 R >>".to_owned(),
         "<< /Type /Pages /Kids [3 0 R] /Count 1 >>".to_owned(),
-        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Contents 4 0 R >>".to_owned(),
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Contents 4 0 R /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> >>".to_owned(),
         format!(
             "<< /Length {} >>\nstream\n{content}\nendstream",
             content.len()

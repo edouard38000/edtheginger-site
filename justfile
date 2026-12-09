@@ -35,8 +35,6 @@ clip-test:
     cargo clippy --manifest-path scripts/clip/Cargo.toml --all-targets -- -D warnings
     cargo test --manifest-path scripts/clip/Cargo.toml
 
-# The Playbook sync reads edouard38000/edtheginger-playbook (with GITHUB_TOKEN when set).
-
-# Add an Entry and a cover for each published Playbook PDF with none; --check changes nothing.
+# Add an Entry and a cover for each Playbook PDF with none (reads GITHUB_TOKEN); --check changes nothing.
 sync-playbooks *args:
     cargo run --quiet --bin sync-playbooks -- {{args}}

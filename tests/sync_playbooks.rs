@@ -149,6 +149,12 @@ fn a_pdf_with_no_entry_gets_its_entry_and_cover() {
         "the cover shows the orange first page: {:?}",
         &pixels[middle..middle + 3]
     );
+    assert!(
+        pixels[..width * height / 4 * 3]
+            .chunks(3)
+            .any(|p| p.iter().all(|&c| c < 60)),
+        "the black HELLO is drawn at the top"
+    );
 
     // The site builds with it, and its card opens the PDF under the new cover.
     let built = Site::try_build_with(&[
@@ -237,4 +243,29 @@ fn an_entry_file_in_the_way_is_an_error_not_an_overwrite() {
         "{message}"
     );
     assert_eq!(snapshot(site.path()), before);
+}
+
+/// A file name that needs escaping in a URL gets an escaped `pdf` the site accepts, and counts as
+/// recorded on the next run.
+#[test]
+fn a_pdf_name_with_a_space_gets_an_escaped_address() {
+    let site = site_copy();
+    let mut listing = FakeListing::named(&PUBLISHED);
+    listing.add("My Guide.pdf", "2026-12-08", pdf(Some("MY GUIDE"), None));
+    assert_eq!(sync(site.path(), &listing, false).0, Ok(true));
+    let entry = fs::read_to_string(site.path().join("content/playbooks/my-guide.md")).unwrap();
+    assert!(
+        entry.contains(
+            "pdf = \"https://edouard38000.github.io/edtheginger-playbook/My%20Guide.pdf\""
+        ),
+        "{entry}"
+    );
+    let cover = fs::read(site.path().join("static/covers/my-guide-playbook.jpg")).unwrap();
+    Site::try_build_with(&[
+        ("content/playbooks/my-guide.md", entry.as_bytes()),
+        ("static/covers/my-guide-playbook.jpg", &cover),
+    ])
+    .unwrap_or_else(|message| panic!("{message}"));
+    let (result, out) = sync(site.path(), &listing, true);
+    assert_eq!(result, Ok(true), "{out}");
 }

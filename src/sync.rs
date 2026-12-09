@@ -23,6 +23,7 @@ pub const PDF_BASE_URL: &str = "https://edouard38000.github.io/edtheginger-playb
 
 /// The pixel size of a cover, the same as the existing Playbook covers: an A4 page 910 wide.
 pub const COVER_WIDTH: u16 = 910;
+pub const COVER_HEIGHT: u16 = 1287;
 
 /// The Playbook PDFs as published: the seam between the sync and GitHub.
 pub trait Listing {
@@ -63,7 +64,13 @@ impl GitHub {
         if let Some(token) = &self.token {
             request = request.header("Authorization", &format!("Bearer {token}"));
         }
-        let mut response = request.call().map_err(|e| format!("GET {url}: {e}"))?;
+        let mut response = request.call().map_err(|e| match e {
+            ureq::Error::StatusCode(403 | 429) => format!(
+                "GET {url}: {e} (likely GitHub's rate limit for unauthenticated calls: set \
+                 GITHUB_TOKEN)"
+            ),
+            e => format!("GET {url}: {e}"),
+        })?;
         response
             .body_mut()
             .with_config()
@@ -94,23 +101,12 @@ impl Listing for GitHub {
     }
 
     fn first_added(&self, pdf: &str) -> Result<String, String> {
-        // The commits API lists newest first; the first commit is the last one of the last page.
-        let mut oldest = None;
-        for page in 1.. {
-            let commits = self.get_json(&format!(
-                "commits?sha={PLAYBOOK_BRANCH}&path={}&per_page=100&page={page}",
+        first_commit_day(pdf, |page| {
+            self.get_json(&format!(
+                "commits?sha={PLAYBOOK_BRANCH}&path={}&per_page={COMMITS_PER_PAGE}&page={page}",
                 encode(pdf)
-            ))?;
-            let commits = commits.as_array().ok_or("the commit list is not a list")?;
-            if let Some(last) = commits.last() {
-                oldest = last["commit"]["author"]["date"].as_str().map(str::to_owned);
-            }
-            if commits.len() < 100 {
-                break;
-            }
-        }
-        let date = oldest.ok_or_else(|| format!("{pdf}: no commit added it"))?;
-        day(&date).ok_or_else(|| format!("{pdf}: the commit date {date:?} is not a date"))
+            ))
+        })
     }
 
     fn download(&self, pdf: &str) -> Result<Vec<u8>, String> {
@@ -119,6 +115,39 @@ impl Listing for GitHub {
             "application/vnd.github.raw",
         )
     }
+}
+
+const COMMITS_PER_PAGE: usize = 100;
+
+/// The day of the oldest commit, from the commits API's pages (newest first, `page` from 1): the
+/// last commit of the last page.
+pub fn first_commit_day(
+    pdf: &str,
+    mut fetch_page: impl FnMut(usize) -> Result<serde_json::Value, String>,
+) -> Result<String, String> {
+    let mut oldest = None;
+    for page in 1.. {
+        let commits = fetch_page(page)?;
+        let commits = commits.as_array().ok_or("the commit list is not a list")?;
+        if let Some(last) = commits.last() {
+            oldest = Some(
+                last["commit"]["author"]["date"]
+                    .as_str()
+                    .unwrap_or("")
+                    .to_owned(),
+            );
+        }
+        if commits.len() < COMMITS_PER_PAGE {
+            break;
+        }
+    }
+    let date = oldest.ok_or_else(|| format!("{pdf}: no commit added it"))?;
+    day(&date).ok_or_else(|| format!("{pdf}: the commit date {date:?} is not a date"))
+}
+
+/// The public address of a published PDF.
+pub fn pdf_url(pdf: &str) -> String {
+    format!("{PDF_BASE_URL}{}", encode(pdf))
 }
 
 /// Percent-encodes a file name for a URL path or query.
@@ -131,6 +160,29 @@ fn encode(name: &str) -> String {
         }
         out
     })
+}
+
+/// Undoes [`encode`] (any `%XX`), keeping text that is not an escape as it is.
+fn decode(text: &str) -> String {
+    let bytes = text.as_bytes();
+    let mut out = Vec::new();
+    let mut i = 0;
+    while i < bytes.len() {
+        let hex = bytes
+            .get(i + 1..i + 3)
+            .and_then(|h| std::str::from_utf8(h).ok());
+        match hex.and_then(|h| u8::from_str_radix(h, 16).ok()) {
+            Some(byte) if bytes[i] == b'%' => {
+                out.push(byte);
+                i += 3;
+            }
+            _ => {
+                out.push(bytes[i]);
+                i += 1;
+            }
+        }
+    }
+    String::from_utf8_lossy(&out).into_owned()
 }
 
 /// The `YYYY-MM-DD` start of an ISO 8601 date-time, checked.
@@ -278,12 +330,18 @@ fn entries(root: &Path) -> Result<Vec<Entry>, String> {
     Ok(entries)
 }
 
-/// Whether an Entry's `pdf` address is the published PDF of that file name.
+/// Whether an Entry's `pdf` address is the published PDF of that file name (percent-escaped or
+/// not, without a query or fragment).
 fn covers(entry: &Entry, pdf: &str) -> bool {
-    entry
+    let Some(name) = entry
         .pdf
         .as_deref()
-        .is_some_and(|url| url.rsplit('/').next() == Some(pdf))
+        .and_then(|url| url.strip_prefix(PDF_BASE_URL))
+    else {
+        return false;
+    };
+    let name = name.split(['?', '#']).next().unwrap_or("");
+    decode(name) == pdf
 }
 
 /// A published PDF with no Entry, and where its Entry and cover go.
@@ -310,7 +368,8 @@ fn missing(root: &Path, listing: &dyn Listing) -> Result<Vec<Missing>, String> {
             if root.join(&taken).exists() {
                 return Err(format!(
                     "{pdf} has no Entry, but {taken} already exists and does not record it: \
-                     set `pdf = \"{PDF_BASE_URL}{pdf}\"` under [extra] in the right Entry"
+                     set `pdf = \"{}\"` under [extra] in the right Entry",
+                    pdf_url(&pdf)
                 ));
             }
         }
@@ -322,10 +381,14 @@ fn missing(root: &Path, listing: &dyn Listing) -> Result<Vec<Missing>, String> {
     Ok(found)
 }
 
-/// The Title and Subject of a PDF, trimmed; `None` when absent or blank.
-pub fn pdf_info(bytes: &[u8]) -> Result<(Option<String>, Option<String>), String> {
-    let pdf = hayro::hayro_syntax::Pdf::new(bytes.to_vec())
-        .map_err(|e| format!("not a readable PDF: {e:?}"))?;
+/// Parses a PDF.
+pub fn read_pdf(bytes: Vec<u8>) -> Result<hayro::hayro_syntax::Pdf, String> {
+    hayro::hayro_syntax::Pdf::new(bytes).map_err(|e| format!("not a readable PDF: {e:?}"))
+}
+
+/// The Title and Subject of a PDF's Info dictionary, trimmed; `None` when absent or blank (a Title
+/// only in XMP metadata is not read).
+pub fn pdf_info(pdf: &hayro::hayro_syntax::Pdf) -> (Option<String>, Option<String>) {
     let text = |field: &Option<Box<[u8]>>| {
         field
             .as_deref()
@@ -334,7 +397,7 @@ pub fn pdf_info(bytes: &[u8]) -> Result<(Option<String>, Option<String>), String
             .filter(|text| !text.is_empty())
     };
     let metadata = pdf.metadata();
-    Ok((text(&metadata.title), text(&metadata.subject)))
+    (text(&metadata.title), text(&metadata.subject))
 }
 
 /// Decodes a PDF text string: UTF-16BE or UTF-8 with their byte-order mark, else PDFDocEncoding.
@@ -369,39 +432,52 @@ pub fn pdf_text(bytes: &[u8]) -> String {
         .collect()
 }
 
-/// The first page of a PDF as a JPEG [`COVER_WIDTH`] pixels wide, on white.
-pub fn render_cover(bytes: &[u8]) -> Result<Vec<u8>, String> {
+/// The first page of a PDF as a [`COVER_WIDTH`] x [`COVER_HEIGHT`] JPEG: the page fitted in and
+/// centred on white (an A4 page fills it).
+pub fn render_cover(pdf: &hayro::hayro_syntax::Pdf) -> Result<Vec<u8>, String> {
     use hayro::hayro_interpret::InterpreterSettings;
     use hayro::vello_cpu::color::palette::css::WHITE;
 
-    let pdf = hayro::hayro_syntax::Pdf::new(bytes.to_vec())
-        .map_err(|e| format!("not a readable PDF: {e:?}"))?;
     let page = pdf.pages().first().ok_or("the PDF has no page")?;
     let (width, height) = page.render_dimensions();
     if !(width >= 1.0 && height >= 1.0) {
         return Err(format!("the first page is {width} x {height} points"));
     }
-    let x_scale = f32::from(COVER_WIDTH) / width;
-    let target_height = (height * x_scale).round().clamp(1.0, 8000.0);
-    // hayro truncates width * scale; the half pixel makes the truncation land on the target.
+    let (canvas_w, canvas_h) = (usize::from(COVER_WIDTH), usize::from(COVER_HEIGHT));
+    // hayro truncates size * scale: the 0.01 % keeps an exact fit from losing its last pixel row.
+    let scale = (canvas_w as f32 / width).min(canvas_h as f32 / height) * 1.0001;
     let pixmap = hayro::render(
         page,
         &hayro::RenderCache::new(),
         &InterpreterSettings::default(),
         &hayro::RenderSettings::default(),
         &hayro::PixmapSettings {
-            x_scale: (f32::from(COVER_WIDTH) + 0.5) / width,
-            y_scale: (target_height + 0.5) / height,
+            x_scale: scale,
+            y_scale: scale,
             bg_color: WHITE,
         },
     );
+    let (w, h) = (
+        usize::from(pixmap.width()).min(canvas_w),
+        usize::from(pixmap.height()).min(canvas_h),
+    );
+    let (left, top) = ((canvas_w - w) / 2, (canvas_h - h) / 2);
+    let mut rgb = vec![255u8; canvas_w * canvas_h * 3];
+    let rgba = pixmap.data_as_u8_slice();
+    for y in 0..h {
+        for x in 0..w {
+            let from = (y * usize::from(pixmap.width()) + x) * 4;
+            let to = ((top + y) * canvas_w + left + x) * 3;
+            rgb[to..to + 3].copy_from_slice(&rgba[from..from + 3]);
+        }
+    }
     let mut jpeg = Vec::new();
     jpeg_encoder::Encoder::new(&mut jpeg, 90)
         .encode(
-            pixmap.data_as_u8_slice(),
-            pixmap.width(),
-            pixmap.height(),
-            jpeg_encoder::ColorType::Rgba,
+            &rgb,
+            COVER_WIDTH,
+            COVER_HEIGHT,
+            jpeg_encoder::ColorType::Rgb,
         )
         .map_err(|e| format!("encode the cover: {e}"))?;
     Ok(jpeg)
@@ -418,16 +494,16 @@ struct Planned {
 
 fn plan(listing: &dyn Listing, missing: &Missing) -> Result<Planned, String> {
     let pdf = &missing.pdf;
-    let bytes = listing.download(pdf)?;
-    let (title, description) = pdf_info(&bytes).map_err(|e| format!("{pdf}: {e}"))?;
+    let parsed = read_pdf(listing.download(pdf)?).map_err(|e| format!("{pdf}: {e}"))?;
+    let (title, description) = pdf_info(&parsed);
     let title = title.ok_or_else(|| format!("{pdf}: the PDF has no Title"))?;
-    let jpeg = render_cover(&bytes).map_err(|e| format!("{pdf}: {e}"))?;
+    let jpeg = render_cover(&parsed).map_err(|e| format!("{pdf}: {e}"))?;
     let date = listing.first_added(pdf)?;
     let entry = NewEntry {
         title,
         description,
         date,
-        pdf: format!("{PDF_BASE_URL}{pdf}"),
+        pdf: pdf_url(pdf),
         cover: missing.cover.clone(),
     };
     Ok(Planned {
@@ -471,17 +547,52 @@ pub fn run(
         .iter()
         .map(|m| plan(listing, m))
         .collect::<Result<Vec<_>, _>>()?;
+    let files: Vec<(&str, &[u8])> = planned
+        .iter()
+        .flat_map(|p| {
+            [
+                (p.cover.as_str(), p.jpeg.as_slice()),
+                (p.entry.as_str(), p.text.as_bytes()),
+            ]
+        })
+        .collect();
+    write_all(root, &files)?;
     for p in &planned {
-        for (path, bytes) in [(&p.cover, p.jpeg.as_slice()), (&p.entry, p.text.as_bytes())] {
-            let file = root.join(path);
-            fs::write(&file, bytes).map_err(|e| format!("write {}: {e}", file.display()))?;
-        }
         say(
             out,
             format!("Added {} and {} for {}", p.entry, p.cover, p.pdf),
         )?;
     }
     Ok(true)
+}
+
+/// Writes every file or none: each goes to a temporary file beside it first, then all are moved
+/// into place; on a failure the ones already in place are removed, so the next run starts clean.
+fn write_all(root: &Path, files: &[(&str, &[u8])]) -> Result<(), String> {
+    let temporary = |path: &str| root.join(format!("{path}.sync-playbooks.tmp"));
+    let mut placed = Vec::new();
+    let result = (|| {
+        for (path, bytes) in files {
+            let file = temporary(path);
+            fs::write(&file, bytes).map_err(|e| format!("write {}: {e}", file.display()))?;
+        }
+        for (path, _) in files {
+            let file = root.join(path);
+            fs::rename(temporary(path), &file)
+                .map_err(|e| format!("write {}: {e}", file.display()))?;
+            placed.push(file);
+        }
+        Ok(())
+    })();
+    if result.is_err() {
+        for (path, _) in files {
+            let _ = fs::remove_file(temporary(path));
+        }
+        for file in placed {
+            let _ = fs::remove_file(file);
+        }
+    }
+    result
 }
 
 #[cfg(test)]
@@ -505,6 +616,81 @@ mod tests {
         );
         assert_eq!(pdf_text(b"\xFE\xFF\x00H\x00\xE9"), "H\u{e9}");
         assert_eq!(pdf_text(b"\xEF\xBB\xBFcaf\xC3\xA9"), "caf\u{e9}");
+    }
+
+    fn commits(days: &[&str]) -> serde_json::Value {
+        days.iter()
+            .map(|d| serde_json::json!({"commit": {"author": {"date": format!("{d}T10:00:00Z")}}}))
+            .collect()
+    }
+
+    /// Pages of the commits API for `total` commits, newest first: the oldest is 2020-01-01.
+    fn pages(total: usize) -> impl FnMut(usize) -> Result<serde_json::Value, String> {
+        move |page| {
+            let start = (page - 1) * COMMITS_PER_PAGE;
+            let days: Vec<String> = (start..total.min(start + COMMITS_PER_PAGE))
+                .map(|i| {
+                    if i + 1 == total {
+                        "2020-01-01".to_owned()
+                    } else {
+                        "2026-12-01".to_owned()
+                    }
+                })
+                .collect();
+            Ok(commits(
+                &days.iter().map(String::as_str).collect::<Vec<_>>(),
+            ))
+        }
+    }
+
+    #[test]
+    fn the_first_commit_is_the_last_of_the_last_page() {
+        for total in [1, 99, 100, 101, 250] {
+            assert_eq!(
+                first_commit_day("a.pdf", pages(total)).as_deref(),
+                Ok("2020-01-01"),
+                "{total}"
+            );
+        }
+        assert_eq!(
+            first_commit_day("a.pdf", pages(0)),
+            Err("a.pdf: no commit added it".to_owned())
+        );
+    }
+
+    #[test]
+    fn pdf_addresses_are_escaped_and_matched_either_way() {
+        assert_eq!(
+            pdf_url("My Guide.pdf"),
+            format!("{PDF_BASE_URL}My%20Guide.pdf")
+        );
+        let entry = |pdf: &str| Entry {
+            file: PathBuf::new(),
+            pdf: Some(pdf.to_owned()),
+        };
+        assert!(covers(&entry(&pdf_url("My Guide.pdf")), "My Guide.pdf"));
+        assert!(covers(
+            &entry(&format!("{PDF_BASE_URL}My Guide.pdf")),
+            "My Guide.pdf"
+        ));
+        assert!(covers(&entry(&format!("{PDF_BASE_URL}a.pdf?v=2")), "a.pdf"));
+        assert!(!covers(&entry("https://elsewhere.example/a.pdf"), "a.pdf"));
+        assert_eq!(decode("100%"), "100%");
+    }
+
+    #[test]
+    fn a_failed_write_leaves_nothing_behind() {
+        let root = tempfile::tempdir().unwrap();
+        fs::create_dir(root.path().join("ok")).unwrap();
+        let result = write_all(
+            root.path(),
+            &[("ok/cover.jpg", b"jpg"), ("missing-folder/entry.md", b"md")],
+        );
+        assert!(result.is_err());
+        assert!(fs::read_dir(root.path().join("ok"))
+            .unwrap()
+            .next()
+            .is_none());
     }
 
     #[test]
