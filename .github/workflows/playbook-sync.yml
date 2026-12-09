@@ -1,0 +1,108 @@
+name: Playbook sync
+
+# Once a day, adds an Entry and a cover for every Playbook PDF published in
+# edouard38000/edtheginger-playbook that has none (`just sync-playbooks`), checks the site, commits
+# the new files to `main` and deploys. Nothing new: no commit, no deploy. README, Playbook sync.
+
+on:
+  schedule:
+    - cron: "17 4 * * *" # 04:17 UTC, off the top of the hour
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: playbook-sync
+  cancel-in-progress: false
+
+env:
+  # Keep in step with the env of .github/workflows/site.yml.
+  ZOLA_VERSION: "0.23.6"
+  ZOLA_SHA256: "7d77a4220a4f699cba2fc0e0c7859f780e887e269159ad4fab90e11ea16c906f"
+  JUST_VERSION: "1.59.0"
+  JUST_SHA256: "409044617b6f06517c1035e55ca38c8c856ff8b650e41bc2aa1ef82d5903a23e"
+
+jobs:
+  sync:
+    name: Sync the Playbooks
+    # It commits to main and deploys, so only a run of main's own copy of this workflow does.
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, victus]
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      # Same as the check job of site.yml.
+      - name: Install Zola and just (pinned)
+        run: |
+          set -euo pipefail
+          # Into this job's own temp dir, not ~/.local/bin: the runner persists between jobs.
+          bin="$RUNNER_TEMP/bin"
+          mkdir -p "$bin" "$RUNNER_TEMP/tools"
+          cd "$RUNNER_TEMP/tools"
+          zola="zola-v${ZOLA_VERSION}-x86_64-unknown-linux-musl.tar.gz"
+          just="just-${JUST_VERSION}-x86_64-unknown-linux-musl.tar.gz"
+          curl -sSfLO "https://github.com/getzola/zola/releases/download/v${ZOLA_VERSION}/${zola}"
+          curl -sSfLO "https://github.com/casey/just/releases/download/${JUST_VERSION}/${just}"
+          echo "${ZOLA_SHA256}  ${zola}" | sha256sum --check
+          echo "${JUST_SHA256}  ${just}" | sha256sum --check
+          tar -xzf "${zola}" -C "$bin" zola
+          tar -xzf "${just}" -C "$bin" just
+          echo "$bin" >> "$GITHUB_PATH"
+
+      - name: Add the missing Playbooks
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          just sync-playbooks | tee "$RUNNER_TEMP/sync.txt"
+          if [ -n "$(git status --porcelain -- content/playbooks static/covers)" ]; then
+            echo "CHANGED=true" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build the site and run the checks
+        if: env.CHANGED == 'true'
+        run: just check
+
+      - name: Commit and push to main
+        id: commit
+        if: env.CHANGED == 'true'
+        run: |
+          set -euo pipefail
+          git add -- content/playbooks static/covers
+          names=$(git diff --cached --name-only --diff-filter=A -- content/playbooks \
+            | sed 's|.*/||; s/\.md$//' | paste -sd, - | sed 's/,/, /g')
+          {
+            echo "Playbook sync: add ${names}"
+            echo
+            grep '^Added ' "$RUNNER_TEMP/sync.txt" # the lines src/sync.rs prints per new Entry
+            echo
+            echo "Verified-by: tests (just check in the Playbook sync workflow)"
+          } > "$RUNNER_TEMP/message.txt"
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit --quiet --file "$RUNNER_TEMP/message.txt"
+          # Fails, and commits nothing to main, if main moved since the checkout; the next run retries.
+          git push origin HEAD:main
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  # A push made with GITHUB_TOKEN starts no other workflow, so the Site workflow is called here: it
+  # builds, checks and deploys main like a push does. The tip of main, not just the sync's commit:
+  # the call shares site.yml's concurrency group, where it may cancel a pending push run.
+  deploy:
+    name: Deploy
+    needs: sync
+    if: needs.sync.outputs.sha != ''
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/site.yml
+    with:
+      ref: main
