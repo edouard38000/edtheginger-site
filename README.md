@@ -89,10 +89,39 @@ Instagram, PDF-only Playbooks to their PDF. Zola still writes an address per Ent
 
 `.github/workflows/site.yml` runs `just check` on every pull request and every push to `main`, and
 on `main` deploys `public/` to GitHub Pages. In the repo settings, Pages must have
-"GitHub Actions" as its source.
+"GitHub Actions" as its source. `gh workflow run site.yml --ref main` rebuilds and redeploys `main`
+by hand.
 
 The site is served at <https://edtheginger.com/>. Three things hold the address: `base_url` in
 `config.toml` (every link is built from it), `static/CNAME` (kept in step with it by
 `tests/domain.rs`) and the custom domain set in the repo's Pages settings. With a GitHub Actions
 deploy, the Pages settings are what actually serve the domain; GitHub ignores the CNAME file. The
 DNS records at Porkbun and the switch-over order are in [`docs/domain.md`](docs/domain.md).
+
+## Playbook sync
+
+`.github/workflows/playbook-sync.yml` puts every newly published Playbook on the site by itself.
+Every day at 04:17 UTC it runs `just sync-playbooks` on `main`: for each PDF at the root of
+[edtheginger-playbook](https://github.com/edouard38000/edtheginger-playbook) with no Entry, it adds
+a PDF-only Entry and a cover. It reads that repo with the workflow's own token, so the Playbook
+repo must stay public. When it added something, it runs `just check`, commits the new files
+to `main` as `github-actions[bot]` ("Playbook sync: add <names>") and deploys the site by calling
+the Site workflow on `main` (a push made by a workflow starts no other workflow). When nothing
+is missing it commits nothing, deploys nothing and ends green.
+
+Run it by hand with `gh workflow run playbook-sync.yml --ref main` (or "Run workflow" on the
+Actions tab), and follow it with `gh run watch`. A run started from any other branch does nothing.
+
+When it fails, nothing was committed unless the failure is in the Deploy job:
+
+- **Add the missing Playbooks** failed: a PDF has no Title or cannot be read, or GitHub could not be
+  reached. Run `just sync-playbooks` locally to see the message, then fix the PDF in the Playbook
+  repo or add the Entry by hand (`docs/adding-content.md`).
+- **Build the site and run the checks** failed: the new Entry is refused. Run
+  `just sync-playbooks && just check` locally, fix the Entry, and push it to `main` yourself.
+- **Commit and push to main** failed: `main` moved during the run, or the push was refused (see
+  the log). Run it again.
+- **Deploy** failed: the commit is on `main` but not live. Run `gh workflow run site.yml --ref main`.
+
+GitHub turns a scheduled workflow off after 60 days without activity in the repo; turn it back on
+from the Actions tab.
