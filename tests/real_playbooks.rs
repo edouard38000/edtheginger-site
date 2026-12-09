@@ -157,7 +157,7 @@ fn the_newest_playbook_button_opens_the_playbook_with_the_latest_date() {
     );
     assert_eq!(
         home.attributes(".rail__item:first-child a.rail__go", "href"),
-        [button.clone()],
+        std::slice::from_ref(button),
         "the same Playbook leads the rail"
     );
 }
