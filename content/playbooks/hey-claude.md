@@ -4,6 +4,7 @@ date = 2026-11-17
 description = "Build a shortcut that lets you say Hey Claude and have it act on your iPhone."
 
 [extra]
+pdf = "https://edouard38000.github.io/edtheginger-playbook/hey-claude-playbook.pdf"
 cover = "covers/hey-claude-playbook.jpg"
 +++
 I say "Hey Claude" and talk for 10 seconds. My iPhone sends the recording to my Linux PC, the PC turns it into text with Whisper, and Claude Code does what I asked, on my iPhone, by itself. In the video it ordered Indian food for two on Uber Eats and stopped at checkout. Here is every step I followed, including what went wrong, written for someone who has never done anything like this.

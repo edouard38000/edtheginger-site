@@ -1,3 +1,6 @@
 /public
 /target
 /static/processed_images
+# Ephyra (tests/props.rs): keep the saved counterexamples, not the rest of a run's output.
+/.ephyra/*
+!/.ephyra/regressions/

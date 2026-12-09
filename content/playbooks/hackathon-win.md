@@ -4,6 +4,7 @@ date = 2026-11-13
 description = "Pick the idea, build it with parallel agents and pitch it, step by step."
 
 [extra]
+pdf = "https://edouard38000.github.io/edtheginger-playbook/hackathon-playbook.pdf"
 cover = "covers/hackathon-win-playbook.jpg"
 +++
 I can't write code and I entered alone. In under 7 hours, about 30 Claude Code agents running in parallel built BoldFresh, an app that turns a cooking video into a supermarket basket, with an onboarding, a live demo and real prices. It won.

@@ -1,5 +1,9 @@
 # One command builds the site and runs every check: `just check`.
 
+# The Ephyra property tests (tests/props.rs) run on a fixed seed, so a rare case can't fail an
+# unrelated pull request. A run that sets EPHYRA_SEED itself (a nightly random run) keeps its own.
+export EPHYRA_SEED := env_var_or_default("EPHYRA_SEED", "74")
+
 # Formatting, lints, the test suite (builds the site from fixture Entries), then the real site.
 check: fmt-check clippy test clip-test build
 
@@ -30,3 +34,7 @@ clip-test:
     cargo fmt --check --manifest-path scripts/clip/Cargo.toml
     cargo clippy --manifest-path scripts/clip/Cargo.toml --all-targets -- -D warnings
     cargo test --manifest-path scripts/clip/Cargo.toml
+
+# Add an Entry and a cover for each Playbook PDF with none (reads GITHUB_TOKEN); --check changes nothing.
+sync-playbooks *args:
+    cargo run --quiet --bin sync-playbooks -- {{args}}
