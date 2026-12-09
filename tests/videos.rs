@@ -210,20 +210,53 @@ fn nothing_embeds_a_player_and_the_only_script_is_the_sites_own() {
 }
 
 #[test]
-fn the_portrait_of_the_desktop_layout_is_resized_at_build_time() {
+fn the_videos_page_is_a_plain_grid_with_no_wallpaper() {
     let page = videos();
-    let portrait = page.attributes(".videos__wallpaper img", "src");
-    assert_eq!(portrait.len(), 1);
-    let file = portrait[0]
-        .strip_prefix(&format!("{SUB_PATH_BASE_URL}/"))
-        .unwrap_or_else(|| panic!("{} is not served by the site itself", portrait[0]));
-    assert!(file.starts_with("processed_images/"));
-    assert!(site().has_file(file), "{file} is in the built site");
-    assert_eq!(
-        page.count(".videos__wallpaper img[srcset]"),
-        0,
-        "one address for the portrait, the one checked above"
+    assert_eq!(page.count(".videos__wallpaper"), 0);
+    assert_eq!(page.count(".videos__grid"), 3, "one grid per Format");
+    assert!(!site().file("js/videos.js").contains("videos--desktop"));
+}
+
+/// A Video whose cover is still the placeholder shows its still instead.
+#[test]
+fn a_video_with_the_placeholder_cover_shows_its_still() {
+    let placeholder = std::fs::read(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/static/covers/placeholder-cover.png"
+    ))
+    .unwrap();
+    let entry = |name: &str, cover: &str| {
+        format!(
+            "+++\ntitle = \"{name}\"\ndate = 2026-02-01\n\n[extra]\nformat = \"Storytelling\"\n\
+             cover = \"{cover}\"\nclip = \"clips/fixture-clip.mp4\"\nstill = \"clips/fixture-clip.webp\"\n+++\n"
+        )
+    };
+    let waiting = entry("Waiting Cover", "covers/placeholder-cover.png");
+    let own = entry("Own Cover", "covers/fixture-cover.png");
+    let site = Site::try_build_with(&[
+        (
+            "static/covers/placeholder-cover.png",
+            placeholder.as_slice(),
+        ),
+        ("content/videos/waiting-cover.md", waiting.as_bytes()),
+        ("content/videos/own-cover.md", own.as_bytes()),
+    ])
+    .unwrap_or_else(|message| panic!("{message}"));
+    let page = site.page("videos/");
+    let image = |title: &str| {
+        let all = page.attributes(".video", "data-links").len();
+        (1..=all)
+            .find_map(|n| {
+                let card = format!("#format-storytelling .video:nth-child({n})");
+                (page.texts(&format!("{card} .video__title")) == [title])
+                    .then(|| page.attributes(&format!("{card} .video__cover img"), "src"))
+            })
+            .unwrap_or_else(|| panic!("the Video {title}"))
+    };
+    let (waiting, own) = (image("Waiting Cover"), image("Own Cover"));
+    assert!(
+        waiting[0].contains("fixture-clip"),
+        "the still: {waiting:?}"
     );
-    // Decoration only: hidden from assistive technology.
-    assert_eq!(page.count(".videos__wallpaper[aria-hidden='true']"), 1);
+    assert!(own[0].contains("fixture-cover"), "its own cover: {own:?}");
 }

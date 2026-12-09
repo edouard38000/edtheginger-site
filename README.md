@@ -4,7 +4,7 @@ Personal website of edouardtheginger: the Real or BS list, the Playbooks and the
 Served at <https://edtheginger.com/>.
 
 Static site, generated with [Zola](https://www.getzola.org/). Templates and CSS, plus small self-hosted
-scripts: one on the Videos page (`static/js/videos.js`, for the Desktop layout; the page works without
+scripts: one on the Videos page (`static/js/videos.js`, showing one Format at a time; the page works without
 it), one on the Playbook pages (`static/js/playbook.js`, for the Copy buttons; hidden without it) and
 two on the home page (`static/js/hero.js`, pausing the Hero video out of view, and `static/js/wheel.js`,
 turning the Wheel by itself and by hand, lifting a card on hover or focus and playing its Clips;
