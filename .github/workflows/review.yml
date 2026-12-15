@@ -12,7 +12,7 @@ on:
 
 jobs:
   review:
-    uses: edouard38000/review-loop/.github/workflows/review.yml@v7
+    uses: edouard38000/review-loop/.github/workflows/review.yml@v9
     with:
       # The docs, named one by one. The default `*.md,docs/**` would skip as
       # docs-only a change to the markdown Zola publishes: every file under
