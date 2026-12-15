@@ -1,4 +1,4 @@
-# The review loop (edouard38000/review-loop), pinned at v7. Copied from the
+# The review loop (edouard38000/review-loop), pinned at v8. Copied from the
 # caller in review-loop's README. No `runner` input, so every job runs on
 # GitHub's hosted `ubuntu-latest`: the repo is public, so hosted minutes are
 # free, and a self-hosted runner would run a fork's code ("Where it runs" in
@@ -12,7 +12,7 @@ on:
 
 jobs:
   review:
-    uses: edouard38000/review-loop/.github/workflows/review.yml@v7
+    uses: edouard38000/review-loop/.github/workflows/review.yml@v8
     with:
       # The docs, named one by one. The default `*.md,docs/**` would skip as
       # docs-only a change to the markdown Zola publishes: every file under
