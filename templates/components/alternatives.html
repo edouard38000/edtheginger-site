@@ -13,6 +13,11 @@
 <meta property="og:url" content="{{ url | safe }}">
 {% endcomponent alt.head %}
 
+{# The round arrow of a button and of a tool's card. Decorative: the link's own words say where it goes. #}
+{% component alt.arrow() %}
+<span class="glow-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 16 16 8M9.5 8H16v6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+{% endcomponent alt.arrow %}
+
 {# An amount of money held in cents: $12, $14.99, €6.65. #}
 {% component alt.money(cents, currency) %}
 {%- if currency == "EUR" %}&euro;{% else %}${% endif %}{{ cents // 100 }}{% if cents % 100 > 0 %}.{% if cents % 100 < 10 %}0{% endif %}{{ cents % 100 }}{% endif -%}
@@ -50,6 +55,7 @@
   <div class="alt-tool__name">
     <h3 class="alt-tool__title"><a href="{{ tool.permalink | safe }}" itemprop="url"><span itemprop="name">{{ tool.title }}</span></a></h3>
     {{<alt.instead tool={tool} paid={paid} />}}
+    {{<alt.arrow />}}
   </div>
   <div class="alt-tool__what">
     <p>{{ tool.description }}</p>

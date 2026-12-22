@@ -41,7 +41,7 @@ itself is a Rust tool.
 | `data/paid-apps.toml` | The paid apps the free tools replace, each with its price once |
 | `content/_index.md`, `content/real-or-bs.md`, `content/*/_index.md` | The pages (not Entries) |
 | `static/covers/` | Cover images of the real Entries |
-| `static/fonts/` | Montserrat, copied from `brand-assets/fonts/` |
+| `static/fonts/` | Montserrat, copied from `brand-assets/fonts/`; Outfit (SIL OFL 1.1), for the Alternatives library only |
 | `templates/base.html`, `templates/partials/dock.html` | Base layout and the Dock, shared by every page |
 | `templates/{index,real-or-bs,playbooks,videos}.html` | One template per page |
 | `templates/playbook.html`, `templates/components/playbook-page.html` | A Playbook page, and the components its Markdown is written with |

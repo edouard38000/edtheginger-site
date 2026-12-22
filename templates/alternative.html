@@ -7,14 +7,14 @@
 {% block head %}
 {{<alt.head title={page.title ~ ": free alternative to " ~ page.taxonomies["alternatives-to"] | join(sep=" and ")} description={page.description} url={page.permalink} />}}
 {% endblock head %}
-{% block body_class %}page-alternative{% endblock body_class %}
+{% block body_class %}page-alternative glow{% endblock body_class %}
 {% block content %}
 {% set paid = load_data(path="data/paid-apps.toml") %}
 {% set listing = get_section(path="alternatives/_index.md") %}
 {% set replaces = page.taxonomies["alternatives-to"] %}
 {% set category = page.taxonomies["alternatives-for"] | first %}
 <article class="alternative" itemscope itemtype="https://schema.org/SoftwareApplication">
-  <header class="alt-header">
+  <header class="alt-header glow-hero">
     <p class="alt-crumbs"><a href="{{ listing.permalink | safe }}">Free alternatives</a> <span aria-hidden="true">/</span> <a href="{{ get_taxonomy_url(kind="alternatives-for", term=category) | safe }}"><span itemprop="applicationCategory">{{ category }}</span></a></p>
     <h1 class="alt-header__title" itemprop="name">{{ page.title }}</h1>
     {{<alt.instead tool={page} paid={paid} />}}
@@ -27,12 +27,12 @@
     <p class="alt-header__jumps">
       {% if page.extra.playbook is defined %}
       {% set playbook = get_page(path=page.extra.playbook) %}
-      <a class="button" href="{% if playbook.content | trim %}{{ playbook.permalink | safe }}{% else %}{{ playbook.extra.pdf | safe }}{% endif %}">Read the Playbook</a>
+      <a class="button" href="{% if playbook.content | trim %}{{ playbook.permalink | safe }}{% else %}{{ playbook.extra.pdf | safe }}{% endif %}">Read the Playbook {{<alt.arrow />}}</a>
       {% endif %}
       {% if page.extra.site != page.extra.repo %}
-      <a class="button{% if page.extra.playbook is defined %} button--secondary{% endif %}" href="{{ page.extra.site | safe }}" rel="noopener" itemprop="url">Go to its site</a>
+      <a class="button{% if page.extra.playbook is defined %} button--secondary{% endif %}" href="{{ page.extra.site | safe }}" rel="noopener" itemprop="url">Go to its site {{<alt.arrow />}}</a>
       {% endif %}
-      <a class="button button--secondary" href="{{ page.extra.repo | safe }}" rel="noopener">See the code</a>
+      <a class="button button--secondary" href="{{ page.extra.repo | safe }}" rel="noopener">See the code {{<alt.arrow />}}</a>
     </p>
   </header>
 

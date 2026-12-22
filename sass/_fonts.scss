@@ -1,4 +1,5 @@
 // Montserrat, self-hosted from static/fonts (copied from brand-assets/fonts).
+// Outfit, for the pages of the Alternatives library only (docs/adr/0003).
 // The addresses are relative to main.css, so they follow the base URL.
 @font-face {
   font-family: "Montserrat";
@@ -14,4 +15,12 @@
   font-style: normal;
   font-display: swap;
   src: url("fonts/Montserrat-Black.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Outfit";
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  src: url("fonts/Outfit.woff2") format("woff2");
 }

@@ -11,14 +11,14 @@
 {{<alt.head title={term.name ~ ": free, open-source tools"} description={"Free, open-source tools for " ~ term.name ~ "."} url={term.permalink} />}}
 {% endif %}
 {% endblock head %}
-{% block body_class %}page-alternatives-term{% endblock body_class %}
+{% block body_class %}page-alternatives-term glow{% endblock body_class %}
 {% block content %}
 {% set paid = load_data(path="data/paid-apps.toml") %}
 {% set listing_url = get_url(path="@/alternatives/_index.md") %}
 {% set whole = get_taxonomy(kind=taxonomy.name) %}
 {% set for_app = taxonomy.name == "alternatives-to" %}
 <section class="alternatives" aria-labelledby="alternatives-title" itemscope itemtype="https://schema.org/CollectionPage">
-  <header class="alt-header">
+  <header class="alt-header glow-hero">
     <p class="alt-crumbs"><a href="{{ listing_url | safe }}">Free alternatives</a> <span aria-hidden="true">/</span> <a href="{{ whole.permalink | safe }}">{% if for_app %}Paid apps{% else %}Categories{% endif %}</a></p>
     <h1 class="alt-header__title" id="alternatives-title" itemprop="name">{% if for_app %}Free alternatives to {{ term.name }}{% else %}{{ term.name }}{% endif %}</h1>
     {% if for_app %}
