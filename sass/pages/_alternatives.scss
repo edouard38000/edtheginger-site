@@ -32,6 +32,11 @@
   text-transform: none;
 }
 
+.library .site-footer :is(.site-footer__kicker, .site-footer__mail, .site-footer__links, .site-footer__wordmark) {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
 .library .site-header__title {
   font-size: var(--text-lede);
 }
@@ -42,6 +47,17 @@
   &:hover,
   &[aria-current="page"] {
     color: var(--color-display);
+  }
+}
+
+// A phone has no room for a row of buttons over the list, and the footer has the same links.
+@media (max-width: 899px) {
+  .library .dock {
+    display: none;
+  }
+
+  .library .site-footer {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 }
 
@@ -271,6 +287,11 @@
   border-top: var(--rule-width) dashed var(--color-on-cream-muted);
 }
 
+// No line over the total of an empty bill.
+.receipt:not(:has(> li:not([hidden]))) + .savings__result::before {
+  display: none;
+}
+
 .receipt__line--free {
   font-weight: 600;
 }
@@ -394,7 +415,116 @@
   font-size: var(--text-small);
 }
 
+@media (max-width: 899px) {
+  // A list is for choosing: the licence is on the tool's own page.
+  .alt-tool__licence {
+    display: none;
+  }
+
+  // Each category folds to one row, its count against the edge; they sit close, as one list.
+  .alternatives--folds > .alt-group:not(.alt-group--own) {
+    gap: 0;
+    margin-top: var(--space-2);
+  }
+
+  .alternatives--folds > .alt-group--own + .alt-group {
+    margin-top: var(--space-6);
+  }
+
+  .alternatives--folds .alt-categories {
+    display: none;
+  }
+
+  .alternatives--folds:not(.alternatives--finding) .alt-group__title:has([aria-expanded="false"]) + .alt-tools {
+    display: none;
+  }
+
+  .alternatives--folds .alt-group__title:has(.alt-fold) + .alt-tools {
+    padding: 0 0 var(--space-2);
+    border-radius: 0 0 var(--corner-card) var(--corner-card);
+  }
+}
+
+.alt-fold {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 56px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--corner-card);
+  background: var(--color-surface);
+  color: var(--color-display);
+  font: inherit;
+  font-weight: var(--weight-head);
+  font-size: var(--text-tool);
+  text-align: left;
+  cursor: pointer;
+
+  > :first-child {
+    flex: 1;
+  }
+
+  // The arrow points down, and up once the list is open.
+  &::after {
+    content: "";
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-top: -4px;
+    border: solid var(--color-muted);
+    border-width: 0 var(--underline-width) var(--underline-width) 0;
+    rotate: 45deg;
+  }
+
+  &[aria-expanded="true"]::after {
+    margin-top: 4px;
+    rotate: 225deg;
+  }
+
+  &[aria-expanded="true"],
+  .alternatives--finding & {
+    border-radius: var(--corner-card) var(--corner-card) 0 0;
+  }
+
+  .alternatives--finding &::after {
+    display: none;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+.alt-fold__size {
+  color: var(--color-muted);
+  font-weight: var(--weight-display);
+  font-size: var(--text-body);
+  font-variant-numeric: tabular-nums;
+
+  .alternatives--finding & {
+    display: none;
+  }
+}
+
 @media (min-width: 900px) {
+  // A tablet turned on its side after the page loaded: the folds are plain titles again.
+  .alt-fold {
+    min-height: 0;
+    padding: 0;
+    background: none;
+    pointer-events: none;
+
+    &::after {
+      display: none;
+    }
+  }
+
+  .alt-fold__size {
+    display: none;
+  }
+
   // The category on the left stays in view while its tools go by.
   .alternatives > .alt-group,
   .alternative > .alt-group {
@@ -594,6 +724,7 @@
 }
 
 .savings__intro {
+  text-wrap: balance;
   max-width: 34rem;
   margin: 12px 0 var(--space-5);
   font-size: var(--text-lede);
@@ -624,11 +755,30 @@
 
   input {
     flex: none;
-    width: 18px;
-    height: 18px;
+    display: grid;
+    place-content: center;
+    width: 20px;
+    height: 20px;
     margin: 0;
-    accent-color: var(--color-orange);
-    color-scheme: dark;
+    border: var(--rule-width) solid var(--color-muted);
+    border-radius: var(--corner-check);
+    appearance: none;
+
+    // The tick, drawn: each browser has its own, and on an iPhone it is a black hole.
+    &:checked::before {
+      content: "";
+      width: 6px;
+      height: 12px;
+      margin-top: -3px;
+      border: solid var(--color-on-orange);
+      border-width: 0 var(--underline-width) var(--underline-width) 0;
+      rotate: 45deg;
+    }
+
+    &:checked {
+      border-color: var(--color-orange);
+      background: var(--color-orange);
+    }
   }
 }
 
@@ -650,16 +800,37 @@
   margin: var(--space-3) 0 var(--space-4);
 }
 
-// On a phone the total stays in view, just above the Dock, while the visitor ticks: the bill is
-// laid out under the apps, not in a column of its own.
 .savings__side {
-  display: contents;
+  scroll-margin-top: var(--space-4);
+}
+
+// On a phone the bill is under the apps. This is its total, at the foot of the screen, from the
+// first tick until the bill itself is in view.
+.savings__bar {
+  position: fixed;
+  inset: auto var(--gutter) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 56px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--corner-control);
+  background: var(--color-cream);
+  color: var(--color-on-cream);
+  font-weight: var(--weight-head);
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+
+.savings__see {
+  flex: none;
+  text-decoration: underline;
+  text-underline-offset: var(--underline-offset);
 }
 
 .savings__result {
-  position: sticky;
-  bottom: calc(var(--dock-height) + var(--dock-gap) * 2 + env(safe-area-inset-bottom, 0px));
-  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -689,9 +860,23 @@
 
 .savings__note {
   max-width: 48rem;
-  margin: var(--space-5) 0 0;
+  margin-top: var(--space-4);
   color: var(--color-muted);
   font-size: var(--text-small);
+
+  summary {
+    width: fit-content;
+    padding-block: 12px;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--color-display);
+    }
+  }
+
+  p {
+    margin: 0;
+  }
 }
 
 .savings__unpriced:not(:last-child)::after {
@@ -709,12 +894,10 @@
   .savings__side {
     position: sticky;
     top: var(--space-4);
-    display: block;
   }
 
-  .savings__result {
-    position: relative;
-    bottom: auto;
+  .savings__bar {
+    display: none;
   }
 
   .savings__total {

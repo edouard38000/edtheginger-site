@@ -78,7 +78,7 @@
     <p><strong>Not for:</strong> {{ tool.extra.not_for }}</p>
     {% endif %}
   </div>
-  <p class="alt-tool__setup">{{<alt.setup setup={tool.extra.setup} />}}<br>{% if tool.extra.mine %}Made by Ed{% elif tool.extra.fork_of is defined %}Ed's fork of {{ tool.extra.fork_of | replace(from="https://github.com/", to="") }}{% else %}{{ tool.extra.licence }}{% endif %}</p>
+  <p class="alt-tool__setup">{{<alt.setup setup={tool.extra.setup} />}}{% if tool.extra.mine %}<br>Made by Ed{% elif tool.extra.fork_of is defined %}<br>Ed's fork of {{ tool.extra.fork_of | replace(from="https://github.com/", to="") }}{% else %}<span class="alt-tool__licence"><br>{{ tool.extra.licence }}</span>{% endif %}</p>
 </li>
 {% endcomponent alt.tool %}
 
