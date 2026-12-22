@@ -76,7 +76,7 @@ fn the_dock_values_are_held_once_in_the_site_config() {
     }
     let dock = std::fs::read_to_string(format!("{root}/templates/partials/dock.html")).unwrap();
     assert!(!dock.contains("instagram.com") && !dock.contains("tiktok.com"));
-    assert!(!dock.contains("vesara.ai"));
+    assert!(!dock.contains("gmail.com"));
 }
 
 #[test]
