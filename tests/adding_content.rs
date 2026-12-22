@@ -262,10 +262,145 @@ fn a_playbook_with_no_page_and_no_pdf_is_refused() {
     );
 }
 
+/// One bad tool of the Alternatives library per rule, and what the refusal says.
+#[test]
+fn a_broken_tool_is_refused() {
+    for (entry, problem) in [
+        ("alternatives/no-title.md", "the Entry has no title:"),
+        (
+            "alternatives/no-description.md",
+            "the tool has no description:",
+        ),
+        (
+            "alternatives/replaces-nothing.md",
+            "the tool replaces nothing:",
+        ),
+        (
+            "alternatives/unknown-paid-app.md",
+            "unknown paid app \"Paper Note\": it must be in data/paid-apps.toml, once,",
+        ),
+        (
+            "alternatives/unknown-category.md",
+            "unknown category [\"Gardening\"]: `alternatives-for` must hold exactly one of Design,",
+        ),
+        (
+            "alternatives/two-categories.md",
+            "unknown category [\"Design\",\"Photo\"]: `alternatives-for` must hold exactly one of",
+        ),
+        ("alternatives/unknown-setup.md", "`setup` must be \"app\""),
+        (
+            "alternatives/source-available-licence.md",
+            "the licence \"BUSL-1.1\" is not an open-source licence this library accepts:",
+        ),
+        (
+            "alternatives/no-licence.md",
+            "the licence \"\" is not an open-source licence this library accepts:",
+        ),
+        (
+            "alternatives/repo-not-github.md",
+            "`repo` must be the public repo on GitHub,",
+        ),
+        (
+            "alternatives/site-not-https.md",
+            "`site` is not a well-formed https address: \"http://example.com/tool\".",
+        ),
+        ("alternatives/no-lacks.md", "`lacks` is missing or empty:"),
+        (
+            "alternatives/no-not-for.md",
+            "`not_for` is missing or empty:",
+        ),
+        (
+            "alternatives/self-host-without-costs.md",
+            "`costs` is missing or empty:",
+        ),
+        (
+            "alternatives/empty-licence-note.md",
+            "`licence_note` is missing or empty:",
+        ),
+        (
+            "alternatives/mine-in-another-repo.md",
+            "`mine = true` is only for",
+        ),
+        (
+            "alternatives/fork-called-mine.md",
+            "`mine = true` is only for",
+        ),
+        (
+            "alternatives/his-repo-unmarked.md",
+            "`mine = true` is only for",
+        ),
+        (
+            "alternatives/fork-of-not-https.md",
+            "`fork_of` is not a well-formed https address: \"upstream/project\".",
+        ),
+        (
+            "alternatives/playbook-not-found.md",
+            "`playbook` is \"playbooks/not-there.md\", which matches no Playbook Entry.",
+        ),
+    ] {
+        assert_refused(entry, problem);
+    }
+}
+
+/// A price is stored with everything that proves it, or not at all.
+#[test]
+fn a_paid_app_with_a_broken_price_is_refused() {
+    let good =
+        std::fs::read_to_string(format!("{ROOT}/tests/fixtures/data/paid-apps.toml")).unwrap();
+    for (from, to, problem) in [
+        ("plan = \"Plus\"\n", "", "has half a price:"),
+        ("month = 12.50\n", "", "has half a price:"),
+        (
+            "month = 12.50\n",
+            "month = 12.50\nyear = 140\n",
+            "has half a price:",
+        ),
+        (
+            "url = \"https://example.com/paper-notes/pricing\"\n",
+            "",
+            "has half a price:",
+        ),
+        (
+            "month = 12.50",
+            "month = \"12.50\"",
+            "has a price that is not a number above 0:",
+        ),
+        (
+            "month = 12.50",
+            "month = 0",
+            "has a price that is not a number above 0:",
+        ),
+        ("\"USD\"", "\"GBP\"", "has the currency \"GBP\":"),
+        ("\"monthly\"", "\"weekly\"", "has `billed` \"weekly\":"),
+        ("2026-01-15", "\"January\"", "has `checked` \"January\":"),
+    ] {
+        let bad = good.replacen(from, to, 1);
+        assert_ne!(bad, good, "{from:?} is in the fixture");
+        let message = match Site::try_build_with(&[("data/paid-apps.toml", bad.as_bytes())]) {
+            Ok(_) => panic!("{from:?} -> {to:?} was not refused"),
+            Err(message) => message,
+        };
+        let expected = format!("the paid app \"Paper Notes\" in data/paid-apps.toml {problem}");
+        assert!(message.contains(&expected), "{expected:?} in:\n{message}");
+    }
+    let address = good.replacen(
+        "https://example.com/paper-notes",
+        "http://example.com/paper-notes",
+        1,
+    );
+    let message = Site::try_build_with(&[("data/paid-apps.toml", address.as_bytes())])
+        .err()
+        .expect("an http pricing page is refused");
+    assert!(
+        message.contains("`url` of the paid app `Paper Notes` is not a well-formed https address"),
+        "{message}"
+    );
+}
+
 #[test]
 fn every_bad_entry_has_a_check() {
     let checks = std::fs::read_to_string(format!("{ROOT}/tests/adding_content.rs")).unwrap();
-    for folder in ["videos", "playbooks"] {
+    for folder in ["videos", "playbooks", "alternatives"] {
         for file in std::fs::read_dir(format!("{ROOT}/tests/bad-entries/{folder}")).unwrap() {
             let name = file.unwrap().file_name().into_string().unwrap();
             assert!(
@@ -289,17 +424,28 @@ fn every_page_that_reads_the_entries_refuses_the_broken_ones_first() {
             continue;
         }
         let template = without_comments(&std::fs::read_to_string(&path).unwrap());
-        let reads = ["get_section(", "get_page(", "section.pages", "paginator"]
-            .iter()
-            .filter_map(|read| template.find(read))
-            .min();
+        let reads = [
+            "get_section(",
+            "get_page(",
+            "section.pages",
+            "term.pages",
+            "page.taxonomies",
+            "paginator",
+        ]
+        .iter()
+        .filter_map(|read| template.find(read))
+        .min();
         let Some(first_read) = reads else { continue };
         reading += 1;
-        let refuses = template.find("{{<validate.entries formats={config.extra.formats} />}}");
+        // A page of the Alternatives library reads the tools only, and refuses those.
+        let refuses = template
+            .find("{{<validate.entries formats={config.extra.formats} />}}")
+            .or_else(|| template.find("{{<validate.tool"));
         assert!(
             refuses.is_some_and(|at| at < first_read),
             "templates/{name} reads the Entries: put \
-             `{{{{<validate.entries formats={{config.extra.formats}} />}}}}` before its first read"
+             `{{{{<validate.entries formats={{config.extra.formats}} />}}}}` (or `validate.tools`) \
+             before its first read"
         );
     }
     assert!(
@@ -321,8 +467,9 @@ fn without_comments(template: &str) -> String {
     kept + rest
 }
 
-/// The four copy-paste templates of the guide, in order: a Video with no Verdict, a Real or BS
-/// Video with a Verdict and a Playbook, that Playbook (PDF only), and a Playbook page.
+/// The copy-paste templates of the guide, in order: a Video with no Verdict, a Real or BS Video
+/// with a Verdict and a Playbook, that Playbook (PDF only), a Playbook page, then a tool of the
+/// Alternatives library and the paid app it replaces.
 fn guide_templates() -> Vec<String> {
     let guide = std::fs::read_to_string(format!("{ROOT}/docs/adding-content.md")).unwrap();
     guide
@@ -335,7 +482,10 @@ fn guide_templates() -> Vec<String> {
 #[test]
 fn the_templates_of_the_guide_are_accepted() {
     let templates = guide_templates();
-    assert_eq!(templates.len(), 4, "the guide holds four templates");
+    assert_eq!(templates.len(), 6, "the guide holds six templates");
+    let mut paid =
+        std::fs::read_to_string(format!("{ROOT}/tests/fixtures/data/paid-apps.toml")).unwrap();
+    paid.push_str(&templates[5]);
     let cover = std::fs::read(format!("{ROOT}/tests/fixtures/covers/fixture-cover.png")).unwrap();
     let clip = std::fs::read(format!("{ROOT}/tests/fixtures/clips/fixture-clip.mp4")).unwrap();
     let still = std::fs::read(format!("{ROOT}/tests/fixtures/clips/fixture-clip.webp")).unwrap();
@@ -350,6 +500,8 @@ fn the_templates_of_the_guide_are_accepted() {
         ),
         ("content/playbooks/phone-use.md", templates[2].as_bytes()),
         ("content/playbooks/voice-notes.md", templates[3].as_bytes()),
+        ("content/alternatives/joplin.md", templates[4].as_bytes()),
+        ("data/paid-apps.toml", paid.as_bytes()),
         ("static/covers/github-tools-repo-radar.png", &cover),
         ("static/covers/real-or-bs-02-phone-use.png", &cover),
         ("static/covers/phone-use-playbook.png", &cover),
@@ -365,6 +517,8 @@ fn the_templates_of_the_guide_are_accepted() {
         "videos/real-or-bs-02-phone-use/index.html",
         "playbooks/phone-use/index.html",
         "playbooks/voice-notes/index.html",
+        "alternatives/joplin/index.html",
+        "alternatives-to/evernote/index.html",
     ] {
         assert!(site.has_file(entry), "{entry} was built");
     }
@@ -402,6 +556,20 @@ fn the_guide_explains_every_refusal() {
         "must be the path of an MP4",
         "has no still",
         "must be the path of a WebP",
+        "has no description",
+        "replaces nothing",
+        "unknown paid app",
+        "unknown category",
+        "`setup` must be",
+        "is not an open-source licence",
+        "must be the public repo on GitHub",
+        "is missing or empty",
+        "`mine = true` is only for",
+        "has half a price",
+        "is not a number above 0",
+        "has the currency",
+        "has `billed`",
+        "has `checked`",
     ] {
         assert!(checks.contains(phrase), "{phrase:?} is a refusal message");
         assert!(guide.contains(phrase), "the guide explains {phrase:?}");

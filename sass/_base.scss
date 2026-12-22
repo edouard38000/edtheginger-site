@@ -161,7 +161,8 @@ main {
 .site-header__nav ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 var(--space-4);
+  // Four links on one line at 375px.
+  gap: 0 min(var(--space-4), 3vw);
   margin: 0;
   padding: 0;
   list-style: none;

@@ -138,3 +138,105 @@
 {% endfor %}
 {% endfor %}
 {% endcomponent validate.entries %}
+
+{# A line of text an Entry must have (or, when `needed` is false, may leave out but not leave empty). #}
+{% component validate.line(page, field, needed=true) %}
+{% set value = page.extra[field] | default(value="") %}
+{% if page.extra[field] is defined or needed %}
+{% if value is not string or value | trim == "" %}
+{{<validate.refuse page={page} problem={"`" ~ field ~ "` is missing or empty: write one plain sentence."} />}}
+{% endif %}
+{% endif %}
+{% endcomponent validate.line %}
+
+{# One paid app of data/paid-apps.toml: a price with everything that proves it, or no price. #}
+{% component validate.paid_app(page, app) %}
+{% set where = 'the paid app "' ~ app.name ~ '" in data/paid-apps.toml ' %}
+{% set given = [field for field in ["month", "year", "plan", "currency", "billed", "url", "checked"] if app[field] is defined] %}
+{% if given | length > 0 %}
+{% if given | length != 6 or "month" in given and "year" in given %}
+{{<validate.refuse page={page} problem={where ~ "has half a price: give one of `month` or `year`, and all of `plan`, `currency`, `billed`, `url` and `checked`, or none of them when its pricing page shows no price."} />}}
+{% endif %}
+{% set amount = app.month | default(value=app.year) %}
+{% if amount is not number or amount <= 0 %}
+{{<validate.refuse page={page} problem={where ~ "has a price that is not a number above 0: " ~ amount | json_encode ~ "."} />}}
+{% endif %}
+{% if app.currency not in ["USD", "EUR"] %}
+{{<validate.refuse page={page} problem={where ~ 'has the currency ' ~ app.currency | json_encode ~ ': it must be "USD" or "EUR", as its pricing page shows it.'} />}}
+{% endif %}
+{% if app.billed not in ["monthly", "yearly"] %}
+{{<validate.refuse page={page} problem={where ~ 'has `billed` ' ~ app.billed | json_encode ~ ': it must be "monthly" or "yearly".'} />}}
+{% endif %}
+{% if app.checked | str is not matching(pat='^20[0-9]{2}-[0-9]{2}-[0-9]{2}') %}
+{{<validate.refuse page={page} problem={where ~ "has `checked` " ~ app.checked | json_encode ~ ": it must be the day the price was read, like 2026-12-22, without quotes."} />}}
+{% endif %}
+{{<validate.https page={page} field={"url` of the paid app `" ~ app.name} value={app.url} />}}
+{% endif %}
+{% endcomponent validate.paid_app %}
+
+{# A tool of the Alternatives library. `rules` is config.extra.alternatives. Whether its repo is
+   really public, alive and under that licence needs the network: `just check-alternatives`. #}
+{% component validate.tool(page, rules) %}
+{% set extra = page.extra %}
+{% if not page.title %}
+{{<validate.refuse page={page} problem={"the Entry has no title: set `title` above `[taxonomies]`."} />}}
+{% endif %}
+{% if not page.description %}
+{{<validate.refuse page={page} problem={"the tool has no description: set `description` to one plain sentence saying what it does."} />}}
+{% endif %}
+{% set replaces = page.taxonomies["alternatives-to"] | default(value=[]) %}
+{% if replaces | length == 0 %}
+{{<validate.refuse page={page} problem={"the tool replaces nothing: set `alternatives-to` to the paid apps it can stand in for."} />}}
+{% endif %}
+{% set paid = load_data(path="data/paid-apps.toml") %}
+{% for name in replaces %}
+{% set found = [app for app in paid.app if app.name == name] %}
+{% if found | length != 1 %}
+{{<validate.refuse page={page} problem={"unknown paid app " ~ name | json_encode ~ ": it must be in data/paid-apps.toml, once, written the same way."} />}}
+{% endif %}
+{{<validate.paid_app page={page} app={found | first} />}}
+{% endfor %}
+{% set filed = page.taxonomies["alternatives-for"] | default(value=[]) %}
+{% if filed | length != 1 or filed | first not in rules.categories %}
+{{<validate.refuse page={page} problem={"unknown category " ~ filed | json_encode ~ ": `alternatives-for` must hold exactly one of " ~ rules.categories | join(sep=", ") ~ "."} />}}
+{% endif %}
+{% if extra.setup | default(value="") not in ["app", "browser", "self-host"] %}
+{{<validate.refuse page={page} problem={'`setup` must be "app" (install it), "browser" (open it) or "self-host" (run it on a server), not ' ~ extra.setup | default(value="") | json_encode ~ "."} />}}
+{% endif %}
+{% if extra.licence | default(value="") not in rules.licences %}
+{{<validate.refuse page={page} problem={"the licence " ~ extra.licence | default(value="") | json_encode ~ " is not an open-source licence this library accepts: `licence` must be one of " ~ rules.licences | join(sep=", ") ~ "."} />}}
+{% endif %}
+{% if extra.repo | default(value="") is not matching(pat='^https://github[.]com/[A-Za-z0-9-]+/[A-Za-z0-9._-]+$') %}
+{{<validate.refuse page={page} problem={'`repo` must be the public repo on GitHub, like "https://github.com/owner/name", not ' ~ extra.repo | default(value="") | json_encode ~ "."} />}}
+{% endif %}
+{{<validate.https page={page} field="site" value={extra.site | default(value="")} />}}
+{{<validate.line page={page} field="lacks" />}}
+{{<validate.line page={page} field="not_for" />}}
+{# "Free" is honest: a server is never free of charge or of work, so the page says what it takes. #}
+{{<validate.line page={page} field="costs" needed={extra.setup == "self-host"} />}}
+{{<validate.line page={page} field="licence_note" needed={false} />}}
+{{<validate.line page={page} field="licence_file" needed={false} />}}
+{# His own, or a fork that credits its upstream, and never one for the other. #}
+{% set mine = extra.mine | default(value=false) %}
+{% set his = extra.repo is starting_with(pat="https://github.com/edouard38000/") %}
+{% if mine and extra.fork_of is defined or mine and not his or his and not mine and extra.fork_of is undefined %}
+{{<validate.refuse page={page} problem={"`mine = true` is only for a tool Edouard made himself, in a repo under github.com/edouard38000. A fork there has `fork_of` instead: the https address of the project it comes from."} />}}
+{% endif %}
+{% if extra.fork_of is defined %}
+{{<validate.https page={page} field="fork_of" value={extra.fork_of} />}}
+{% endif %}
+{% if extra.playbook is defined %}
+{% set section = get_section(path="playbooks/_index.md") %}
+{% if extra.playbook not in [playbook.relative_path for playbook in section.pages] %}
+{{<validate.refuse page={page} problem={"`playbook` is " ~ extra.playbook | json_encode ~ ', which matches no Playbook Entry. It must be the file of the Playbook Entry as a path under content/, like "playbooks/phone-use.md".'} />}}
+{% endif %}
+{% endif %}
+{% endcomponent validate.tool %}
+
+{# Every tool a page lists, for the pages of the Alternatives library: used before they read one,
+   for the same reason as `validate.entries`. #}
+{% component validate.tools(tools, rules) %}
+{% for tool in tools %}
+{{<validate.tool page={tool} rules={rules} />}}
+{% endfor %}
+{% endcomponent validate.tools %}

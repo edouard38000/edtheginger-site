@@ -38,3 +38,8 @@ clip-test:
 # Add an Entry and a cover for each Playbook PDF with none (reads GITHUB_TOKEN); --check changes nothing.
 sync-playbooks *args:
     cargo run --quiet --bin sync-playbooks -- {{args}}
+
+# Ask GitHub about every tool of the Alternatives library: public, not archived, pushed within 12
+# months, still under its stated licence. By hand only: it needs the network (reads GITHUB_TOKEN).
+check-alternatives:
+    cargo run --quiet --bin check-alternatives

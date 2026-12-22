@@ -11,6 +11,13 @@ compile_sass = true
 build_search_index = false
 generate_feeds = false
 
+# The Alternatives library: one page per paid app (/alternatives-to/notion/) and one per category
+# (/alternatives-for/design/), made from the tool Entries in content/alternatives/.
+taxonomies = [
+  { name = "alternatives-to", feed = false },
+  { name = "alternatives-for", feed = false },
+]
+
 [link_checker]
 internal_level = "error"
 
@@ -29,6 +36,38 @@ formats = [
   "Educational carousel",
   "With Gena",
   "Other",
+]
+
+# The Alternatives library: the categories, in the order the page shows them, and the licences a
+# tool may have (SPDX ids as GitHub gives them), all approved by the Open Source Initiative.
+[extra.alternatives]
+categories = [
+  "Design",
+  "Photo",
+  "Video",
+  "Audio and dictation",
+  "Notes and study",
+  "Office and writing",
+  "Passwords and files",
+  "Automation",
+  "Tasks and projects",
+  "Running a business",
+  "Home and money",
+  "Web and social",
+  "AI",
+]
+licences = [
+  "MIT",
+  "Apache-2.0",
+  "GPL-2.0",
+  "GPL-3.0",
+  "AGPL-3.0",
+  "LGPL-2.1",
+  "LGPL-3.0",
+  "MPL-2.0",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
 ]
 
 # The Dock: the one place its three links are held.

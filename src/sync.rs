@@ -54,11 +54,16 @@ impl GitHub {
     }
 
     fn get(&self, path: &str, accept: &str) -> Result<Vec<u8>, String> {
-        let url = format!("https://api.github.com/repos/{PLAYBOOK_REPO}/{path}");
+        self.get_repo(&format!("{PLAYBOOK_REPO}/{path}"), accept)
+    }
+
+    /// Reads `repos/<path>` of the REST API, for any public repo (`path` starts `owner/name`).
+    pub fn get_repo(&self, path: &str, accept: &str) -> Result<Vec<u8>, String> {
+        let url = format!("https://api.github.com/repos/{path}");
         let mut request = self
             .agent
             .get(&url)
-            .header("User-Agent", "edtheginger-site-sync-playbooks")
+            .header("User-Agent", "edtheginger-site")
             .header("Accept", accept)
             .header("X-GitHub-Api-Version", "2022-11-28");
         if let Some(token) = &self.token {

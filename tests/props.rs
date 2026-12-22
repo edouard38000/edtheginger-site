@@ -1,5 +1,6 @@
-//! Property tests for the Playbook sync (#74) with Ephyra: rules the slug maker, the Entry writer
-//! and the sync must always keep, checked on generated inputs.
+//! Property tests with Ephyra: rules the slug maker, the Entry writer and the sync of the Playbooks
+//! (#74), and the check of the Alternatives library (#83), must always keep, checked on generated
+//! inputs.
 //!
 //! `just check` fixes `EPHYRA_SEED`, so a rare case can't fail an unrelated pull request. A longer
 //! local run: `EPHYRA_TESTS=2000 cargo test --test props`. A failure prints an
@@ -9,6 +10,8 @@
 use ephyra::prelude::*;
 
 // Shared with tests/sync_playbooks.rs, which uses the rest of it.
+#[path = "props/alternatives.rs"]
+mod alternatives;
 #[allow(dead_code)]
 #[path = "support/fixture_pdf.rs"]
 mod fixture_pdf;

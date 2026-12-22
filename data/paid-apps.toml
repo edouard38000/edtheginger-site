@@ -1,0 +1,551 @@
+# The paid apps a free tool of the Alternatives library can replace, each once, with its price once.
+# How to add one: docs/adding-content.md, "Template 5: a free alternative".
+#
+# The savings calculator shows the apps in this order, best known first; an app with no price is
+# left out of it. A price is the regular price of the plan one person would buy, read on the app's
+# own pricing page at `url` on the day `checked`: exactly one of `month` (what a month costs) or
+# `year` (what a year costs, when the page gives the year). `billed` says how the page bills it.
+# No price confirmed on that page: leave every line but `name` out. Never guess, never convert.
+
+[[app]]
+name = "Notion"
+plan = "Plus"
+month = 12.00
+currency = "USD"
+billed = "monthly"
+url = "https://www.notion.com/pricing"
+checked = 2026-12-22
+
+[[app]]
+name = "ChatGPT"
+plan = "Plus"
+month = 23.00
+currency = "EUR"
+billed = "monthly"
+url = "https://chatgpt.com/pricing"
+checked = 2026-12-22
+
+[[app]]
+name = "Adobe Photoshop"
+
+[[app]]
+name = "Adobe Lightroom"
+
+[[app]]
+name = "Adobe Premiere Pro"
+
+[[app]]
+name = "Microsoft 365"
+plan = "Personal"
+month = 9.99
+currency = "USD"
+billed = "monthly"
+url = "https://www.microsoft.com/en-us/microsoft-365/buy/compare-all-microsoft-365-products"
+checked = 2026-12-22
+
+[[app]]
+name = "Figma"
+plan = "Professional, full seat"
+month = 20.00
+currency = "EUR"
+billed = "monthly"
+url = "https://www.figma.com/pricing/"
+checked = 2026-12-22
+
+[[app]]
+name = "Zoom"
+plan = "Pro"
+month = 13.33
+currency = "EUR"
+billed = "yearly"
+url = "https://www.zoom.com/en/pricing/"
+checked = 2026-12-22
+
+[[app]]
+name = "Dropbox"
+plan = "Plus"
+month = 9.99
+currency = "EUR"
+billed = "yearly"
+url = "https://www.dropbox.com/plans"
+checked = 2026-12-22
+
+[[app]]
+name = "Google One"
+plan = "Basic, 100 GB"
+month = 1.99
+currency = "EUR"
+billed = "monthly"
+url = "https://one.google.com/about/plans"
+checked = 2026-12-22
+
+[[app]]
+name = "iCloud+"
+plan = "200 GB"
+month = 2.99
+currency = "USD"
+billed = "monthly"
+url = "https://support.apple.com/en-us/108047"
+checked = 2026-12-22
+
+[[app]]
+name = "1Password"
+plan = "Individual"
+month = 3.99
+currency = "USD"
+billed = "yearly"
+url = "https://1password.com/pricing/password-manager"
+checked = 2026-12-22
+
+[[app]]
+name = "Grammarly"
+plan = "Pro"
+month = 12.00
+currency = "EUR"
+billed = "yearly"
+url = "https://www.grammarly.com/plans"
+checked = 2026-12-22
+
+[[app]]
+name = "Zapier"
+plan = "Professional"
+month = 29.99
+currency = "USD"
+billed = "monthly"
+url = "https://zapier.com/pricing"
+checked = 2026-12-22
+
+[[app]]
+name = "Calendly"
+plan = "Standard, one seat"
+month = 10.00
+currency = "USD"
+billed = "yearly"
+url = "https://calendly.com/pricing"
+checked = 2026-12-22
+
+[[app]]
+name = "Evernote"
+plan = "Starter"
+year = 79.90
+currency = "EUR"
+billed = "yearly"
+url = "https://evernote.com/compare-plans"
+checked = 2026-12-22
+
+[[app]]
+name = "Todoist"
+plan = "Pro"
+month = 7.00
+currency = "USD"
+billed = "monthly"
+url = "https://www.todoist.com/pricing"
+checked = 2026-12-22
+
+[[app]]
+name = "YNAB"
+plan = "Monthly plan"
+month = 14.99
+currency = "USD"
+billed = "monthly"
+url = "https://www.ynab.com/pricing"
+checked = 2026-12-22
+
+[[app]]
+name = "Loom"
+plan = "Business, one user"
+month = 18.00
+currency = "USD"
+billed = "monthly"
+url = "https://www.loom.com/pricing"
+checked = 2026-12-22
+
+[[app]]
+name = "Squarespace"
+plan = "Basic"
+month = 17.00
+currency = "EUR"
+billed = "monthly"
+url = "https://www.squarespace.com/pricing"
+checked = 2026-12-22
+
+[[app]]
+name = "Miro"
+plan = "Starter, one member"
+month = 8.00
+currency = "USD"
+billed = "yearly"
+url = "https://miro.com/pricing/"
+checked = 2026-12-22
+
+[[app]]
+name = "Docusign"
+plan = "Personal"
+year = 108.00
+currency = "EUR"
+billed = "yearly"
+url = "https://ecom.docusign.com/plans-and-pricing/esignature"
+checked = 2026-12-22
+
+[[app]]
+name = "Trello"
+plan = "Standard, one user"
+month = 6.00
+currency = "USD"
+billed = "monthly"
+url = "https://trello.com/pricing"
+checked = 2026-12-22
+
+[[app]]
+name = "WeTransfer"
+plan = "Starter"
+month = 8.00
+currency = "EUR"
+billed = "monthly"
+url = "https://wetransfer.com/pricing"
+checked = 2026-12-22
+
+[[app]]
+name = "Wispr Flow"
+plan = "Pro"
+month = 15.00
+currency = "USD"
+billed = "monthly"
+url = "https://wisprflow.ai/pricing"
+checked = 2026-12-22
+
+[[app]]
+name = "ElevenLabs"
+plan = "Starter"
+month = 6.00
+currency = "USD"
+billed = "monthly"
+url = "https://elevenlabs.io/pricing"
+checked = 2026-12-22
+
+[[app]]
+name = "Descript"
+plan = "Hobbyist"
+month = 24.00
+currency = "USD"
+billed = "monthly"
+url = "https://www.descript.com/pricing"
+checked = 2026-12-22
+
+[[app]]
+name = "Otter"
+plan = "Pro"
+month = 16.99
+currency = "USD"
+billed = "monthly"
+url = "https://otter.ai/pricing"
+checked = 2026-12-22
+
+[[app]]
+name = "Granola"
+plan = "Business, one user"
+month = 14.00
+currency = "USD"
+billed = "monthly"
+url = "https://www.granola.ai/pricing"
+checked = 2026-12-22
+
+[[app]]
+name = "GitHub Copilot"
+plan = "Pro"
+month = 10.00
+currency = "USD"
+billed = "monthly"
+url = "https://github.com/features/copilot/plans"
+checked = 2026-12-22
+
+[[app]]
+name = "Airtable"
+plan = "Team, one user"
+month = 20.00
+currency = "USD"
+billed = "yearly"
+url = "https://airtable.com/pricing"
+checked = 2026-12-22
+
+[[app]]
+name = "QuickBooks"
+plan = "Simple Start"
+month = 38.00
+currency = "USD"
+billed = "monthly"
+url = "https://quickbooks.intuit.com/pricing/"
+checked = 2026-12-22
+
+[[app]]
+name = "Asana"
+plan = "Starter, one user"
+month = 13.49
+currency = "USD"
+billed = "monthly"
+url = "https://asana.com/pricing"
+checked = 2026-12-22
+
+[[app]]
+name = "Linear"
+plan = "Basic, one user"
+month = 10.00
+currency = "USD"
+billed = "yearly"
+url = "https://linear.app/pricing"
+checked = 2026-12-22
+
+[[app]]
+name = "Toggl Track"
+plan = "Starter, one user"
+month = 12.00
+currency = "USD"
+billed = "monthly"
+url = "https://toggl.com/track/pricing/"
+checked = 2026-12-22
+
+[[app]]
+name = "Buffer"
+plan = "Essentials, one channel"
+year = 60.00
+currency = "USD"
+billed = "yearly"
+url = "https://buffer.com/pricing"
+checked = 2026-12-22
+
+[[app]]
+name = "Hootsuite"
+plan = "Essentials"
+month = 69.00
+currency = "EUR"
+billed = "yearly"
+url = "https://www.hootsuite.com/plans"
+checked = 2026-12-22
+
+[[app]]
+name = "Salesforce"
+plan = "Starter Suite, one user"
+month = 25.00
+currency = "USD"
+billed = "monthly"
+url = "https://www.salesforce.com/sales/pricing/"
+checked = 2026-12-22
+
+[[app]]
+name = "Screen Studio"
+plan = "Personal"
+month = 29.00
+currency = "USD"
+billed = "monthly"
+url = "https://screen.studio/pricing"
+checked = 2026-12-22
+
+[[app]]
+name = "Superwhisper"
+plan = "Pro"
+month = 8.49
+currency = "USD"
+billed = "monthly"
+url = "https://superwhisper.com/pricing"
+checked = 2026-12-22
+
+[[app]]
+name = "LALAL.AI"
+plan = "Lite"
+year = 56.70
+currency = "EUR"
+billed = "yearly"
+url = "https://www.lalal.ai/pricing/"
+checked = 2026-12-22
+
+[[app]]
+name = "Topaz"
+plan = "Topaz for Web, Image"
+month = 19.00
+currency = "USD"
+billed = "monthly"
+url = "https://www.topazlabs.com/pricing"
+checked = 2026-12-22
+
+[[app]]
+name = "Cinema 4D"
+plan = "Monthly plan"
+month = 121.77
+currency = "EUR"
+billed = "monthly"
+url = "https://www.maxon.net/en/buy"
+checked = 2026-12-22
+
+[[app]]
+name = "Autodesk Fusion"
+plan = "One user"
+month = 57.00
+currency = "USD"
+billed = "yearly"
+url = "https://www.autodesk.com/products/fusion-360/pricing"
+checked = 2026-12-22
+
+[[app]]
+name = "Clip Studio Paint"
+plan = "PRO, one device"
+year = 26.99
+currency = "USD"
+billed = "yearly"
+url = "https://www.clipstudio.net/en/purchase/"
+checked = 2026-12-22
+
+[[app]]
+name = "Lucidchart"
+plan = "Individual"
+month = 9.00
+currency = "EUR"
+billed = "yearly"
+url = "https://www.lucidchart.com/pages/pricing"
+checked = 2026-12-22
+
+[[app]]
+name = "Roam Research"
+plan = "Pro"
+month = 15.00
+currency = "USD"
+billed = "monthly"
+url = "https://roamresearch.com/"
+checked = 2026-12-22
+
+[[app]]
+name = "Raindrop.io"
+plan = "Pro"
+year = 31.63
+currency = "EUR"
+billed = "yearly"
+url = "https://raindrop.io/pro/buy"
+checked = 2026-12-22
+
+[[app]]
+name = "Instapaper"
+plan = "Premium"
+month = 5.99
+currency = "USD"
+billed = "monthly"
+url = "https://www.instapaper.com/premium"
+checked = 2026-12-22
+
+[[app]]
+name = "Paperpile"
+plan = "Regular"
+month = 8.30
+currency = "USD"
+billed = "yearly"
+url = "https://paperpile.com/pricing/"
+checked = 2026-12-22
+
+[[app]]
+name = "Superhuman"
+plan = "Business, which has Mail"
+month = 40.00
+currency = "EUR"
+billed = "monthly"
+url = "https://superhuman.com/plans"
+checked = 2026-12-22
+
+[[app]]
+name = "Backblaze"
+plan = "Personal backup, one computer"
+year = 99.00
+currency = "USD"
+billed = "yearly"
+url = "https://www.backblaze.com/cloud-backup/pricing"
+checked = 2026-12-22
+
+[[app]]
+name = "TextExpander"
+plan = "Pro, one user"
+year = 60.00
+currency = "USD"
+billed = "yearly"
+url = "https://textexpander.com/pricing"
+checked = 2026-12-22
+
+[[app]]
+name = "Paste"
+plan = "Personal"
+month = 3.99
+currency = "USD"
+billed = "monthly"
+url = "https://pasteapp.io/pricing"
+checked = 2026-12-22
+
+[[app]]
+name = "SurveyMonkey"
+plan = "Standard Monthly"
+month = 39.00
+currency = "EUR"
+billed = "monthly"
+url = "https://www.surveymonkey.com/pricing/individual/"
+checked = 2026-12-22
+
+[[app]]
+name = "Fathom Analytics"
+plan = "Up to 100,000 page views"
+month = 15.00
+currency = "USD"
+billed = "monthly"
+url = "https://usefathom.com/pricing"
+checked = 2026-12-22
+
+[[app]]
+name = "QR Code Generator"
+plan = "Starter"
+year = 96.00
+currency = "EUR"
+billed = "yearly"
+url = "https://www.qr-code-generator.com/pricing/"
+checked = 2026-12-22
+
+[[app]]
+name = "Adobe Illustrator"
+
+[[app]]
+name = "Adobe Audition"
+
+[[app]]
+name = "Adobe Acrobat"
+
+[[app]]
+name = "Camtasia"
+
+[[app]]
+name = "Cursor"
+
+[[app]]
+name = "Doodle"
+
+[[app]]
+name = "FreshBooks"
+
+[[app]]
+name = "HelloFresh"
+
+[[app]]
+name = "HubSpot"
+
+[[app]]
+name = "Make"
+
+[[app]]
+name = "Manychat"
+
+[[app]]
+name = "Quizlet"
+
+[[app]]
+name = "Synthetic Users"
+
+[[app]]
+name = "TeamViewer"
+
+[[app]]
+name = "Typeform"
+
+[[app]]
+name = "Wix"

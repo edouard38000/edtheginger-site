@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{# One free tool: what it is, what it replaces and what that costs, how to start, what you lose,
+   who it is not for, its licence and its links. #}
+{# The title is the first thing the page prints, so a broken tool stops the build there. #}
+{% block title %}{{<validate.tool page={page} rules={config.extra.alternatives} />}}{{ page.title }}: free alternative to {{ page.taxonomies["alternatives-to"] | join(sep=" and ") }} | {{ config.title }}{% endblock title %}
+{% block description %}{{ page.description }} Free and open source, to use instead of {{ page.taxonomies["alternatives-to"] | join(sep=" or ") }}.{% endblock description %}
+{% block head %}
+{{<alt.head title={page.title ~ ": free alternative to " ~ page.taxonomies["alternatives-to"] | join(sep=" and ")} description={page.description} url={page.permalink} />}}
+{% endblock head %}
+{% block body_class %}page-alternative{% endblock body_class %}
+{% block content %}
+{% set paid = load_data(path="data/paid-apps.toml") %}
+{% set listing = get_section(path="alternatives/_index.md") %}
+{% set replaces = page.taxonomies["alternatives-to"] %}
+{% set category = page.taxonomies["alternatives-for"] | first %}
+<article class="alternative" itemscope itemtype="https://schema.org/SoftwareApplication">
+  <header class="alt-header">
+    <p class="alt-crumbs"><a href="{{ listing.permalink | safe }}">Free alternatives</a> <span aria-hidden="true">/</span> <a href="{{ get_taxonomy_url(kind="alternatives-for", term=category) | safe }}"><span itemprop="applicationCategory">{{ category }}</span></a></p>
+    <h1 class="alt-header__title" itemprop="name">{{ page.title }}</h1>
+    {{<alt.instead tool={page} paid={paid} />}}
+    <p class="alt-header__intro" itemprop="description">{{ page.description }}</p>
+    {% if page.extra.mine %}
+    <p class="alt-credit">Made by Edouard the Ginger.</p>
+    {% elif page.extra.fork_of is defined %}
+    <p class="alt-credit">This is Edouard's fork. The project itself is the work of <a href="{{ page.extra.fork_of | safe }}" rel="noopener">{{ page.extra.fork_of | replace(from="https://github.com/", to="") }}</a>.</p>
+    {% endif %}
+    <p class="alt-header__jumps">
+      {% if page.extra.playbook is defined %}
+      {% set playbook = get_page(path=page.extra.playbook) %}
+      <a class="button" href="{% if playbook.content | trim %}{{ playbook.permalink | safe }}{% else %}{{ playbook.extra.pdf | safe }}{% endif %}">Read the Playbook</a>
+      {% endif %}
+      {% if page.extra.site != page.extra.repo %}
+      <a class="button{% if page.extra.playbook is defined %} button--secondary{% endif %}" href="{{ page.extra.site | safe }}" rel="noopener" itemprop="url">Go to its site</a>
+      {% endif %}
+      <a class="button button--secondary" href="{{ page.extra.repo | safe }}" rel="noopener">See the code</a>
+    </p>
+  </header>
+
+  <dl class="alt-facts">
+    <div class="alt-fact">
+      <dt>Setup</dt>
+      <dd>{{<alt.setup setup={page.extra.setup} />}}.{% if page.extra.setup == "self-host" %} That means a computer that stays on, at home or rented, and some time to look after it.{% endif %}</dd>
+    </div>
+    <div class="alt-fact" itemprop="offers" itemscope itemtype="https://schema.org/Offer">
+      <dt>Cost</dt>
+      <dd><meta itemprop="price" content="0"><meta itemprop="priceCurrency" content="USD">The software is free. {{ page.extra.costs | default(value="") }}</dd>
+    </div>
+    <div class="alt-fact">
+      <dt>What you lose</dt>
+      <dd>{{ page.extra.lacks }}</dd>
+    </div>
+    <div class="alt-fact">
+      <dt>Not for</dt>
+      <dd>{{ page.extra.not_for }}</dd>
+    </div>
+    <div class="alt-fact">
+      <dt>Licence</dt>
+      <dd><a href="https://spdx.org/licenses/{{ page.extra.licence }}.html" rel="noopener" itemprop="license">{{ page.extra.licence }}</a>, open source.{% if page.extra.licence_note is defined %} {{ page.extra.licence_note }}{% endif %}</dd>
+    </div>
+    {% for name in replaces %}
+    <div class="alt-fact">
+      <dt>{{ name }}</dt>
+      <dd>{{<alt.price app={[app for app in paid.app if app.name == name] | first} />}} <a href="{{ get_taxonomy_url(kind="alternatives-to", term=name) | safe }}">Every free alternative to {{ name }}</a></dd>
+    </div>
+    {% endfor %}
+  </dl>
+  {% if page.content | trim %}
+  <div class="alt-more">{{ page.content | safe }}</div>
+  {% endif %}
+
+  {% set others = [tool for tool in listing.pages if tool.relative_path != page.relative_path and tool.taxonomies["alternatives-for"] | first == category] %}
+  {% if others | length > 0 %}
+  <section class="alt-group" aria-labelledby="also-title">
+    <h2 class="alt-group__title alt-group__title--small" id="also-title">More in {{ category }}</h2>
+    <ul class="alt-tools">
+      {% for tool in others %}
+      {{<alt.tool tool={tool} paid={paid} />}}
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+</article>
+{% endblock content %}
