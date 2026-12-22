@@ -2,10 +2,10 @@
 {# Every paid app, or every category, of the Alternatives library, each linked to its page. #}
 {% block title %}{% if taxonomy.name == "alternatives-to" %}Paid apps with a free alternative{% else %}Free tools by category{% endif %} | {{ config.title }}{% endblock title %}
 {% block description %}{% if taxonomy.name == "alternatives-to" %}Every paid app with a free, open-source alternative in the library.{% else %}Every category of the library of free, open-source tools.{% endif %}{% endblock description %}
-{% block body_class %}page-alternatives-index{% endblock body_class %}
+{% block body_class %}page-alternatives-index library{% endblock body_class %}
 {% block content %}
 <section class="alternatives" aria-labelledby="alternatives-title">
-  <header class="alt-header">
+  <header class="alt-header lib-hero">
     <p class="alt-crumbs"><a href="{{ get_url(path="@/alternatives/_index.md") | safe }}">Free alternatives</a></p>
     <h1 class="alt-header__title" id="alternatives-title">{% if taxonomy.name == "alternatives-to" %}Paid apps{% else %}Categories{% endif %}</h1>
   </header>

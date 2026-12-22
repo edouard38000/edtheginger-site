@@ -10,7 +10,7 @@
 {{<alt.head title="Free, open-source alternatives to paid apps" description={section.description} url={section.permalink} />}}
 <script src="{{ get_url(path='js/alternatives.js', cachebust=true) }}" defer></script>
 {% endblock head %}
-{% block body_class %}page-alternatives{% endblock body_class %}
+{% block body_class %}page-alternatives library{% endblock body_class %}
 {% block content %}
 {# Refuse a broken tool before this page reads the tools. #}
 {{<validate.tools tools={section.pages} rules={config.extra.alternatives} />}}
@@ -22,56 +22,65 @@
 {% set paid_terms = get_taxonomy(kind="alternatives-to") %}
 {% set replaced = [term.name for term in paid_terms.items] %}
 <section class="alternatives" aria-labelledby="alternatives-title" itemscope itemtype="https://schema.org/CollectionPage">
-  <header class="alt-header">
-    <h1 class="alt-header__title" id="alternatives-title" itemprop="name">{{ section.title }}</h1>
-    <p class="alt-header__tagline">{{ tools | length }} open-source tools for {{ replaced | length }} paid apps</p>
-    <p class="alt-header__intro" itemprop="description">Find the app you pay for. See what it costs, what to use instead, and what you lose by switching.</p>
-    <p class="alt-header__jumps">
-      <a class="button" href="{{ section.permalink | safe }}#tools">Find a tool</a>
-      <a class="button button--secondary" href="{{ section.permalink | safe }}#savings" data-needs-js hidden>Count your savings</a>
-    </p>
+  <header class="alt-header lib-hero lib-hero--portrait">
+    <img class="lib-hero__portrait" src="{{ get_url(path="home/portrait-relit-ai.webp") }}" width="1350" height="1693" alt="Edouard, lit in orange from behind" fetchpriority="high">
+    <div class="lib-hero__text">
+      <h1 class="alt-header__title" id="alternatives-title" itemprop="name">Free tools for {{ replaced | length }} apps you pay for</h1>
+      <p class="alt-header__intro" itemprop="description">Find the app you pay for. See what it costs, what to use instead, and what you lose by switching.</p>
+      <p class="alt-header__jumps">
+        <a class="button" href="{{ section.permalink | safe }}#tools">Find a tool</a>
+        <a class="button button--secondary" href="{{ section.permalink | safe }}#savings" data-needs-js hidden>Add up what you pay</a>
+      </p>
+    </div>
   </header>
 
   {# The calculator: every paid app with a confirmed price, in the order of the data file. #}
   <section class="savings" id="savings" data-needs-js hidden aria-labelledby="savings-title">
-    <h2 class="alt-group__title" id="savings-title">What do you pay for?</h2>
-    <p class="savings__intro">Tick your subscriptions. You get the cost for a year and the free tools to try.</p>
-    <div class="savings__apps" id="savings-apps" role="group" aria-labelledby="savings-title">
-      {% for app in paid.app %}
-      {% if app.plan is defined and app.name in replaced %}
-      <label class="savings__app"><input type="checkbox" value="{{ app.name | slugify }}" data-year-cents="{{<alt.year_cents app={app} />}}" data-currency="{{ app.currency }}"> <span class="savings__name">{{ app.name }}</span> <span class="savings__price">{{<alt.month app={app} />}}</span></label>
-      {% endif %}
-      {% endfor %}
+    <h2 class="lib-head" id="savings-title">What do you pay for?</h2>
+    <p class="savings__intro">Tick your subscriptions. The bill for a year adds up, with the free tools to try under each one.</p>
+    <div class="savings__body">
+    <div class="savings__pick">
+      <div class="savings__apps" id="savings-apps" role="group" aria-labelledby="savings-title">
+        {% for app in paid.app %}
+        {% if app.plan is defined and app.name in replaced %}
+        <label class="savings__app"><input type="checkbox" value="{{ app.name | slugify }}" data-year-cents="{{<alt.year_cents app={app} />}}" data-currency="{{ app.currency }}"> <span class="savings__name">{{ app.name }}</span> <span class="savings__price">{{<alt.month app={app} />}}</span></label>
+        {% endif %}
+        {% endfor %}
+      </div>
+      <p class="savings__more"><button class="button button--secondary" type="button" aria-controls="savings-apps" data-savings-more hidden>Show every app</button></p>
     </div>
-    <p class="savings__more"><button class="button button--secondary" type="button" aria-controls="savings-apps" data-savings-more hidden>Show every app</button></p>
-    <div class="savings__result" data-savings-result>
-      <p class="savings__total" role="status" data-savings-total>Nothing ticked yet.</p>
-      <button class="savings__clear" type="button" data-savings-clear hidden>Clear</button>
+    {# The bill: a line for each ticked app, what replaces it under it, the total last. #}
+    <div class="savings__side">
+      <ul class="savings__swaps receipt">
+        {% for app in paid.app %}
+        {% if app.plan is defined and app.name in replaced %}
+        <li class="savings__swap" data-swap="{{ app.name | slugify }}" hidden><span class="receipt__line"><s>{{ app.name }}</s> <span>{{<alt.year app={app} />}}</span></span> <span class="receipt__free"><span class="alt-sr-only">can be replaced by</span> {% for tool in tools %}{% if app.name in tool.taxonomies["alternatives-to"] %}<a href="{{ tool.permalink | safe }}">{{ tool.title }}</a> {% endif %}{% endfor %}</span></li>
+        {% endif %}
+        {% endfor %}
+      </ul>
+      <div class="savings__result receipt receipt--end" data-savings-result>
+        <p class="savings__total" role="status" data-savings-total>Nothing ticked yet</p>
+        <button class="savings__clear" type="button" data-savings-clear hidden>Clear</button>
+      </div>
     </div>
-    <ul class="savings__swaps">
-      {% for app in paid.app %}
-      {% if app.plan is defined and app.name in replaced %}
-      <li class="savings__swap" data-swap="{{ app.name | slugify }}" hidden><s>{{ app.name }}</s> <span aria-hidden="true">&rarr;</span><span class="alt-sr-only">can be replaced by</span> {% for tool in tools %}{% if app.name in tool.taxonomies["alternatives-to"] %}<a href="{{ tool.permalink | safe }}">{{ tool.title }}</a> {% endif %}{% endfor %}</li>
-      {% endif %}
-      {% endfor %}
-    </ul>
+    </div>
     <p class="savings__note">Prices are for one person, a month, from each app's own pricing page. The day each was checked is on the app's page. Dollars and euros are added up apart. A tool that needs a server or an AI plan can still cost you something; its page says so. Not in the list because no price could be confirmed: {% for app in paid.app %}{% if app.plan is undefined and app.name in replaced %}<span class="savings__unpriced">{{ app.name }}</span> {% endif %}{% endfor %}</p>
   </section>
 
   <div class="alt-find" id="tools">
-    <h2 class="alt-group__title" id="tools-title">Every tool</h2>
+    <h2 class="lib-head" id="tools-title">Every free tool</h2>
     <p class="alt-search" data-needs-js hidden>
-      <label class="alt-search__label" for="alt-search">Search a tool or the app you pay for</label>
+      <label class="alt-search__label" for="alt-search">Search by tool or by the app you pay for</label>
       <input class="alt-search__box" id="alt-search" type="search" autocomplete="off" spellcheck="false" placeholder="Notion">
     </p>
     {{<alt.categories categories={config.extra.alternatives.categories} all={section.permalink ~ "#tools"} />}}
     <p class="alt-find__count" role="status" data-find-count></p>
-    <p class="alt-find__none" data-find-none hidden>No free tool here for that yet.</p>
+    <p class="alt-find__none" data-find-none hidden>No free tool here for that yet</p>
   </div>
 
   {% if mine | length + forks | length > 0 %}
   <section class="alt-group alt-group--own" data-group aria-labelledby="own-title">
-    <h2 class="alt-group__title alt-group__title--small" id="own-title">Ed's own versions</h2>
+    <h2 class="alt-group__title" id="own-title">Ed's own versions</h2>
     <ul class="alt-tools" itemscope itemtype="https://schema.org/ItemList">
       {% for tool in mine %}
       {{<alt.tool tool={tool} paid={paid} />}}
@@ -87,7 +96,7 @@
   {% set filed = [tool for tool in others if tool.taxonomies["alternatives-for"] | first == category] %}
   {% if filed | length > 0 %}
   <section class="alt-group" data-group aria-labelledby="for-{{ category | slugify }}">
-    <h2 class="alt-group__title alt-group__title--small" id="for-{{ category | slugify }}">{{ category }}</h2>
+    <h2 class="alt-group__title" id="for-{{ category | slugify }}">{{ category }}</h2>
     <ul class="alt-tools" itemscope itemtype="https://schema.org/ItemList">
       {% for tool in filed %}
       {{<alt.tool tool={tool} paid={paid} />}}

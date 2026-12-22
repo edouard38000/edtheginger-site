@@ -1,6 +1,7 @@
-// The Alternatives library: the list, one paid app or category, and one tool. Ruled rows in cinema
-// dark (docs/adr/0002-cinema-dark.md): the tool in display type, the paid app struck through, one
-// orange. Phone width first: a row stacks, then becomes three columns.
+// The Alternatives library, in its own look (docs/adr/0003): the bill. Edouard's portrait is the one
+// bright thing, a cream receipt adds up what the visitor pays, an orange line strikes every paid app,
+// and the rest is quiet. The list, one paid app or category, and one tool. Everything here sits on a
+// page whose body has `.library`; its values are in the tokens. Phone width first.
 
 .alt-sr-only {
   position: absolute;
@@ -19,171 +20,495 @@
   display: none;
 }
 
-// The small tracked capitals of labels, links and counts.
-.alt-header__tagline,
-.alt-crumbs,
-.alt-tool__setup,
-.alt-fact dt,
-.alt-find__count,
-.alt-chip,
-.savings__clear {
-  font-family: var(--font-display);
-  font-weight: var(--weight-head);
-  font-size: var(--text-label);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+// --- The page, its header, footer and Dock -------------------------------------------------------
+.library main {
+  padding-block: 0 var(--space-7);
 }
 
-.alt-header {
-  margin-block: var(--space-4) var(--space-5);
+.library .site-header {
+  border-bottom: 0;
+  font-size: var(--text-body);
+  letter-spacing: 0;
+  text-transform: none;
 }
 
-.alt-header__title {
+.library .site-header__title {
+  font-size: var(--text-lede);
+}
+
+.library .site-header__nav a {
+  color: var(--color-text);
+
+  &:hover,
+  &[aria-current="page"] {
+    color: var(--color-display);
+  }
+}
+
+.library .dock__list {
+  border-radius: var(--corner-card);
+}
+
+.library .dock__link {
+  border-radius: var(--corner-control);
+}
+
+.library .button {
+  padding: 0 20px;
+  border-color: var(--color-cream);
+  border-radius: var(--corner-control);
+  background: var(--color-cream);
+  color: var(--color-on-cream);
+  text-transform: none;
+  transition: background-color 150ms, border-color 150ms;
+
+  &:hover {
+    border-color: var(--color-cream-lit);
+    background: var(--color-cream-lit);
+  }
+}
+
+.library .button--secondary {
+  border-color: var(--color-raised);
+  background: var(--color-surface);
+  color: var(--color-display);
+
+  &:hover {
+    border-color: var(--color-raised);
+    background: var(--color-raised);
+  }
+}
+
+// --- The hero ------------------------------------------------------------------------------------
+.lib-hero {
+  display: grid;
+  gap: var(--space-4);
+  padding-block: var(--space-6) var(--space-7);
+}
+
+.lib-hero__text {
+  display: grid;
+  align-content: center;
+  gap: var(--space-4);
+}
+
+.lib-hero .alt-header__title {
+  max-width: 18ch;
   margin: 0;
-}
-
-.alt-header__tagline {
-  margin: var(--space-3) 0 0;
-  color: var(--color-orange-text);
+  font-weight: var(--weight-display);
+  text-transform: none;
+  text-wrap: balance;
 }
 
 .alt-header__intro {
-  max-width: 38rem;
-  margin: var(--space-3) 0 0;
-  font-size: var(--text-lede);
+  max-width: 34rem;
+  margin: 0;
+  font-size: 20px;
+  text-wrap: pretty;
+
+  a {
+    color: var(--color-display);
+  }
 }
 
 .alt-header__jumps {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: var(--space-4) 0 0;
+  gap: 12px;
+  margin: var(--space-2) 0 0;
 }
 
-.alt-header .alt-instead {
-  margin-top: var(--space-3);
-  font-size: var(--text-lede);
-}
+.alt-crumbs,
+.alt-credit {
+  margin: 0;
 
-.alt-crumbs {
-  margin: 0 0 var(--space-3);
-  color: var(--color-muted);
+  a {
+    color: inherit;
+    text-underline-offset: var(--underline-offset);
+  }
 }
 
 .alt-crumbs a {
   display: inline-block;
   padding-block: var(--space-2);
-  color: var(--color-text);
   text-decoration: none;
+
+  &:hover {
+    color: var(--color-display);
+  }
 }
 
-.alt-crumbs a:hover {
-  color: var(--color-orange-text);
+// The portrait keeps its own light and fades into the page on the sides that meet it.
+.lib-hero--portrait {
+  padding-top: 0;
 }
 
-.alt-credit {
-  margin: var(--space-3) 0 0;
-  color: var(--color-muted);
+.lib-hero__portrait {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 8 / 7;
+  object-fit: cover;
+  object-position: 50% 12%;
+  mask-image: linear-gradient(180deg, #000 70%, transparent);
 }
 
-// A ruled head over a group of tools.
+@media (min-width: 900px) {
+  .library .site-header {
+    padding-block: var(--space-4);
+  }
+
+  .lib-hero--portrait {
+    grid-template-columns: minmax(0, 11fr) minmax(0, 10fr);
+    align-items: stretch;
+    min-height: min(42rem, calc(100vh - 6rem));
+    padding-bottom: 0;
+  }
+
+  .lib-hero--portrait .lib-hero__text {
+    order: -1;
+    padding-bottom: var(--space-6);
+  }
+
+  .lib-hero__portrait {
+    height: 100%;
+    aspect-ratio: auto;
+    mask-image: linear-gradient(90deg, transparent, #000 30%, #000 74%, transparent 98%), linear-gradient(180deg, #000 74%, transparent);
+    mask-composite: intersect;
+  }
+
+  .lib-hero--tool {
+    grid-template-columns: minmax(0, 1fr) 24rem;
+    align-items: center;
+    gap: var(--space-7);
+    padding-block: var(--space-7);
+  }
+}
+
+// --- Heads ---------------------------------------------------------------------------------------
+.lib-head,
 .alt-group__title {
-  margin: var(--space-6) 0 0;
-  padding-bottom: var(--space-3);
-  border-bottom: var(--rule-width) solid var(--color-hairline);
-}
-
-.alt-group__title--small {
-  font-weight: var(--weight-head);
-  font-size: var(--text-card);
-}
-
-// --- One tool, one ruled row ---------------------------------------------------------------------
-.alt-tools {
   margin: 0;
-  padding: 0;
+  color: var(--color-display);
+  font-weight: var(--weight-display);
+  text-transform: none;
+  text-wrap: balance;
+}
+
+.lib-head {
+  font-size: var(--text-section);
+  line-height: 1.12;
+  letter-spacing: var(--tracking-head);
+}
+
+.alt-group__title {
+  font-size: var(--text-group);
+  line-height: 1.25;
+  letter-spacing: 0;
+
+  // Straight above its panel, outside a category's grid.
+  + .alt-tools--detail {
+    margin-top: var(--space-3);
+  }
+}
+
+// --- The bill ------------------------------------------------------------------------------------
+// Printed on cream paper, torn off at the bottom.
+.receipt {
+  margin: 0;
+  padding: 0 var(--space-4);
+  background: var(--color-cream);
+  color: var(--color-on-cream);
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+  list-style: none;
+
+  > li {
+    padding-block: 12px;
+  }
+
+  &:not(.receipt--end):has(> li:not([hidden])) {
+    padding-top: 12px;
+  }
+
+  a {
+    color: inherit;
+    text-decoration-color: currentcolor;
+    text-decoration-thickness: var(--rule-width);
+  }
+}
+
+.receipt__line {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+
+  > :last-child {
+    flex: none;
+    text-align: right;
+  }
+}
+
+.receipt__free {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  margin-top: var(--space-1);
+  color: var(--color-on-cream-muted);
+}
+
+.receipt--end {
+  position: relative;
+  padding-block: 20px 32px;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / 16px calc(100% - 1px) repeat-x;
+}
+
+// The line above the total.
+.receipt--end::before {
+  content: "";
+  position: absolute;
+  inset: 0 var(--space-4) auto;
+  border-top: var(--rule-width) dashed var(--color-on-cream-muted);
+}
+
+.receipt__line--free {
+  font-weight: 600;
+}
+
+.library s {
+  text-decoration-color: var(--color-orange-text);
+  text-decoration-thickness: var(--underline-width);
+}
+
+.receipt s {
+  text-decoration-color: var(--color-orange);
+}
+
+.alt-bill {
+  align-self: center;
+}
+
+// --- One tool, one row of its category's panel ------------------------------------------------------
+.alt-group {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-7);
+}
+
+.alt-tools {
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-2);
+  border-radius: var(--corner-card);
+  background: var(--color-surface);
   list-style: none;
 }
 
 .alt-tool {
+  position: relative;
   display: grid;
-  gap: var(--space-2) var(--space-4);
-  padding-block: var(--space-4);
-  border-bottom: var(--rule-width) solid var(--color-hairline);
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-3);
+  border-radius: var(--corner-control);
+  transition: background-color 150ms;
+
+  &:hover {
+    background: var(--color-raised);
+  }
 }
 
 .alt-tool__title {
   margin: 0;
-  font-weight: var(--weight-display);
-  font-size: var(--text-lede);
-  line-height: 1.2;
+  font-weight: var(--weight-head);
+  font-size: var(--text-tool);
+  line-height: 1.3;
+  letter-spacing: 0;
   text-transform: none;
-}
 
-.alt-tool__title a {
-  color: var(--color-display);
-  text-decoration: none;
-}
+  a {
+    color: var(--color-display);
+    text-decoration: none;
+  }
 
-.alt-tool__title a:hover {
-  color: var(--color-orange-text);
+  // The whole row opens the tool; the links to the paid apps stay above it.
+  a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
 }
 
 .alt-instead {
   display: flex;
   flex-wrap: wrap;
   gap: 0 var(--space-2);
-  margin: var(--space-1) 0 0;
-  color: var(--color-muted);
-  font-size: var(--text-small);
+  margin: 0;
+  font-size: 20px;
+
+  a {
+    color: var(--color-display);
+    text-decoration: none;
+  }
 }
 
-.alt-instead a {
-  color: var(--color-text);
-  text-decoration: none;
-}
+.alt-tool .alt-instead {
+  font-size: var(--text-body);
 
-.alt-instead s,
-.savings__swap s {
-  text-decoration-color: var(--color-orange);
-  text-decoration-thickness: var(--underline-width);
-}
+  a {
+    position: relative;
+    z-index: 1;
 
-.alt-instead a:hover {
-  color: var(--color-orange-text);
+    &:hover {
+      color: var(--color-orange-text);
+    }
+  }
 }
 
 .alt-instead__price {
-  color: var(--color-display);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.alt-tool__what p {
-  margin: 0;
-}
+.alt-tool__what {
+  text-wrap: pretty;
 
-.alt-tool__what p + p {
-  margin-top: var(--space-2);
-}
+  p {
+    max-width: 38rem;
+    margin: 0;
+  }
 
-.alt-tool__what strong {
-  color: var(--color-display);
+  p + p {
+    margin-top: var(--space-2);
+  }
+
+  strong {
+    color: var(--color-display);
+    font-weight: var(--weight-head);
+  }
 }
 
 .alt-tool__setup {
   margin: 0;
   color: var(--color-muted);
+  font-size: var(--text-small);
 }
 
-@media (min-width: 800px) {
+@media (min-width: 900px) {
+  // The category on the left stays in view while its tools go by.
+  .alternatives > .alt-group,
+  .alternative > .alt-group {
+    grid-template-columns: 13rem minmax(0, 1fr);
+    gap: var(--space-4);
+
+    > .alt-group__title {
+      position: sticky;
+      top: var(--space-4);
+      align-self: start;
+      padding-top: 20px;
+    }
+  }
+
+  // Name and what it does, how to start, then what it replaces with its price against the edge.
   .alt-tool {
-    grid-template-columns: minmax(0, 4fr) minmax(0, 6fr) minmax(0, 2fr);
+    grid-template-columns: minmax(0, 1fr) 10rem 17rem;
+    grid-template-areas: "title setup instead" "what setup instead";
+  }
+
+  .alt-tool__name {
+    display: contents;
+  }
+
+  .alt-tool__title {
+    grid-area: title;
+  }
+
+  .alt-tool__what {
+    grid-area: what;
+  }
+
+  .alt-tool__setup {
+    grid-area: setup;
+  }
+
+  .alt-tool .alt-instead {
+    display: grid;
+    grid-area: instead;
+    align-content: start;
+    gap: var(--space-1);
+  }
+
+  .alt-tool .alt-instead__word {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .alt-tool .alt-instead__app {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+}
+
+// Ed's own: the three that get a card each.
+.alt-group--own .alt-tools {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0;
+  background: none;
+}
+
+.alt-group--own .alt-tool {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: 20px;
+  border-radius: var(--corner-card);
+  background: var(--color-surface);
+
+  &:hover {
+    background: var(--color-raised);
+  }
+
+  .alt-tool__name {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .alt-tool__title {
+    grid-area: auto;
+    font-size: var(--text-group);
+  }
+
+  .alt-instead {
+    display: flex;
+    grid-area: auto;
+  }
+
+  .alt-instead__word {
+    position: static;
+    clip-path: none;
+  }
+
+  .alt-instead__app {
+    display: inline;
+  }
+
+  .alt-tool__setup {
+    margin-top: auto;
+  }
+}
+
+@media (min-width: 900px) {
+  .alt-group--own .alt-tools {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
 // --- Search and categories -----------------------------------------------------------------------
 .alt-find {
-  scroll-margin-top: var(--space-3);
+  margin-top: var(--space-8);
+  scroll-margin-top: var(--space-4);
 }
 
 .alt-search {
@@ -197,28 +522,29 @@
 
 .alt-search__box {
   width: 100%;
-  max-width: 38rem;
+  max-width: 34rem;
   min-height: var(--button-height);
   padding: 0 var(--space-3);
   border: var(--rule-width) solid var(--color-muted);
-  border-radius: var(--corner-radius);
+  border-radius: var(--corner-control);
   background: var(--color-surface);
   color: var(--color-display);
   font: inherit;
   font-size: var(--text-lede);
   appearance: none;
-}
 
-.alt-search__box::placeholder {
-  color: var(--color-muted);
-  opacity: 1;
+  &::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
+  }
 }
 
 .alt-categories ul {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: var(--space-3) 0 0;
+  gap: var(--space-1);
+  // The first name of a line sits under the heading; its padding only shows when it is filled.
+  margin: var(--space-3) -12px 0;
   padding: 0;
   list-style: none;
 }
@@ -227,41 +553,50 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--dock-key);
-  padding: 0 var(--space-3);
-  border: var(--rule-width) solid var(--color-hairline);
-  border-radius: var(--corner-radius);
-  color: var(--color-display);
+  padding: 0 12px;
+  border-radius: var(--corner-control);
+  color: var(--color-text);
   line-height: 1.2;
   text-decoration: none;
-}
+  transition: background-color 150ms, color 150ms;
 
-.alt-chip:hover {
-  border-color: var(--color-display);
-}
+  &:hover {
+    background: var(--color-surface);
+    color: var(--color-display);
+  }
 
-.alt-chip[aria-current] {
-  border-color: var(--color-orange);
-  background: var(--color-orange);
-  color: var(--color-on-orange);
+  &[aria-current] {
+    background: var(--color-raised);
+    color: var(--color-display);
+  }
 }
 
 .alt-find__count {
-  margin: var(--space-3) 0 0;
+  margin: var(--space-4) 0 0;
   color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .alt-find__none {
   margin: var(--space-4) 0 0;
-  font-size: var(--text-lede);
+  color: var(--color-display);
+  font-size: 20px;
+}
+
+.alt-find + .alt-group {
+  margin-top: var(--space-4);
 }
 
 // --- The savings calculator ----------------------------------------------------------------------
 .savings {
-  scroll-margin-top: var(--space-3);
+  margin-top: var(--space-7);
+  scroll-margin-top: var(--space-4);
 }
 
 .savings__intro {
-  margin: var(--space-3) 0;
+  max-width: 34rem;
+  margin: 12px 0 var(--space-5);
+  font-size: var(--text-lede);
 }
 
 .savings__apps {
@@ -273,29 +608,28 @@
 .savings__app {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  min-height: var(--dock-key);
+  gap: 12px;
+  min-height: var(--button-height);
   padding: 0 var(--space-3);
-  border: var(--rule-width) solid var(--color-hairline);
+  border-radius: var(--corner-control);
+  background: var(--color-surface);
   color: var(--color-display);
   cursor: pointer;
-}
+  transition: background-color 150ms;
 
-.savings__app:hover {
-  border-color: var(--color-display);
-}
+  &:hover,
+  &:has(:checked) {
+    background: var(--color-raised);
+  }
 
-.savings__app:has(:checked) {
-  border-color: var(--color-orange);
-  background: var(--color-surface);
-}
-
-.savings__app input {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  accent-color: var(--color-orange);
+  input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--color-orange);
+    color-scheme: dark;
+  }
 }
 
 .savings__name {
@@ -305,14 +639,23 @@
 
 .savings__price {
   color: var(--color-muted);
-  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+
+  :checked ~ & {
+    color: inherit;
+  }
 }
 
 .savings__more {
-  margin: var(--space-3) 0 0;
+  margin: var(--space-3) 0 var(--space-4);
 }
 
-// The total stays in view, just above the Dock, while the visitor ticks.
+// On a phone the total stays in view, just above the Dock, while the visitor ticks: the bill is
+// laid out under the apps, not in a column of its own.
+.savings__side {
+  display: contents;
+}
+
 .savings__result {
   position: sticky;
   bottom: calc(var(--dock-height) + var(--dock-gap) * 2 + env(safe-area-inset-bottom, 0px));
@@ -321,48 +664,32 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  margin-top: var(--space-3);
-  padding: var(--space-3);
-  background: var(--color-orange);
-  color: var(--color-on-orange);
 }
 
 .savings__total {
   margin: 0;
-  font-family: var(--font-display);
-  font-weight: var(--weight-display);
-  font-size: var(--text-head);
-  line-height: var(--leading-head);
-  letter-spacing: var(--tracking-head);
+  font-family: var(--font-body);
+  font-weight: var(--weight-head);
+  font-size: 22px;
+  line-height: 1.2;
 }
 
 .savings__clear {
+  flex: none;
   min-height: var(--dock-key);
   padding: 0 var(--space-2);
   border: 0;
-  background: transparent;
-  color: var(--color-on-orange);
+  background: none;
+  color: var(--color-on-cream);
+  font: inherit;
   text-decoration: underline;
+  text-underline-offset: var(--underline-offset);
   cursor: pointer;
-}
-
-.savings__swaps {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.savings__swap {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-3);
-  padding-block: var(--space-3);
-  border-bottom: var(--rule-width) solid var(--color-hairline);
 }
 
 .savings__note {
   max-width: 48rem;
-  margin: var(--space-3) 0 0;
+  margin: var(--space-5) 0 0;
   color: var(--color-muted);
   font-size: var(--text-small);
 }
@@ -371,62 +698,109 @@
   content: ",";
 }
 
+@media (min-width: 900px) {
+  .savings__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 24rem;
+    align-items: start;
+    gap: var(--space-6);
+  }
+
+  .savings__side {
+    position: sticky;
+    top: var(--space-4);
+    display: block;
+  }
+
+  .savings__result {
+    position: relative;
+    bottom: auto;
+  }
+
+  .savings__total {
+    font-size: var(--text-sum);
+  }
+}
+
 // --- One tool ------------------------------------------------------------------------------------
 .alt-facts {
+  display: grid;
+  gap: var(--space-4);
   margin: 0;
-  border-top: var(--rule-width) solid var(--color-hairline);
+  padding: var(--space-4);
+  border-radius: var(--corner-card);
+  background: var(--color-surface);
 }
 
 .alt-fact {
-  display: grid;
-  gap: var(--space-1) var(--space-4);
-  padding-block: var(--space-3);
-  border-bottom: var(--rule-width) solid var(--color-hairline);
-}
+  dt {
+    color: var(--color-muted);
+  }
 
-.alt-fact dt {
-  color: var(--color-orange-text);
-  line-height: 2;
-}
-
-.alt-fact dd {
-  max-width: 44rem;
-  margin: 0;
+  dd {
+    max-width: 44rem;
+    margin: var(--space-1) 0 0;
+    color: var(--color-display);
+    font-size: var(--text-lede);
+    text-wrap: pretty;
+  }
 }
 
 @media (min-width: 800px) {
+  .alt-facts {
+    padding: var(--space-5);
+  }
+
   .alt-fact {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    gap: var(--space-4);
+
+    dd {
+      margin: 0;
+    }
   }
 }
 
 // --- Every paid app, or every category -----------------------------------------------------------
 .alt-index {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
-  gap: 0 var(--space-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
-}
 
-.alt-index li {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: var(--rule-width) solid var(--color-hairline);
-}
+  li {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: var(--button-height);
+    padding: 0 var(--space-3);
+    border-radius: var(--corner-control);
+    background: var(--color-surface);
+    transition: background-color 150ms;
+  }
 
-.alt-index a {
-  padding-block: var(--space-3);
-  color: var(--color-display);
-  text-decoration: none;
-}
+  li:hover {
+    background: var(--color-raised);
+  }
 
-.alt-index a:hover {
-  color: var(--color-orange-text);
+  a {
+    color: var(--color-display);
+    text-decoration: none;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+    }
+  }
 }
 
 .alt-index__count {
   color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
 }

@@ -99,7 +99,7 @@
     var values = ticked.map(function (input) { return input.value; });
     swaps.forEach(function (swap) { swap.hidden = values.indexOf(swap.dataset.swap) < 0; });
     clear.hidden = ticked.length === 0;
-    total.textContent = ticked.length === 0 ? "Nothing ticked yet." : yearly(ticked.map(function (input) {
+    total.textContent = ticked.length === 0 ? "Nothing ticked yet" : yearly(ticked.map(function (input) {
       return { currency: input.dataset.currency, yearCents: Number(input.dataset.yearCents) };
     })) + " a year";
   }

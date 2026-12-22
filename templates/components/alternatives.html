@@ -29,12 +29,32 @@
 {%- if app.month is defined %}{{ (app.month * 100) | round | int * 12 }}{% else %}{{ (app.year * 100) | round | int }}{% endif -%}
 {% endcomponent alt.year_cents %}
 
+{# The same as an amount: $144. #}
+{% component alt.year(app) %}
+{%- if app.month is defined %}{% set cents = (app.month * 100) | round | int * 12 %}{% else %}{% set cents = (app.year * 100) | round | int %}{% endif -%}
+{{<alt.money cents={cents} currency={app.currency} />}}
+{%- endcomponent alt.year %}
+
+{# The bill beside a tool: what each app it replaces costs a year, struck through, and the tool's
+   own line. "The software", because a server or an AI plan can still cost something. #}
+{% component alt.bill(tool, paid) %}
+<div class="alt-bill">
+  <ul class="receipt">
+    {% for name in tool.taxonomies["alternatives-to"] %}
+    {% set app = [app for app in paid.app if app.name == name] | first %}
+    <li class="receipt__line"><s>{{ name }}</s> <span>{% if app.plan is defined %}{{<alt.year app={app} />}} a year{% else %}price not confirmed{% endif %}</span></li>
+    {% endfor %}
+  </ul>
+  <p class="receipt receipt--end receipt__line receipt__line--free"><span>{{ tool.title }}, the software</span> <span>$0</span></p>
+</div>
+{% endcomponent alt.bill %}
+
 {# "instead of Notion $12 a month", each paid app struck through and linked to its page. #}
 {% component alt.instead(tool, paid) %}
 <p class="alt-instead">
   {%- for name in tool.taxonomies["alternatives-to"] %}
   {%- set app = [app for app in paid.app if app.name == name] | first %}
-  <span class="alt-instead__app">{% if loop.first %}instead of{% else %}or{% endif %} <a href="{{ get_taxonomy_url(kind="alternatives-to", term=name) | safe }}"><s>{{ name }}</s></a>{% if app.plan is defined %} <span class="alt-instead__price">{{<alt.month app={app} />}} a month</span>{% endif %}</span>
+  <span class="alt-instead__app"><span class="alt-instead__word">{% if loop.first %}instead of{% else %}or{% endif %}</span> <a href="{{ get_taxonomy_url(kind="alternatives-to", term=name) | safe }}"><s>{{ name }}</s></a>{% if app.plan is defined %} <span class="alt-instead__price">{{<alt.month app={app} />}} a month</span>{% endif %}</span>
   {%- endfor %}
 </p>
 {% endcomponent alt.instead %}

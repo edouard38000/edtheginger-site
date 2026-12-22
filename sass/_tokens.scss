@@ -1,5 +1,6 @@
 // The tokens: the one place raw values live. Every page reads them as CSS custom properties.
 // Cinema dark (docs/adr/0002-cinema-dark.md): dark only, one accent, square corners.
+// The Alternatives library has other values, at the end (docs/adr/0003-the-library-look.md).
 :root {
   // --- Colours --------------------------------------------------------------
   // The canvas every page sits on, and the raised surface of panels (the Dock, cards).
@@ -92,4 +93,45 @@
   --dock-height: 56px;
   --dock-key: 44px;
   --dock-gap: 12px;
+}
+
+// The library look: the pages of the Alternatives library (docs/adr/0003). The same names with other
+// values, so the header, the footer and the Dock follow on those pages, and the few names only this
+// look has. One warm neutral ramp; orange is for the strike through a paid app and what is ticked.
+.library {
+  --color-canvas: #12100e;
+  --color-surface: #1d1a17;
+  --color-raised: #292521;
+  --color-hairline: #2b2723;
+  --color-text: #b9afa4;
+  --color-muted: #968d83;
+  --color-display: #f3ece2;
+  --color-orange-text: #ff7a3d;
+
+  // The paper of a bill and of the main button, and what is printed on it.
+  --color-cream: #f3ece2;
+  --color-cream-lit: #fff;
+  --color-on-cream: #1f1a15;
+  --color-on-cream-muted: #6a5d50;
+
+  --font-display: "Outfit", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Outfit", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --weight-display: 400;
+  --weight-head: 500;
+  --text-title: clamp(40px, 5.6vw, 72px);
+  --text-section: clamp(32px, 3.4vw, 44px);
+  --text-group: 22px;
+  --text-tool: 19px;
+  --text-sum: 26px;
+  --text-button: 16px;
+  --leading-title: 1.04;
+  --tracking-title: -0.03em;
+  --tracking-head: -0.02em;
+  --tracking-button: 0;
+  --tracking-label: 0;
+  --button-height: 48px;
+
+  --corner-card: 16px;
+  --corner-control: 10px;
+  --content-width: 80rem;
 }
