@@ -294,7 +294,11 @@ fn buttons_are_square_and_everything_focusable_has_a_ring() {
                 "27%",
                 "inherit",
                 "var(--corner-card)",
-                "var(--corner-control)"
+                "var(--corner-control)",
+                "var(--corner-check)",
+                // An open category on a phone: its title and its list are one card.
+                "var(--corner-card) var(--corner-card) 0 0",
+                "0 0 var(--corner-card) var(--corner-card)"
             ]
             .contains(&value.as_str())
                 || value.starts_with("46% "),

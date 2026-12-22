@@ -167,6 +167,22 @@ fn without_javascript_the_whole_list_reads_and_every_link_works() {
     }
 }
 
+/// On a phone nothing lies over the list before the first tick: no Dock, and the bar with the total
+/// starts hidden and leads to the bill.
+#[test]
+fn nothing_covers_the_list_on_a_phone() {
+    let page = site().page("alternatives/");
+    assert_eq!(page.count("[data-savings-bar][hidden]"), 1);
+    assert_eq!(page.count("#bill"), 1);
+    let links = page.attributes("[data-savings-bar]", "href");
+    assert!(links[0].ends_with("/alternatives/#bill"), "{links:?}");
+    let css = site().file("main.css");
+    assert!(
+        css.contains(".library .dock{display:none}"),
+        "the Dock is off the library on a phone"
+    );
+}
+
 #[test]
 fn every_page_links_to_the_library_in_its_header_and_footer() {
     let address = format!("{SUB_PATH_BASE_URL}/alternatives/");

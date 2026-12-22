@@ -1,7 +1,8 @@
 // The Alternatives page. Self-hosted, no dependency.
 //   - the search box and the category links show the matching tools, without leaving the page;
 //   - the savings calculator adds up what the ticked paid apps cost a year and lists the tools
-//     to use instead.
+//     to use instead;
+//   - on a phone each category folds to its name and the number of its tools.
 // Without this script both are hidden, the whole list shows and each category is a link to its page.
 // The three functions at the top touch no page: tests/alternatives.rs runs them in Node.
 (function () {
@@ -46,6 +47,9 @@
     return Array.prototype.slice.call(root.querySelectorAll(selector));
   }
 
+  // Where the page is one column (sass/pages/_alternatives.scss).
+  var phone = window.matchMedia("(max-width: 899px)").matches;
+
   all("[data-needs-js]").forEach(function (element) { element.hidden = false; });
 
   // --- Search and categories ----------------------------------------------------------------------
@@ -57,7 +61,33 @@
   var none = root.querySelector("[data-find-none]");
   var category = "";
 
+  // Closed at first, so that a phone shows the whole library at a glance. The stylesheet hides a
+  // closed list on a phone only, and never while the visitor searches.
+  if (phone) {
+    all("[data-group]:not(.alt-group--own)").forEach(function (group) {
+      var title = group.querySelector(".alt-group__title");
+      var name = document.createElement("span");
+      var size = document.createElement("span");
+      var fold = document.createElement("button");
+      name.textContent = title.textContent;
+      size.textContent = group.querySelectorAll("[data-tool]").length;
+      size.className = "alt-fold__size";
+      fold.className = "alt-fold";
+      fold.type = "button";
+      fold.setAttribute("aria-expanded", "false");
+      fold.append(name, " ", size);
+      fold.addEventListener("click", function () {
+        fold.setAttribute("aria-expanded", String(fold.getAttribute("aria-expanded") === "false"));
+      });
+      title.replaceChildren(fold);
+    });
+    root.classList.add("alternatives--folds");
+  }
+
   function find() {
+    var finding = box.value.trim() !== "";
+    root.classList.toggle("alternatives--finding", finding);
+    all(".alt-fold").forEach(function (fold) { fold.disabled = finding; });
     var shown = tools.filter(function (tool) {
       var fits = (category === "" || tool.dataset.category === category) && matches(box.value, tool.dataset.search);
       tool.hidden = !fits;
@@ -87,12 +117,21 @@
   find();
 
   // --- The savings calculator ---------------------------------------------------------------------
-  var FIRST_SHOWN = 16;
+  var FIRST_SHOWN = phone ? 8 : 16;
   var boxes = all("[data-year-cents]");
   var swaps = all("[data-swap]");
   var total = root.querySelector("[data-savings-total]");
   var clear = root.querySelector("[data-savings-clear]");
   var more = root.querySelector("[data-savings-more]");
+
+  var bar = root.querySelector("[data-savings-bar]");
+  var picking = false;
+  var billSeen = false;
+
+  // The bar is there while the visitor ticks and the bill is still out of view.
+  function showBar() {
+    bar.hidden = clear.hidden || !picking || billSeen;
+  }
 
   function countUp() {
     var ticked = boxes.filter(function (input) { return input.checked; });
@@ -102,6 +141,21 @@
     total.textContent = ticked.length === 0 ? "Nothing ticked yet" : yearly(ticked.map(function (input) {
       return { currency: input.dataset.currency, yearCents: Number(input.dataset.yearCents) };
     })) + " a year";
+    bar.querySelector("[data-savings-bar-total]").textContent = total.textContent;
+    showBar();
+  }
+
+  if ("IntersectionObserver" in window) {
+    var apps = root.querySelector("#savings-apps");
+    var watch = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.target === apps) picking = entry.isIntersecting;
+        else billSeen = entry.isIntersecting;
+      });
+      showBar();
+    });
+    watch.observe(apps);
+    watch.observe(root.querySelector("#bill"));
   }
 
   boxes.forEach(function (input) { input.addEventListener("change", countUp); });

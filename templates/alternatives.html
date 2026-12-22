@@ -37,7 +37,7 @@
   {# The calculator: every paid app with a confirmed price, in the order of the data file. #}
   <section class="savings" id="savings" data-needs-js hidden aria-labelledby="savings-title">
     <h2 class="lib-head" id="savings-title">What do you pay for?</h2>
-    <p class="savings__intro">Tick your subscriptions. The bill for a year adds up, with the free tools to try under each one.</p>
+    <p class="savings__intro">Tick your subscriptions to see the bill for a year and what to use instead</p>
     <div class="savings__body">
     <div class="savings__pick">
       <div class="savings__apps" id="savings-apps" role="group" aria-labelledby="savings-title">
@@ -50,7 +50,7 @@
       <p class="savings__more"><button class="button button--secondary" type="button" aria-controls="savings-apps" data-savings-more hidden>Show every app</button></p>
     </div>
     {# The bill: a line for each ticked app, what replaces it under it, the total last. #}
-    <div class="savings__side">
+    <div class="savings__side" id="bill">
       <ul class="savings__swaps receipt">
         {% for app in paid.app %}
         {% if app.plan is defined and app.name in replaced %}
@@ -64,7 +64,12 @@
       </div>
     </div>
     </div>
-    <p class="savings__note">Prices are for one person, a month, from each app's own pricing page. The day each was checked is on the app's page. Dollars and euros are added up apart. A tool that needs a server or an AI plan can still cost you something; its page says so. Not in the list because no price could be confirmed: {% for app in paid.app %}{% if app.plan is undefined and app.name in replaced %}<span class="savings__unpriced">{{ app.name }}</span> {% endif %}{% endfor %}</p>
+    {# On a phone the bill is under the apps: this carries its total while the visitor ticks. #}
+    <a class="savings__bar" href="{{ section.permalink | safe }}#bill" data-savings-bar hidden><span data-savings-bar-total></span> <span class="savings__see">See the bill</span></a>
+    <details class="savings__note">
+    <summary>About these prices</summary>
+    <p>Prices are for one person, a month, from each app's own pricing page. The day each was checked is on the app's page. Dollars and euros are added up apart. A tool that needs a server or an AI plan can still cost you something; its page says so. Not in the list because no price could be confirmed: {% for app in paid.app %}{% if app.plan is undefined and app.name in replaced %}<span class="savings__unpriced">{{ app.name }}</span> {% endif %}{% endfor %}</p>
+    </details>
   </section>
 
   <div class="alt-find" id="tools">
