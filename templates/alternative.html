@@ -68,6 +68,8 @@
   <div class="alt-more">{{ page.content | safe }}</div>
   {% endif %}
 
+  {# Zola renders the pages in any order: a broken neighbour must be refused here too. #}
+  {{<validate.tools tools={listing.pages} rules={config.extra.alternatives} />}}
   {% set others = [tool for tool in listing.pages if tool.relative_path != page.relative_path and tool.taxonomies["alternatives-for"] | first == category] %}
   {% if others | length > 0 %}
   <section class="alt-group" aria-labelledby="also-title">
