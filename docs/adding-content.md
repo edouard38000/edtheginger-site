@@ -1,6 +1,6 @@
 # Adding content
 
-How to put a new Video or Playbook on the site. Written for an editing session: follow it at the
+How to put a new Video, Playbook or free tool on the site. Written for an editing session: follow it at the
 end of an edit, without asking. The words used here are defined in [`GLOSSARY.md`](../GLOSSARY.md).
 
 One Video or one Playbook is one Entry: a Markdown file with TOML front matter between two `+++`
@@ -10,11 +10,14 @@ Entry and its cover is the whole job. The Tally, the
 numbering of the REAL list and the latest Video on the home page are computed from the Entries at
 build time. Never type them anywhere.
 
+A free tool of the Alternatives library is an Entry too, with no cover: see
+[Template 5](#template-5-a-free-alternative).
+
 ## Steps
 
 1. Put the cover in `static/covers/`.
 2. For a Video, make its Clip (see [Add the Clip](#add-the-clip)).
-3. Add the Entry: copy one of the four templates below and change the values.
+3. Add the Entry: copy one of the templates below and change the values.
 4. Run `just check`. If it refuses the Entry, fix what the message says and run it again.
 5. Commit and push straight to `main` (see [Push](#push)).
 
@@ -244,6 +247,81 @@ single quotes around text that holds double quotes: `title='Say "Hey Claude" thr
 - The components are in `templates/components/playbook-page.html`, their styles in
   `sass/pages/_playbook.scss`.
 
+## Template 5: a free alternative
+
+One free, open-source tool in the Alternatives library, with the paid apps it can stand in for. The
+list, the page of each paid app, the page of each category and the savings calculator are computed
+from it. File: `content/alternatives/<tool>.md`, like `content/alternatives/joplin.md`.
+
+```toml
++++
+title = "Joplin"
+description = "A notebook for text, to-do lists and web clippings."
+
+[taxonomies]
+alternatives-to = ["Evernote"]
+alternatives-for = ["Notes and study"]
+
+[extra]
+setup = "app"
+licence = "AGPL-3.0"
+repo = "https://github.com/laurent22/joplin"
+site = "https://joplinapp.org"
+lacks = "Sharing a notebook with someone needs Joplin Cloud."
+not_for = "Anyone who wants a polished page builder."
+costs = "Joplin Cloud, its own sync service, is optional and paid."
++++
+```
+
+- `description` says what the tool is, in one plain sentence, in your own words.
+- `alternatives-to` lists the paid apps, each written as in `data/paid-apps.toml`.
+- `alternatives-for` holds exactly one category of `[extra.alternatives]` in `config.toml`.
+- `setup` is `"app"` (install it), `"browser"` (open it) or `"self-host"` (run it on a server).
+- `licence` is the SPDX id of the licence, read in the repo itself. Only the licences listed in
+  `config.toml` are accepted: BSL, SSPL, Sustainable Use and "fair-code" are not open source.
+  `licence_note` says it when a part of the repo has another licence. `licence_file` is the path in
+  the repo of the file that states the licence, only when GitHub does not find it by itself.
+- `repo` is the public repo on GitHub; `site` is where a person starts (the repo when it has no
+  site).
+- `lacks` says what you lose against the paid app, and `not_for` who should stay away.
+- `costs` says what is not free: a server, an AI plan, a paid cloud. A `self-host` tool must have it.
+- `mine = true` is only for a tool Edouard made. A fork of his has
+  `fork_of = "https://github.com/<owner>/<name>"` instead, which credits the project. Both head the
+  list.
+- `playbook = "playbooks/<name>.md"` links the tool to its Playbook.
+
+A paid app that is not in `data/paid-apps.toml` yet is added there once, for every tool. Its place
+in the file is its place in the calculator, the best known first:
+
+```toml
+[[app]]
+name = "Evernote"
+plan = "Starter"
+year = 79.90
+currency = "EUR"
+billed = "yearly"
+url = "https://evernote.com/compare-plans"
+checked = 2026-12-22
+```
+
+- The price is the regular price of the plan one person would buy, read on the app's own pricing
+  page (`url`) on the day `checked`: either `month`, what a month costs, or `year`, what a year
+  costs when that is what the page gives. No promotion, no conversion to another currency.
+- `billed` is `"monthly"` or `"yearly"`: how the page bills that price.
+- No price you could confirm there: write `name` alone. The calculator leaves the app out and its
+  page says so.
+- Never add the logo of a paid app.
+
+Before you push, ask GitHub about the tools. The repo must be public, not archived, pushed to within
+the last 12 months, and still under the stated licence:
+
+```sh
+GITHUB_TOKEN=$(gh auth token) just check-alternatives
+```
+
+It is not part of `just check`, which never uses the network. Run it again every few months, and
+take out a tool that fails.
+
 ## Check locally
 
 ```sh
@@ -263,12 +341,13 @@ Links are checked for their shape only. Nothing is fetched, so open each link yo
 ## Push
 
 A content-only change touches nothing but `content/videos/`, `content/playbooks/`,
+`content/alternatives/`, `data/paid-apps.toml`,
 `static/covers/`, `static/clips/` and the screenshots of a Playbook page in `static/playbooks/<name>/`. Commit it and push it straight to `main`, with no pull request:
 
 ```sh
 git pull --rebase
 just check
-git add content static/covers static/clips static/playbooks
+git add content data static/covers static/clips static/playbooks
 git commit -m "Add the Video real-or-bs-02-phone-use"
 git push
 ```
@@ -293,7 +372,7 @@ Each message starts with `Entry content/<file> refused:` and names the file to f
 | `the Video has no cover` | `cover` is missing. | Set `cover`, or use the placeholder cover. |
 | `` `cover` must be the path of a PNG or JPEG `` | `cover` starts with `/`, or does not end in `.png`, `.jpg` or `.jpeg`. | Write it like `covers/<file>.png`. |
 | `the cover file static/... does not exist` | No file at that path under `static/`. Often a typo, `static/` written in the path, or the image was not added. | Add the image or correct the path. |
-| `is not a well-formed https address` | `tiktok`, `instagram` or `pdf` does not start with `https://`, or has a space or a broken host name. | Paste the full address. Leave out a `tiktok` or `instagram` line you have no link for. |
+| `is not a well-formed https address` | `tiktok`, `instagram`, `pdf`, `site`, `fork_of` or the `url` of a paid app does not start with `https://`, or has a space or a broken host name. | Paste the full address. Leave out a `tiktok` or `instagram` line you have no link for. |
 | `a Real or BS Video needs a Verdict` | The Format is Real or BS and `verdict` is missing. | Set `verdict = "real"` or `verdict = "bs"`. |
 | `is not "real" or "bs"` | `verdict` is something else, like `"REAL"` or `"fake"`. | Use `"real"` or `"bs"`, lowercase. |
 | `` a Real or BS Video needs `episode` `` | `episode` is missing, in quotes, or below 1. | Set `episode = 3`, without quotes. |
@@ -308,6 +387,20 @@ Each message starts with `Entry content/<file> refused:` and names the file to f
 | `` `still` must be the path of a WebP `` | `still` is not written like `clips/<name>.webp`. | Use the line the Clip command printed. |
 | `the still file static/... does not exist` | No file at that path under `static/`. | Run the Clip command, or correct the path. |
 | `the Playbook has no page and no PDF` | The Playbook has nothing below its front matter and no `pdf`. | Write the Playbook below the front matter (template 4), or set `pdf` to the https address of the PDF (template 3). |
+| `the tool has no description` | `description` is missing. | Say in one plain sentence what the tool does. |
+| `the tool replaces nothing` | `alternatives-to` is missing or empty, or not under `[taxonomies]`. | List the paid apps it can stand in for. |
+| `unknown paid app` | A name in `alternatives-to` is not in `data/paid-apps.toml`, or is there twice. | Write it the same way, or add the paid app (template 5). |
+| `unknown category` | `alternatives-for` is not exactly one of the categories in `config.toml`. | Use one of them, letter for letter. |
+| `` `setup` must be `` | `setup` is missing or something else. | Use `"app"`, `"browser"` or `"self-host"`. |
+| `is not an open-source licence this library accepts` | `licence` is missing or not in the list in `config.toml`. | Write the SPDX id, like `AGPL-3.0`. A tool under a licence that is not open source stays out. |
+| `` `repo` must be the public repo on GitHub `` | `repo` is not `https://github.com/<owner>/<name>`. | Link the repo itself, not a page in it. |
+| `is missing or empty` | `lacks` or `not_for` is missing, `costs` is missing on a `self-host` tool, or an optional line is empty. | Write one plain sentence, or remove the optional line. |
+| `` `mine = true` is only for `` | `mine` is on a tool that is not in a repo of Edouard's or is a fork, or a repo of his has neither `mine` nor `fork_of`. | `mine = true` for what he made, `fork_of` for a fork. |
+| `has half a price` | A paid app has some of the price lines but not all, or both `month` and `year`. | Give all of them, or `name` alone. |
+| `has a price that is not a number above 0` | `month` or `year` is in quotes, zero or negative. | Write a number, like `12.50`. |
+| `has the currency` | `currency` is not `"USD"` or `"EUR"`. | Use the currency the pricing page shows. |
+| `` has `billed` `` | `billed` is not `"monthly"` or `"yearly"`. | Use one of the two. |
+| `` has `checked` `` | `checked` is not a date. | Write the day you read the price, `YYYY-MM-DD`, without quotes. |
 
 Three things look different:
 

@@ -1,11 +1,13 @@
 # edtheginger-site
 
-Personal website of edouardtheginger: the Real or BS list, the Playbooks and the Videos.
+Personal website of edouardtheginger: the Real or BS list, the Playbooks, the Videos and
+the Alternatives library (free tools to use instead of paid apps).
 Served at <https://edtheginger.com/>.
 
 Static site, generated with [Zola](https://www.getzola.org/). Templates and CSS, plus small self-hosted
 scripts: one on the Videos page (`static/js/videos.js`, showing one Format at a time; the page works without
-it), one on the Playbook pages (`static/js/playbook.js`, for the Copy buttons; hidden without it) and
+it), one on the Alternatives page (`static/js/alternatives.js`, the search box, the categories in place and
+the savings calculator; without it the whole list still reads), one on the Playbook pages (`static/js/playbook.js`, for the Copy buttons; hidden without it) and
 two on the home page (`static/js/hero.js`, pausing the Hero video out of view, and `static/js/wheel.js`,
 turning the Wheel by itself and by hand, lifting a card on hover or focus and playing its Clips;
 without them the Hero still plays and the Wheel holds still, its buttons hidden):
@@ -13,7 +15,7 @@ no third-party scripts, fonts self-hosted. The words used here are defined in [`
 
 ## Build and check
 
-You need Rust (cargo, clippy, rustfmt), Zola 0.23.6 and [just](https://just.systems/)
+You need Rust (cargo, clippy, rustfmt), Node (a few checks run the site's scripts in it), Zola 0.23.6 and [just](https://just.systems/)
 (`brew install zola just`). CI pins the same Zola version in `.github/workflows/site.yml`.
 
 ```sh
@@ -34,25 +36,28 @@ itself is a Rust tool.
 
 | Path | What it holds |
 | --- | --- |
-| `config.toml` | Site settings: the one `base_url`, the Formats, the Dock links (`[extra.dock]`) |
-| `content/videos/*.md`, `content/playbooks/*.md` | The real Entries |
-| `content/_index.md`, `content/real-or-bs.md`, `content/*/_index.md` | The four pages (not Entries) |
+| `config.toml` | Site settings: the one `base_url`, the Formats, the categories and licences of the Alternatives library, the Dock links (`[extra.dock]`) |
+| `content/videos/*.md`, `content/playbooks/*.md`, `content/alternatives/*.md` | The real Entries |
+| `data/paid-apps.toml` | The paid apps the free tools replace, each with its price once |
+| `content/_index.md`, `content/real-or-bs.md`, `content/*/_index.md` | The pages (not Entries) |
 | `static/covers/` | Cover images of the real Entries |
 | `static/fonts/` | Montserrat, copied from `brand-assets/fonts/` |
 | `templates/base.html`, `templates/partials/dock.html` | Base layout and the Dock, shared by every page |
 | `templates/{index,real-or-bs,playbooks,videos}.html` | One template per page |
 | `templates/playbook.html`, `templates/components/playbook-page.html` | A Playbook page, and the components its Markdown is written with |
+| `templates/{alternatives,alternative,taxonomy_single,taxonomy_list}.html`, `templates/components/alternatives.html` | The Alternatives library: the list, a tool, a paid app or category, and the index of each |
 | `static/playbooks/<name>/`, `static/playbooks/stickers/` | Screenshots of a Playbook page; the stickers the Playbook pages share |
 | `sass/_tokens.scss`, `_fonts.scss`, `_base.scss`, `_dock.scss` | Shared styles; brand tokens are CSS custom properties |
 | `sass/pages/_{home,real-or-bs,playbooks,videos}.scss` | One stylesheet partial per page |
-| `sass/pages/_playbook.scss` | The Playbook pages |
+| `sass/pages/_playbook.scss`, `sass/pages/_alternatives.scss` | The Playbook pages; the pages of the Alternatives library |
 | `src/lib.rs` | The check harness: fixture Entries in, built pages out |
+| `src/alternatives.rs`, `src/bin/check-alternatives.rs` | `just check-alternatives`: asks GitHub whether each tool's repo is public, alive and under its stated licence. By hand, with `GITHUB_TOKEN=$(gh auth token)`: it needs the network |
 | `tests/skeleton.rs` | Checks on what every page shares |
-| `tests/{home,real_or_bs,playbooks,videos}.rs` | One test file per page |
+| `tests/{home,real_or_bs,playbooks,videos,alternatives}.rs` | One test file per page |
 | `tests/fixtures/` | Fixture Entries and covers; the checks on the pages never build the real Entries. The fixture Playbook page (`tests/fixtures/playbook-pages/`) is added only by the checks that use it |
 | `tests/adding_content.rs`, `tests/bad-entries/` | Checks that a broken Entry is refused, with one bad Entry per refusal; one check reads the real Entries for a missing date |
 | `templates/components/validate.html` | The refusals; `templates/entry.html` and every page that lists Entries use them |
-| `docs/adding-content.md` | The guide to adding a Video or a Playbook |
+| `docs/adding-content.md` | The guide to adding a Video, a Playbook or a free tool |
 | `docs/domain.md` | The DNS records for edtheginger.com and the switch-over steps |
 | `static/CNAME`, `tests/domain.rs` | The custom domain, and the checks that it matches `base_url` |
 | `brand-assets/` | Source files for the look. Read and copy only |
@@ -66,7 +71,7 @@ to `main.css` in styles. Never write a link starting with `/`.
 ## Entries
 
 An Entry is one Markdown file with TOML front matter: a Video in `content/videos/<name>.md`, a
-Playbook in `content/playbooks/<name>.md`. A Video has no body. A Playbook page has its whole
+Playbook in `content/playbooks/<name>.md`, a free tool in `content/alternatives/<name>.md`. A Video has no body. A Playbook page has its whole
 Playbook as the body, in Markdown with the components of `templates/components/playbook-page.html`;
 a PDF-only Playbook has no body and a `pdf` address. Adding the file (and its cover in
 `static/covers/`, and a Playbook page's screenshots in `static/playbooks/<name>/`) is the only step

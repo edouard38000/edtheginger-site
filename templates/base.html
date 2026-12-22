@@ -16,11 +16,12 @@
   <a class="skip-link" href="#main">Skip to content</a>
   {%- set home_url = get_url(path="@/_index.md") -%}
   {%- set here = current_url | default(value="") -%}
-  {#- The three pages besides the home page, for the header and the footer. -#}
+  {#- The pages besides the home page, for the header and the footer. -#}
   {%- set site_pages = [
     ["Real or BS", get_url(path="@/real-or-bs.md")],
     ["Playbooks", get_url(path="@/playbooks/_index.md")],
-    ["Videos", get_url(path="@/videos/_index.md")]
+    ["Videos", get_url(path="@/videos/_index.md")],
+    ["Free tools", get_url(path="@/alternatives/_index.md")]
   ] %}
   {% block header %}
   <header class="site-header">

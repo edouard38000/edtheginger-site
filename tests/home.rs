@@ -1555,6 +1555,8 @@ fn a_site_with_no_playbooks_has_no_shelf() {
         &[
             "content/playbooks/inbox-zero.md",
             "content/playbooks/prompt-pack.md",
+            // The fixture tool that names a Playbook.
+            "content/alternatives/eds-planner.md",
         ],
         &[(&format!("content/{video}"), without_playbook.as_bytes())],
     )

@@ -8,6 +8,7 @@
 //! `tests/real_playbooks.rs`, which adds the real Playbook Entries to the fixture site to check
 //! that the home page's "Newest Playbook" button follows the real content.
 
+pub mod alternatives;
 pub mod sync;
 
 use std::fs;
@@ -330,13 +331,14 @@ fn assemble(root: &Path, site: &Path) {
     });
 
     let fixtures = root.join("tests").join("fixtures");
-    for section in ["videos", "playbooks"] {
+    for section in ["videos", "playbooks", "alternatives"] {
         copy_tree(
             &fixtures.join(section),
             &site.join("content").join(section),
             &|_| true,
         );
     }
+    copy_tree(&fixtures.join("data"), &site.join("data"), &|_| true);
     copy_tree(
         &fixtures.join("covers"),
         &site.join("static").join("covers"),
@@ -349,9 +351,9 @@ fn assemble(root: &Path, site: &Path) {
     );
 }
 
-/// An Entry is a content file in `videos/` or `playbooks/` other than the section's own `_index.md`.
+/// An Entry is a content file in `videos/`, `playbooks/` or `alternatives/` other than the section's own `_index.md`.
 fn is_entry(content: &Path, path: &Path) -> bool {
-    let in_entry_folder = ["videos", "playbooks"]
+    let in_entry_folder = ["videos", "playbooks", "alternatives"]
         .iter()
         .any(|section| path.starts_with(content.join(section)));
     in_entry_folder
