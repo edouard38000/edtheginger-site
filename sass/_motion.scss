@@ -1,20 +1,26 @@
-// The motion layer, on every page: the styles static/js/motion.js switches on. The script puts
-// .js-motion on <html> and the .motion-* classes on what it moves, so without the script nothing
-// here applies and every page shows in full. Every rule sits inside the "no reduce motion" query:
-// with "reduce motion" there is no animation and nothing is hidden.
+// The motion layer, on every page. Two parts, both inside the "no reduce motion" query: with
+// "reduce motion" nothing is animated and nothing is hidden.
+//   - What static/js/motion.js switches on: it puts .js-motion on <html> and the .motion-* classes on
+//     what it moves, so without the script every page shows in full.
+//   - What answers the visitor with CSS alone: a press, a pointer over a link, a colour.
 
 // How long and how the layer moves: the one place these values live.
 :root {
   // Fast in, long settle.
   --motion-ease-out: cubic-bezier(0.19, 1, 0.22, 1);
+  // A spring: past its place by a twentieth, then back.
+  --motion-spring: linear(0, 0.046, 0.157, 0.3, 0.45, 0.591, 0.716, 0.819, 0.9, 0.959, 1, 1.026, 1.04, 1.046, 1.045, 1.041, 1.035, 1.028, 1.021, 1.015, 1.01, 1.006, 1.003, 1.001, 1);
+  // The answer to a tap; then what changes place or size because of it (docs/adr/0004).
+  --motion-tap: 200ms;
+  --motion-move: 300ms;
   // A letter of the Hero name: its rise, and the wait between two letters.
   --motion-letter-duration: 0.9s;
   --motion-letter-stagger: 40ms;
   --motion-letter-rise: 0.35em;
   // A section or a card: its fade and rise, and the wait between two cards of a row.
-  --motion-reveal-duration: 0.8s;
-  --motion-reveal-stagger: 80ms;
-  --motion-reveal-rise: var(--space-5);
+  --motion-reveal-duration: 0.5s;
+  --motion-reveal-stagger: 40ms;
+  --motion-reveal-rise: var(--space-3);
 }
 
 // Screen only: on paper nothing scrolls into view, so nothing may wait hidden.
@@ -53,5 +59,77 @@
       opacity var(--motion-reveal-duration) ease,
       translate var(--motion-reveal-duration) var(--motion-ease-out);
     transition-delay: calc(var(--motion-i, 0) * var(--motion-reveal-stagger));
+  }
+}
+
+// What answers the visitor needs no script: a press, a pointer over a link, a colour.
+@media screen and (prefers-reduced-motion: no-preference) {
+  a,
+  .button,
+  .dock__link,
+  .pb-prompt__copy,
+  .videos__format-link,
+  .alt-fold {
+    transition:
+      color var(--motion-tap),
+      background-color var(--motion-tap),
+      border-color var(--motion-tap),
+      border-radius var(--motion-move),
+      scale var(--motion-move) var(--motion-spring);
+  }
+
+  // Down at once under the finger; back up on the spring.
+  .button:active,
+  .dock__link:active,
+  .pb-prompt__copy:active,
+  .savings__bar:active,
+  .alt-fold:active {
+    scale: 0.96;
+    transition-duration: 80ms;
+  }
+
+  // "Copied": the button says it landed.
+  .pb-prompt__copy.is-copied {
+    animation: motion-copied var(--motion-move) var(--motion-spring);
+  }
+
+  @keyframes motion-copied {
+    from {
+      scale: 0.9;
+    }
+  }
+
+  // The arrow of a link leans where it leads.
+  :is(.button, .home-head__all, .rail__go, .site-footer__mail) > [aria-hidden="true"]:last-child,
+  .pb__back > [aria-hidden="true"] {
+    display: inline-block;
+    transition: translate var(--motion-move) var(--motion-spring);
+  }
+
+  :is(.button, .home-head__all, .rail__go):hover > [aria-hidden="true"]:last-child {
+    translate: var(--space-1) 0;
+  }
+
+  .site-footer__mail:hover > [aria-hidden="true"] {
+    translate: 0.08em -0.08em;
+  }
+
+  .pb__back:hover > [aria-hidden="true"] {
+    translate: calc(var(--space-1) * -1) 0;
+  }
+
+  // A cover comes a little closer inside its frame.
+  .rail__cover,
+  .playbook-card__image,
+  .video__cover img {
+    transition: scale var(--motion-reveal-duration) var(--motion-ease-out);
+  }
+
+  @media (hover: hover) {
+    .rail__card:hover .rail__cover,
+    .playbook-card:hover .playbook-card__image,
+    .video__cover:hover img {
+      scale: 1.03;
+    }
   }
 }

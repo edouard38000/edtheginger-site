@@ -568,14 +568,6 @@
   padding-inline: var(--space-4);
 }
 
-.pb-button__arrow {
-  transition: transform 0.15s ease;
-}
-
-.pb-button:hover .pb-button__arrow {
-  transform: translateX(var(--space-1));
-}
-
 // CLICK HERE always sits on its own line under the buttons, its orange crayon arrow (drawn
 // pointing left) turned a quarter so it points up at them.
 // Beside the buttons it only worked when they all fit on one row (Edouard, 19 Nov 2026).
@@ -594,12 +586,6 @@
 .pb-buttons__click img {
   width: 28px;
   transform: rotate(90deg);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pb-button__arrow {
-    transition: none;
-  }
 }
 
 // --- Wider screens ------------------------------------------------------------------------------
