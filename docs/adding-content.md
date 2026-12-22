@@ -146,12 +146,26 @@ cover = "covers/phone-use-playbook.png"
 - `pdf` is the https address where the PDF already is on the playbook site. The PDF is never copied
   or moved into this repo.
 - `cover` is optional: leave the line out when there is none.
+- `pdf` is also how the Playbook sync knows the PDF has an Entry: every Playbook Entry records
+  its PDF this way, a Playbook page too (the page never links to it).
+
+### The Playbook sync
+
+`just sync-playbooks` adds this Entry by itself for every PDF at the root of
+[edtheginger-playbook](https://github.com/edouard38000/edtheginger-playbook) that no Entry records
+in `pdf`: title = the PDF's Title, description = its Subject, date = the day of the first commit
+that added the PDF, and a cover from its first page, `static/covers/<name>-playbook.jpg`, 910 x
+1287 like the others (a page that is not A4 is fitted in on white). `<name>` is the PDF's file
+name without `-playbook.pdf`, in lowercase ASCII letters, digits and hyphens. It never changes an
+existing Entry, so a nicer title is an edit to the Entry afterwards. `just sync-playbooks --check`
+changes nothing and fails, listing the PDFs, when one has no Entry. An unreadable PDF or one
+without a Title stops it before it writes anything.
 
 ## Template 4: a Playbook page
 
 A Playbook page is a page of the site, at `/playbooks/<name>/`, written in Markdown below the front
-matter. Its card on the Playbooks page and on the home shelf links to it. Leave `pdf` out unless the
-page should also keep an old PDF; the page never links to it. File: `content/playbooks/voice-notes.md`.
+matter. Its card on the Playbooks page and on the home shelf links to it. Set `pdf` when the
+Playbook also has a published PDF (the Playbook sync reads it); the page never links to it. File: `content/playbooks/voice-notes.md`.
 
 ```toml
 +++

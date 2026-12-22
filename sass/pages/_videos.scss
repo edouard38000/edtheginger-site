@@ -1,7 +1,6 @@
 // Videos page.
-// The base is a grid of covers, one group per Format under a ruled head: phones, and any screen
-// with JavaScript off. static/js/videos.js adds .videos--desktop on wide screens: the Desktop
-// layout.
+// A plain grid of covers on every screen, one group per Format under a ruled head.
+// static/js/videos.js only makes the Format links show one Format at a time.
 
 .videos__bar {
   padding-top: var(--space-4);
@@ -51,10 +50,6 @@
   color: var(--color-on-orange);
 }
 
-.videos__wallpaper {
-  display: none;
-}
-
 .videos__group {
   scroll-margin-top: var(--space-3);
 }
@@ -85,8 +80,14 @@
 
 @media (min-width: 600px) {
   .videos__grid {
-    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     gap: var(--space-6) var(--space-4);
+  }
+}
+
+@media (min-width: 1000px) {
+  .videos__grid {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   }
 }
 
@@ -147,205 +148,4 @@
   margin: 0;
   color: var(--color-muted);
   font-size: var(--text-small);
-}
-
-// Added by the script: opens the links of a Video in the Desktop layout.
-.video__open {
-  display: none;
-}
-
-// The Desktop layout: covers scattered like icons around the blurred portrait.
-// The script sets each Video's place and the icon sizes (--icon-width, --icon-cover).
-body.page-videos:has(.videos--desktop) {
-  main,
-  .site-header {
-    max-width: none;
-  }
-}
-
-.videos--desktop {
-  .videos__bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2) var(--space-5);
-    margin-bottom: var(--space-3);
-    padding-top: 0;
-  }
-
-  .videos__bar h1 {
-    margin: 0;
-    font-size: var(--text-head);
-    line-height: var(--leading-head);
-  }
-
-  .videos__stage {
-    position: relative;
-    min-height: 420px;
-    border: var(--rule-width) solid var(--color-hairline);
-    border-radius: var(--corner-radius);
-    background: var(--color-surface);
-  }
-
-  .videos__wallpaper {
-    display: block;
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    border-radius: inherit;
-  }
-
-  .videos__wallpaper img {
-    width: 100%;
-    max-width: none;
-    height: 100%;
-    object-fit: cover;
-    object-position: 50% 26%;
-    filter: blur(12px);
-    transform: scale(1.06);
-  }
-
-  // A dark veil, so the labels stay readable over the portrait.
-  .videos__wallpaper::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: color-mix(in srgb, var(--color-canvas) 55%, transparent);
-  }
-
-  // The groups stay in the page, in order, but take no room: each Video is placed on the stage.
-  .videos__group-title {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-    border: 0;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .videos__grid {
-    display: block;
-  }
-
-  .video {
-    position: absolute;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: var(--icon-width, 132px);
-    text-align: center;
-  }
-
-  .video:hover,
-  .video:focus-within,
-  .video--open {
-    z-index: 3;
-  }
-
-  .video__cover {
-    width: var(--icon-cover, 72px);
-  }
-
-  .video__cover img {
-    border-color: var(--color-display);
-  }
-
-  // The whole icon is the target: the cover link when the Video has one link, the button otherwise.
-  .video[data-links="1"] .video__cover::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: var(--corner-radius);
-  }
-
-  .video__cover:focus-visible {
-    outline: none;
-  }
-
-  .video__cover:focus-visible::after,
-  .video__open:focus-visible {
-    outline: var(--focus-width) solid var(--color-focus);
-    outline-offset: var(--focus-offset);
-  }
-
-  .video__open {
-    display: block;
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    width: 100%;
-    padding: 0;
-    border: 0;
-    border-radius: var(--corner-radius);
-    background: none;
-    cursor: pointer;
-  }
-
-  // The script counts on two lines of this label fitting in 40px with its gap.
-  .video__title {
-    display: -webkit-box;
-    max-width: 100%;
-    margin: var(--space-1) 0 0;
-    // No vertical padding: a third line would show through it under the two-line clamp.
-    padding: 0 var(--space-2);
-    overflow: hidden;
-    border-radius: var(--corner-radius);
-    background: color-mix(in srgb, var(--color-canvas) 88%, transparent);
-    font-size: var(--text-label);
-    line-height: 1.4;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-  }
-
-  .video:hover .video__title,
-  .video:focus-within .video__title,
-  .video--open .video__title {
-    background: var(--color-orange);
-    color: var(--color-on-orange);
-  }
-
-  // The card with the Format and the links, beside the icon. The script counts on its width.
-  .video__card {
-    display: none;
-    position: absolute;
-    top: 0;
-    left: calc(100% - var(--space-2));
-    z-index: 2;
-    width: 184px;
-    padding: var(--space-3);
-    border: var(--rule-width) solid var(--color-hairline);
-    border-radius: var(--corner-radius);
-    background: var(--color-canvas);
-    text-align: left;
-  }
-
-  .video--flip .video__card {
-    right: calc(100% - var(--space-2));
-    left: auto;
-  }
-
-  .video--open .video__card,
-  .video[data-links="1"]:hover .video__card,
-  .video[data-links="1"]:focus-within .video__card {
-    display: block;
-  }
-
-  .video__links {
-    flex-direction: column;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .videos--desktop .video__cover img {
-    transition: transform 0.15s ease;
-  }
-
-  .videos--desktop .video:hover .video__cover img,
-  .videos--desktop .video:focus-within .video__cover img {
-    transform: translateY(-3px) scale(1.04);
-  }
 }

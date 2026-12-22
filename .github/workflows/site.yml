@@ -4,6 +4,15 @@ on:
   push:
     branches: [main]
   pull_request:
+  # A redeploy by hand (`gh workflow run site.yml`), and the Playbook sync's deploy: its push is
+  # made with GITHUB_TOKEN, which starts no `push` run, so it calls this workflow on main.
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: Branch or commit to build and deploy (empty for the commit that started the run)
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -27,6 +36,8 @@ jobs:
     runs-on: [self-hosted, victus]
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
 
       - name: Install Zola and just (pinned)
         run: |
@@ -60,14 +71,14 @@ jobs:
         run: just check
 
       - name: Upload the built site
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
         with:
           path: public
 
   deploy:
     name: Deploy to GitHub Pages
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: check
     runs-on: ubuntu-latest
     permissions:

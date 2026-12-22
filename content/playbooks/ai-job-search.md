@@ -4,6 +4,7 @@ date = 2026-10-23
 description = "Use AI for each step of a job search, from the CV to the interview."
 
 [extra]
+pdf = "https://edouard38000.github.io/edtheginger-playbook/ai-job-search-playbook.pdf"
 cover = "covers/ai-job-search-playbook.jpg"
 +++
 AI Job Search is a free, open-source framework that runs inside Claude Code on your computer. It builds a profile from your CV, searches job boards, scores each match and drafts a tailored CV and cover letter for the jobs you choose. You review every document and send each application yourself.

@@ -18,4 +18,3 @@ The words this site and its tickets use. One meaning each.
 - **Ed's Daily**: Edouard's daily newsletter, sent through a pipeline he owns. The home page has its signup.
 - **My Story**: the last section of the home page, Edouard's story in his own words, opened by the Poster.
 - **Poster**: Edouard's portrait with the title, small captions and his tool tiles. It opens the My Story section.
-- **Desktop layout**: the Videos section on wide screens, with covers scattered like icons around the blurred portrait. On phones it is a plain grid.
