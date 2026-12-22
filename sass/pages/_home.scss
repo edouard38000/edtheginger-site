@@ -494,7 +494,7 @@ $wheel-step: math.div(360deg, $wheel-slots);
   background: var(--color-surface);
   // The shade a card throws on its neighbours, in the canvas colour.
   box-shadow: 0 10px 22px var(--wheel-shade-soft), 0 2px 5px var(--wheel-shade-soft);
-  transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
+  transition: transform var(--motion-move) var(--motion-spring), box-shadow var(--motion-move);
 }
 
 // The card under the pointer or the keyboard focus lifts out of the rim, stands upright (the

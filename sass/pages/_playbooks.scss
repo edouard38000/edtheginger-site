@@ -165,20 +165,6 @@
   margin-top: auto;
 }
 
-.playbook-card__arrow {
-  transition: transform 0.15s ease;
-}
-
-.playbook-card__button:hover .playbook-card__arrow {
-  transform: translateX(var(--space-1));
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .playbook-card__arrow {
-    transition: none;
-  }
-}
-
 @media (min-width: 640px) {
   .playbooks__list {
     grid-template-columns: repeat(2, minmax(0, 1fr));

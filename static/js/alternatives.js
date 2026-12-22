@@ -47,6 +47,10 @@
     return Array.prototype.slice.call(root.querySelectorAll(selector));
   }
 
+  // The moves of static/js/motion.js; without them (reduce motion) every change just happens.
+  // Nothing moves for the state the page opens in, only for what the visitor does.
+  var motion = null;
+
   // Where the page is one column (sass/pages/_alternatives.scss).
   var phone = window.matchMedia("(max-width: 899px)").matches;
 
@@ -77,7 +81,11 @@
       fold.setAttribute("aria-expanded", "false");
       fold.append(name, " ", size);
       fold.addEventListener("click", function () {
-        fold.setAttribute("aria-expanded", String(fold.getAttribute("aria-expanded") === "false"));
+        function turn() {
+          fold.setAttribute("aria-expanded", String(fold.getAttribute("aria-expanded") === "false"));
+        }
+        if (motion) motion.fold(group.querySelector(".alt-tools"), turn);
+        else turn();
       });
       title.replaceChildren(fold);
     });
@@ -88,8 +96,10 @@
     var finding = box.value.trim() !== "";
     root.classList.toggle("alternatives--finding", finding);
     all(".alt-fold").forEach(function (fold) { fold.disabled = finding; });
+    var isNew = [];
     var shown = tools.filter(function (tool) {
       var fits = (category === "" || tool.dataset.category === category) && matches(box.value, tool.dataset.search);
+      if (fits && tool.hidden) isNew.push(tool);
       tool.hidden = !fits;
       return fits;
     }).length;
@@ -102,6 +112,7 @@
     });
     count.textContent = shown + (shown === 1 ? " tool" : " tools");
     none.hidden = shown > 0;
+    if (motion) motion.enter(isNew);
   }
 
   box.addEventListener("input", find);
@@ -110,8 +121,10 @@
       // A new tab still opens the category's own page.
       if (event.metaKey || event.ctrlKey || event.shiftKey) return;
       event.preventDefault();
+      var last = filters.filter(function (other) { return other.dataset.filter === category; })[0];
       category = link.dataset.filter;
       find();
+      if (motion) motion.slide(last, link);
     });
   });
   find();
@@ -136,12 +149,21 @@
   function countUp() {
     var ticked = boxes.filter(function (input) { return input.checked; });
     var values = ticked.map(function (input) { return input.value; });
-    swaps.forEach(function (swap) { swap.hidden = values.indexOf(swap.dataset.swap) < 0; });
+    var fewer = ticked.length < swaps.filter(function (swap) { return !swap.hidden; }).length;
+    swaps.forEach(function (swap) {
+      var out = values.indexOf(swap.dataset.swap) < 0;
+      if (swap.hidden === out) return;
+      if (motion) motion.fold(swap, function () { swap.hidden = out; });
+      else swap.hidden = out;
+    });
     clear.hidden = ticked.length === 0;
-    total.textContent = ticked.length === 0 ? "Nothing ticked yet" : yearly(ticked.map(function (input) {
+    var sum = ticked.length === 0 ? "Nothing ticked yet" : yearly(ticked.map(function (input) {
       return { currency: input.dataset.currency, yearCents: Number(input.dataset.yearCents) };
     })) + " a year";
-    bar.querySelector("[data-savings-bar-total]").textContent = total.textContent;
+    [total, bar.querySelector("[data-savings-bar-total]")].forEach(function (element) {
+      if (motion) motion.roll(element, sum, fewer);
+      else element.textContent = sum;
+    });
     showBar();
   }
 
@@ -174,8 +196,10 @@
     more.addEventListener("click", function () {
       rest.forEach(function (input) { input.parentElement.hidden = false; });
       more.hidden = true;
+      if (motion) motion.enter(rest.map(function (input) { return input.parentElement; }));
       rest[0].focus();
     });
   }
   countUp();
+  motion = window.motion || null;
 })();

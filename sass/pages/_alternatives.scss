@@ -15,9 +15,13 @@
   border: 0;
 }
 
-// What a script hides stays hidden, whatever display its own rule gives it.
-.alternatives [hidden] {
+// What a script hides stays hidden, whatever display its own rule gives it, once it has folded away.
+.alternatives [hidden]:not(.is-moving) {
   display: none;
+}
+
+.savings__swap.is-moving {
+  display: list-item;
 }
 
 // --- The page, its header, footer and Dock -------------------------------------------------------
@@ -76,7 +80,6 @@
   background: var(--color-cream);
   color: var(--color-on-cream);
   text-transform: none;
-  transition: background-color 150ms, border-color 150ms;
 
   &:hover {
     border-color: var(--color-cream-lit);
@@ -305,6 +308,21 @@
   text-decoration-color: var(--color-orange);
 }
 
+// On the calculator's bill the strike is drawn, so that it can cross the name as the line prints.
+.savings__swap s {
+  position: relative;
+  text-decoration: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 50% 0 auto;
+    height: var(--underline-width);
+    background: var(--color-orange);
+    transform-origin: left;
+  }
+}
+
 .alt-bill {
   align-self: center;
 }
@@ -435,7 +453,7 @@
     display: none;
   }
 
-  .alternatives--folds:not(.alternatives--finding) .alt-group__title:has([aria-expanded="false"]) + .alt-tools {
+  .alternatives--folds:not(.alternatives--finding) .alt-group__title:has([aria-expanded="false"]) + .alt-tools:not(.is-moving) {
     display: none;
   }
 
@@ -670,6 +688,8 @@
 }
 
 .alt-categories ul {
+  // The sliding fill of the current name stays under every name of the list.
+  isolation: isolate;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1);
@@ -680,6 +700,7 @@
 }
 
 .alt-chip {
+  position: relative;
   display: inline-flex;
   align-items: center;
   min-height: var(--dock-key);
@@ -688,7 +709,6 @@
   color: var(--color-text);
   line-height: 1.2;
   text-decoration: none;
-  transition: background-color 150ms, color 150ms;
 
   &:hover {
     background: var(--color-surface);
@@ -696,8 +716,21 @@
   }
 
   &[aria-current] {
-    background: var(--color-raised);
+    background: none;
     color: var(--color-display);
+
+    // The fill is a layer of its own: the script slides it from the last link to this one.
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: -1;
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--color-raised);
+    }
   }
 }
 
@@ -986,4 +1019,97 @@
 .alt-index__count {
   color: var(--color-muted);
   font-variant-numeric: tabular-nums;
+}
+
+// --- Motion ----------------------------------------------------------------------------------------
+// The values are the site's (sass/_motion.scss); the script moves only what changes size or place.
+@media screen and (prefers-reduced-motion: no-preference) {
+  // A tick: the box gives under the finger, then the tick pops in on the spring.
+  .savings__app {
+    transition: background-color var(--motion-tap), scale var(--motion-move) var(--motion-spring);
+
+    &:active {
+      scale: 0.98;
+      transition-duration: 80ms;
+    }
+
+    input {
+      transition:
+        background-color var(--motion-tap),
+        border-color var(--motion-tap),
+        scale var(--motion-move) var(--motion-spring);
+    }
+
+    &:active input {
+      scale: 0.8;
+      transition-duration: 80ms;
+    }
+
+    input:checked::before {
+      animation: motion-tick var(--motion-move) var(--motion-spring) backwards;
+    }
+  }
+
+  @keyframes motion-tick {
+    from {
+      opacity: 0;
+      scale: 0.4;
+    }
+  }
+
+  // A line of the bill: printed, then struck.
+  .savings__swap s::after {
+    animation: motion-strike var(--motion-move) var(--motion-ease-out) var(--motion-tap) backwards;
+  }
+
+  @keyframes motion-strike {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  .savings__swaps {
+    transition: padding var(--motion-move) var(--motion-ease-out);
+  }
+
+  // The bar with the total comes up from the edge of the screen, and leaves the same way.
+  .savings__bar {
+    transition:
+      translate var(--motion-move) var(--motion-spring),
+      scale var(--motion-move) var(--motion-spring),
+      display var(--motion-move) allow-discrete;
+
+    &[hidden] {
+      translate: 0 calc(100% + var(--space-5));
+      transition-timing-function: var(--motion-ease-out);
+      pointer-events: none;
+    }
+  }
+
+  @starting-style {
+    .savings__bar:not([hidden]) {
+      translate: 0 calc(100% + var(--space-5));
+    }
+  }
+
+  // The notes under the bill open by their height, in the browsers that can.
+  .savings__note {
+    interpolate-size: allow-keywords;
+
+    &::details-content {
+      height: 0;
+      overflow: clip;
+      transition:
+        height var(--motion-move) var(--motion-ease-out),
+        content-visibility var(--motion-move) allow-discrete;
+    }
+
+    &[open]::details-content {
+      height: auto;
+    }
+  }
+
+  .alt-fold::after {
+    transition: rotate var(--motion-move) var(--motion-spring), margin var(--motion-move);
+  }
 }

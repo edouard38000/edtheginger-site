@@ -774,8 +774,9 @@ fn a_card_lifts_on_hover_and_focus_and_the_top_card_on_touch_screens() {
          scale(1.08)}"
     ));
     assert!(
-        css_rule(&css, ".wheel__card").contains("transition:transform .2s ease-out"),
-        "about 200 ms, eased out"
+        css_rule(&css, ".wheel__card")
+            .contains("transition:transform var(--motion-move) var(--motion-spring)"),
+        "on the site's own spring"
     );
     let touch = css
         .split("@media (hover: none){")

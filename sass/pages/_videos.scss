@@ -12,6 +12,8 @@
 
 // The Format links: show one Format at a time.
 .videos__formats ul {
+  // The sliding fill of the current Format stays under every name of the list.
+  isolation: isolate;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
@@ -21,6 +23,7 @@
 }
 
 .videos__format-link {
+  position: relative;
   display: inline-flex;
   align-items: center;
   min-height: var(--space-6);
@@ -45,9 +48,20 @@
 // JavaScript off: "All" is the current link as long as no Format is targeted.
 .videos__format-link[aria-current],
 .videos:not(.videos--enhanced):not(:has(.videos__group:target)) .videos__format-link[data-format-group=""] {
-  border-color: var(--color-orange);
-  background: var(--color-orange);
+  border-color: transparent;
   color: var(--color-on-orange);
+
+  // The fill is a layer of its own: the script slides it from the last link to this one.
+  &::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--rule-width) * -1);
+    left: calc(var(--rule-width) * -1);
+    z-index: -1;
+    width: calc(100% + var(--rule-width) * 2);
+    height: calc(100% + var(--rule-width) * 2);
+    background: var(--color-orange);
+  }
 }
 
 .videos__group {
@@ -97,6 +111,8 @@
 
 .video__cover {
   display: block;
+  overflow: hidden;
+  border: var(--rule-width) solid var(--color-hairline);
 }
 
 .video__cover img {
@@ -104,8 +120,6 @@
   width: 100%;
   aspect-ratio: 9 / 16;
   object-fit: cover;
-  border: var(--rule-width) solid var(--color-hairline);
-  border-radius: var(--corner-radius);
   background: var(--color-surface);
 }
 

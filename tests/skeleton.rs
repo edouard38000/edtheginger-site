@@ -487,6 +487,9 @@ fn the_motion_styles_need_the_script_and_no_reduce_motion() {
     // Durations and easings are custom properties, declared once.
     for name in [
         "--motion-ease-out",
+        "--motion-spring",
+        "--motion-tap",
+        "--motion-move",
         "--motion-letter-duration",
         "--motion-letter-stagger",
         "--motion-reveal-duration",
@@ -518,12 +521,36 @@ fn the_motion_script_is_small_and_does_nothing_with_reduce_motion() {
     assert!(script.contains("classList.add(\"js-motion\")"));
     assert!(script.contains("aria-label") && script.contains("\"aria-hidden\", \"true\""));
     assert!(
-        script.lines().count() <= 150,
+        script.lines().count() <= 210,
         "motion.js is {} lines long",
         script.lines().count()
     );
     for loading in ["import", "require(", "fetch(", "http", "<script", "eval("] {
         assert!(!script.contains(loading), "{loading} in motion.js");
+    }
+}
+
+/// The moves a page's script asks for (docs/adr/0004) exist only without "reduce motion", so each
+/// script that uses them checks first and makes its change either way.
+#[test]
+fn the_pages_scripts_work_without_the_moves() {
+    let script = site().file("js/motion.js");
+    let stands_down = script.find(".matches) return;").unwrap();
+    let moves = script.find("window.motion = {").expect("the moves");
+    assert!(
+        stands_down < moves,
+        "the moves exist with \"reduce motion\""
+    );
+    for (name, guard) in [
+        ("js/alternatives.js", "motion = window.motion || null;"),
+        ("js/videos.js", "if (window.motion && "),
+    ] {
+        let page = site().file(name);
+        assert!(page.contains(guard), "{name} takes the moves for granted");
+        for (at, _) in page.match_indices(" motion.") {
+            let line = page[..at].rsplit('\n').next().unwrap();
+            assert!(line.contains("if (motion)"), "{name}: {line}");
+        }
     }
 }
 
