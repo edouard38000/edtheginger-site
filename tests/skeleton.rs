@@ -45,8 +45,8 @@ fn the_dock_is_on_every_page_with_labelled_links() {
                 "Edouard the Ginger on TikTok",
             ),
             (
-                "mailto:edouard@vesara.ai",
-                "Email Edouard at edouard@vesara.ai",
+                "mailto:edouardginger@gmail.com",
+                "Email Edouard at edouardginger@gmail.com",
             ),
         ];
         let found: Vec<(&str, &str)> = dock
@@ -70,7 +70,7 @@ fn the_dock_values_are_held_once_in_the_site_config() {
     for value in [
         "https://www.instagram.com/edouardtheginger/",
         "https://www.tiktok.com/@edouardtheginger",
-        "edouard@vesara.ai",
+        "edouardginger@gmail.com",
     ] {
         assert_eq!(config.matches(value).count(), 1, "{value} in config.toml");
     }
@@ -262,7 +262,7 @@ fn the_footer_is_on_every_page() {
         assert_eq!(page.count("footer.site-footer"), 1, "{:?}", page.path());
         assert_eq!(
             page.attributes(".site-footer__mail", "href"),
-            ["mailto:edouard@vesara.ai"],
+            ["mailto:edouardginger@gmail.com"],
             "{:?}",
             page.path()
         );
