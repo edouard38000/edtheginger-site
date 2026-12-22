@@ -1,6 +1,6 @@
 // The tokens: the one place raw values live. Every page reads them as CSS custom properties.
 // Cinema dark (docs/adr/0002-cinema-dark.md): dark only, one accent, square corners.
-// The Alternatives library has other values, at the end (docs/adr/0003-glow-on-the-library.md).
+// The Alternatives library has other values, at the end (docs/adr/0003-the-library-look.md).
 :root {
   // --- Colours --------------------------------------------------------------
   // The canvas every page sits on, and the raised surface of panels (the Dock, cards).
@@ -95,43 +95,43 @@
   --dock-gap: 12px;
 }
 
-// The glow look: the pages of the Alternatives library (docs/adr/0003). The same names with other
+// The library look: the pages of the Alternatives library (docs/adr/0003). The same names with other
 // values, so the header, the footer and the Dock follow on those pages, and the few names only this
-// look has.
-.glow {
-  --color-canvas: #0d0806;
-  --color-surface: #1d1310;
-  --color-hairline: #3a2a23;
-  --color-text: #d6cbc2;
-  --color-muted: #a3958a;
+// look has. One warm neutral ramp; orange is for the strike through a paid app and what is ticked.
+.library {
+  --color-canvas: #12100e;
+  --color-surface: #1d1a17;
+  --color-raised: #292521;
+  --color-hairline: #2b2723;
+  --color-text: #b9afa4;
+  --color-muted: #968d83;
+  --color-display: #f3ece2;
   --color-orange-text: #ff7a3d;
 
-  // A cream card, and what is written on it.
-  --color-cream: #fdf1e4;
-  --color-on-cream: #1a0f0a;
-  --color-on-cream-muted: #6b574b;
-  // Light behind glass, the glow behind the page, and the hero's orange.
-  --color-glass: rgb(255 236 220 / 7%);
-  --color-glass-edge: rgb(255 236 220 / 16%);
-  --color-glow: rgb(214 72 8 / 34%);
-  --color-ember: #e2570f;
+  // The paper of a bill and of the main button, and what is printed on it.
+  --color-cream: #f3ece2;
+  --color-cream-lit: #fff;
+  --color-on-cream: #1f1a15;
+  --color-on-cream-muted: #6a5d50;
 
   --font-display: "Outfit", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-body: "Outfit", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --weight-display: 300;
+  --weight-display: 400;
   --weight-head: 500;
-  --text-title: clamp(46px, 8.4vw, 116px);
-  --text-section: clamp(36px, 6vw, 80px);
-  --text-tool: 27px;
-  --text-sum: clamp(38px, 5vw, 60px);
-  --leading-title: 0.92;
-  --tracking-title: -0.055em;
-  --tracking-button: 0.04em;
-  --tracking-label: 0.04em;
+  --text-title: clamp(40px, 5.6vw, 72px);
+  --text-section: clamp(32px, 3.4vw, 44px);
+  --text-group: 22px;
+  --text-tool: 19px;
+  --text-sum: 26px;
+  --text-button: 16px;
+  --leading-title: 1.04;
+  --tracking-title: -0.03em;
+  --tracking-head: -0.02em;
+  --tracking-button: 0;
+  --tracking-label: 0;
+  --button-height: 48px;
 
-  --corner-panel: 32px;
-  --corner-card: 24px;
-  --corner-pill: 999px;
-  --arrow-size: 36px;
-  --content-width: 82rem;
+  --corner-card: 16px;
+  --corner-control: 10px;
+  --content-width: 80rem;
 }

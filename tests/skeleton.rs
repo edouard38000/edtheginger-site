@@ -213,14 +213,14 @@ fn the_colour_pairs_meet_wcag_aa() {
     }
 }
 
-/// The glow look (docs/adr/0003) is on the pages of the Alternatives library and nowhere else, and
+/// The library look (docs/adr/0003) is on the pages of the Alternatives library and nowhere else, and
 /// its own colours meet WCAG AA too.
 #[test]
-fn the_glow_look_stays_on_the_library() {
+fn the_library_look_stays_on_the_library() {
     for page in every_html_page(site()) {
         let library = page.path().contains("alternatives");
         assert_eq!(
-            page.count("body.glow"),
+            page.count("body.library"),
             usize::from(library),
             "{:?}",
             page.path()
@@ -228,20 +228,21 @@ fn the_glow_look_stays_on_the_library() {
     }
     let css = site().file("main.css");
     assert!(site().has_file("fonts/Outfit.woff2"));
-    let glow = rule(&css, ".glow");
+    let look = rule(&css, ".library");
     for (foreground, background, minimum) in [
         ("--color-text", "--color-canvas", 4.5),
         ("--color-text", "--color-surface", 4.5),
         ("--color-muted", "--color-canvas", 4.5),
         ("--color-muted", "--color-surface", 4.5),
+        ("--color-muted", "--color-raised", 4.5),
         ("--color-orange-text", "--color-canvas", 4.5),
         ("--color-orange-text", "--color-surface", 4.5),
         ("--color-on-cream", "--color-cream", 4.5),
         ("--color-on-cream-muted", "--color-cream", 4.5),
     ] {
         let ratio = contrast(
-            colour(&token(glow, foreground)),
-            colour(&token(glow, background)),
+            colour(&token(look, foreground)),
+            colour(&token(look, background)),
         );
         assert!(
             ratio >= minimum,
@@ -279,8 +280,8 @@ fn buttons_are_square_and_everything_focusable_has_a_ring() {
     assert_eq!(token(&css, "--text-button"), "13px");
     assert_eq!(token(&css, "--weight-head"), "700");
     assert_eq!(token(&css, "--tracking-button"), "0.1em");
-    // Only the round things stay round: the Wheel's hub, the tool tiles, a crayon number. The glow
-    // look's own corners exist only under `.glow` (the_glow_look_stays_on_the_library).
+    // Only the round things stay round: the Wheel's hub, the tool tiles, a crayon number. The
+    // library look's own corners exist only under `.library` (the_library_look_stays_on_the_library).
     for found in css.split("border-radius:").skip(1) {
         let value: String = found
             .chars()
@@ -292,10 +293,8 @@ fn buttons_are_square_and_everything_focusable_has_a_ring() {
                 "50%",
                 "27%",
                 "inherit",
-                "var(--corner-panel)",
                 "var(--corner-card)",
-                "var(--corner-pill)",
-                "var(--space-3)"
+                "var(--corner-control)"
             ]
             .contains(&value.as_str())
                 || value.starts_with("46% "),

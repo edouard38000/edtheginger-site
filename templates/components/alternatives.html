@@ -13,11 +13,6 @@
 <meta property="og:url" content="{{ url | safe }}">
 {% endcomponent alt.head %}
 
-{# The round arrow of a button and of a tool's card. Decorative: the link's own words say where it goes. #}
-{% component alt.arrow() %}
-<span class="glow-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 16 16 8M9.5 8H16v6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-{% endcomponent alt.arrow %}
-
 {# An amount of money held in cents: $12, $14.99, €6.65. #}
 {% component alt.money(cents, currency) %}
 {%- if currency == "EUR" %}&euro;{% else %}${% endif %}{{ cents // 100 }}{% if cents % 100 > 0 %}.{% if cents % 100 < 10 %}0{% endif %}{{ cents % 100 }}{% endif -%}
@@ -34,12 +29,32 @@
 {%- if app.month is defined %}{{ (app.month * 100) | round | int * 12 }}{% else %}{{ (app.year * 100) | round | int }}{% endif -%}
 {% endcomponent alt.year_cents %}
 
+{# The same as an amount: $144. #}
+{% component alt.year(app) %}
+{%- if app.month is defined %}{% set cents = (app.month * 100) | round | int * 12 %}{% else %}{% set cents = (app.year * 100) | round | int %}{% endif -%}
+{{<alt.money cents={cents} currency={app.currency} />}}
+{%- endcomponent alt.year %}
+
+{# The bill beside a tool: what each app it replaces costs a year, struck through, and the tool's
+   own line. "The software", because a server or an AI plan can still cost something. #}
+{% component alt.bill(tool, paid) %}
+<div class="alt-bill">
+  <ul class="receipt">
+    {% for name in tool.taxonomies["alternatives-to"] %}
+    {% set app = [app for app in paid.app if app.name == name] | first %}
+    <li class="receipt__line"><s>{{ name }}</s> <span>{% if app.plan is defined %}{{<alt.year app={app} />}} a year{% else %}price not confirmed{% endif %}</span></li>
+    {% endfor %}
+  </ul>
+  <p class="receipt receipt--end receipt__line receipt__line--free"><span>{{ tool.title }}, the software</span> <span>$0</span></p>
+</div>
+{% endcomponent alt.bill %}
+
 {# "instead of Notion $12 a month", each paid app struck through and linked to its page. #}
 {% component alt.instead(tool, paid) %}
 <p class="alt-instead">
   {%- for name in tool.taxonomies["alternatives-to"] %}
   {%- set app = [app for app in paid.app if app.name == name] | first %}
-  <span class="alt-instead__app">{% if loop.first %}instead of{% else %}or{% endif %} <a href="{{ get_taxonomy_url(kind="alternatives-to", term=name) | safe }}"><s>{{ name }}</s></a>{% if app.plan is defined %} <span class="alt-instead__price">{{<alt.month app={app} />}} a month</span>{% endif %}</span>
+  <span class="alt-instead__app"><span class="alt-instead__word">{% if loop.first %}instead of{% else %}or{% endif %}</span> <a href="{{ get_taxonomy_url(kind="alternatives-to", term=name) | safe }}"><s>{{ name }}</s></a>{% if app.plan is defined %} <span class="alt-instead__price">{{<alt.month app={app} />}} a month</span>{% endif %}</span>
   {%- endfor %}
 </p>
 {% endcomponent alt.instead %}
@@ -55,7 +70,6 @@
   <div class="alt-tool__name">
     <h3 class="alt-tool__title"><a href="{{ tool.permalink | safe }}" itemprop="url"><span itemprop="name">{{ tool.title }}</span></a></h3>
     {{<alt.instead tool={tool} paid={paid} />}}
-    {{<alt.arrow />}}
   </div>
   <div class="alt-tool__what">
     <p>{{ tool.description }}</p>

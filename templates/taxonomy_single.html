@@ -11,14 +11,14 @@
 {{<alt.head title={term.name ~ ": free, open-source tools"} description={"Free, open-source tools for " ~ term.name ~ "."} url={term.permalink} />}}
 {% endif %}
 {% endblock head %}
-{% block body_class %}page-alternatives-term glow{% endblock body_class %}
+{% block body_class %}page-alternatives-term library{% endblock body_class %}
 {% block content %}
 {% set paid = load_data(path="data/paid-apps.toml") %}
 {% set listing_url = get_url(path="@/alternatives/_index.md") %}
 {% set whole = get_taxonomy(kind=taxonomy.name) %}
 {% set for_app = taxonomy.name == "alternatives-to" %}
 <section class="alternatives" aria-labelledby="alternatives-title" itemscope itemtype="https://schema.org/CollectionPage">
-  <header class="alt-header glow-hero">
+  <header class="alt-header lib-hero">
     <p class="alt-crumbs"><a href="{{ listing_url | safe }}">Free alternatives</a> <span aria-hidden="true">/</span> <a href="{{ whole.permalink | safe }}">{% if for_app %}Paid apps{% else %}Categories{% endif %}</a></p>
     <h1 class="alt-header__title" id="alternatives-title" itemprop="name">{% if for_app %}Free alternatives to {{ term.name }}{% else %}{{ term.name }}{% endif %}</h1>
     {% if for_app %}
@@ -27,14 +27,14 @@
     <p class="alt-header__intro">Free and open source, with what each one replaces and what you lose by switching.</p>
     {% endif %}
   </header>
-  <h2 class="alt-group__title alt-group__title--small">{{ term.pages | length }} free tool{{ term.pages | length | pluralize }}</h2>
+  <h2 class="alt-group__title">{{ term.pages | length }} free tool{{ term.pages | length | pluralize }}</h2>
   <ul class="alt-tools alt-tools--detail" itemscope itemtype="https://schema.org/ItemList">
     {% for tool in term.pages | sort(attribute="title") %}
     {{<alt.tool tool={tool} paid={paid} detail={true} />}}
     {% endfor %}
   </ul>
   <section class="alt-group" aria-labelledby="browse-title">
-    <h2 class="alt-group__title alt-group__title--small" id="browse-title">Browse the rest</h2>
+    <h2 class="alt-group__title" id="browse-title">Browse the rest</h2>
     {{<alt.categories categories={config.extra.alternatives.categories} current={term.name} />}}
   </section>
 </section>
