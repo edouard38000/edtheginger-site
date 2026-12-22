@@ -3,8 +3,8 @@
 // motion" the script does nothing at all.
 //   - the Hero name arrives letter by letter, and still reads as one name to a screen reader;
 //   - sections and cards below the first screen fade and rise in, once, as they scroll into view;
-//   - window.motion holds the moves a page's own script asks for (alternatives.js, videos.js,
-//     playbook.js). With "reduce motion" it is not there, and the change just happens.
+//   - window.motion holds the moves a page's own script asks for (alternatives.js, videos.js).
+//     With "reduce motion" it is not there, and the change just happens.
 // The script puts .js-motion on <html>; sass/_motion.scss hides nothing outside that class.
 (function () {
   "use strict";
@@ -18,10 +18,10 @@
   // The durations and the easings are the stylesheet's.
   var styles = getComputedStyle(root);
   function value(name) { return styles.getPropertyValue("--motion-" + name).trim(); }
-  function timing(ease, delay) {
+  function timing(delay) {
     var length = value("move");
     var time = parseFloat(length) * (/ms$/.test(length) ? 1 : 1000);
-    return { duration: time, easing: value(ease), delay: delay || 0, fill: "backwards" };
+    return { duration: time, easing: value("ease-out"), delay: delay || 0, fill: "backwards" };
   }
 
   window.motion = {
@@ -29,6 +29,7 @@
     // closing element stays drawn (.is-moving) until it is flat. A new call takes over half-way.
     fold: function (el, change) {
       var from = el.offsetHeight;
+      var seen = getComputedStyle(el).opacity;
       el.getAnimations().forEach(function (move) { move.cancel(); });
       el.classList.remove("is-moving");
       change();
@@ -36,9 +37,9 @@
       if (from === to) return;
       el.classList.add("is-moving");
       var flat = { height: "0px", paddingBlock: "0px", opacity: 0 };
-      var start = from ? { height: from + "px" } : flat;
+      var start = from ? { height: from + "px", opacity: seen } : flat;
       var move = el.animate([start, to ? { height: to + "px" } : flat],
-        Object.assign(timing("ease-out"), { fill: "both" }));
+        Object.assign(timing(), { fill: "both" }));
       el.style.overflow = "clip";
       move.onfinish = function () {
         move.cancel();
@@ -59,13 +60,13 @@
       el.after(old);
       var away = down ? 1 : -1;
       function off(side) { return { opacity: 0, filter: "blur(3px)", transform: "translateY(" + side * 70 + "%)" }; }
-      el.animate([off(-away), {}], timing("ease-out"));
-      old.animate([{}, off(away)], timing("ease-out")).onfinish = function () { old.remove(); };
+      el.animate([off(-away), {}], timing());
+      old.animate([{}, off(away)], timing()).onfinish = function () { old.remove(); };
     },
     // What has just come up on the page, one after the other, from `x` pixels to the side or from below.
     enter: function (els, x) {
       els.forEach(function (el, at) {
-        el.animate([{ opacity: 0, translate: x ? x + "px 0" : "0 8px" }, {}], timing("ease-out", Math.min(at, 12) * 20));
+        el.animate([{ opacity: 0, translate: x ? x + "px 0" : "0 8px" }, {}], timing(Math.min(at, 12) * 20));
       });
     },
     // The fill of the current link (its ::before) slides over from the link that had it.
@@ -76,7 +77,7 @@
       to.animate([
         { translate: a.left - b.left + "px " + (a.top - b.top) + "px", width: a.width + "px", height: a.height + "px" },
         {},
-      ], Object.assign(timing("ease-out"), { pseudoElement: "::before" }));
+      ], Object.assign(timing(), { pseudoElement: "::before" }));
     },
   };
 

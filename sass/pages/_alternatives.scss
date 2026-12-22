@@ -317,8 +317,8 @@
     content: "";
     position: absolute;
     inset: 50% 0 auto;
-    height: var(--underline-width);
-    background: var(--color-orange);
+    // A border, not a background: it still shows in high contrast and on paper.
+    border-top: var(--underline-width) solid var(--color-orange);
     transform-origin: left;
   }
 }
@@ -349,7 +349,7 @@
   gap: var(--space-1) var(--space-4);
   padding: var(--space-3);
   border-radius: var(--corner-control);
-  transition: background-color 150ms;
+  transition: background-color var(--motion-tap);
 
   &:hover {
     background: var(--color-raised);
@@ -779,7 +779,7 @@
   background: var(--color-surface);
   color: var(--color-display);
   cursor: pointer;
-  transition: background-color 150ms;
+  transition: background-color var(--motion-tap);
 
   &:hover,
   &:has(:checked) {
@@ -996,7 +996,7 @@
     padding: 0 var(--space-3);
     border-radius: var(--corner-control);
     background: var(--color-surface);
-    transition: background-color 150ms;
+    transition: background-color var(--motion-tap);
   }
 
   li:hover {
@@ -1058,7 +1058,7 @@
   }
 
   // A line of the bill: printed, then struck.
-  .savings__swap s::after {
+  .savings__swap:not([hidden]) s::after {
     animation: motion-strike var(--motion-move) var(--motion-ease-out) var(--motion-tap) backwards;
   }
 
