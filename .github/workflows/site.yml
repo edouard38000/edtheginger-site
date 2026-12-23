@@ -31,8 +31,8 @@ env:
 jobs:
   check:
     name: Build and check
-    # On GitHub's machines: the repo is public, so they cost nothing, and the site publishes
-    # with Edouard's own computers off. Rust, Node and Python come with the image.
+    # On GitHub's machines: the repo is public, so they cost nothing, and a merge publishes with
+    # victus off (the Playbook sync still runs on it). Rust and Node come with the image.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
