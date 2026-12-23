@@ -22,3 +22,13 @@ Edouard asked on 23 Dec 2026 for the newsletter and the site to look like one pr
 **One item reads the same in the email and on the site**: number, title (the link to the article, or to GitHub for a repo), one description, one quiet line of facts, and for a repo its prompt to copy.
 
 The Alternatives library keeps its own look (ADR 0003).
+
+## The page: channels on the glass
+
+Edouard picked this direction on 23 Dec 2026 ("go with the rooster one") out of four built pages. The screen shows one object per channel (a rooster for News, a chest for Repos, a coin for Deals, a book for Papers); four numbered keys change it, like the channels of a television, with the first story of the newest Edition under them. An Edition opens on the rooster, and the page after signing up shows Edouard's face.
+
+Not chosen: Edouard's face as the only picture, a stack of three screens, and a page made of type with one small screen.
+
+**Without WebGL or JavaScript** the same photo shows in grey, fading into the page, and every channel's story is listed.
+
+**Pictures.** Four objects of the Cleveland Museum of Art, all CC0: [rooster 1927.23](https://clevelandart.org/art/1927.23) (mirrored), [chest 1982.117](https://clevelandart.org/art/1982.117), [coin 1999.227.a](https://clevelandart.org/art/1999.227.a), [book 1942.152](https://clevelandart.org/art/1942.152). The portrait is Edouard's own.

@@ -18,6 +18,7 @@
   {%- set here = current_url | default(value="") -%}
   {#- The pages besides the home page, for the header and the footer. -#}
   {%- set site_pages = [
+    ["Ed's Daily", get_url(path="@/daily/_index.md")],
     ["Real or BS", get_url(path="@/real-or-bs.md")],
     ["Playbooks", get_url(path="@/playbooks/_index.md")],
     ["Videos", get_url(path="@/videos/_index.md")],

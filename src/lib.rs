@@ -338,6 +338,11 @@ fn assemble(root: &Path, site: &Path) {
             &|_| true,
         );
     }
+    copy_tree(
+        &fixtures.join("editions"),
+        &site.join("content").join("daily").join("editions"),
+        &|_| true,
+    );
     copy_tree(&fixtures.join("data"), &site.join("data"), &|_| true);
     copy_tree(
         &fixtures.join("covers"),
@@ -351,9 +356,10 @@ fn assemble(root: &Path, site: &Path) {
     );
 }
 
-/// An Entry is a content file in `videos/`, `playbooks/` or `alternatives/` other than the section's own `_index.md`.
+/// An Entry is a content file in `videos/`, `playbooks/`, `alternatives/` or `daily/editions/`
+/// other than the section's own `_index.md`.
 fn is_entry(content: &Path, path: &Path) -> bool {
-    let in_entry_folder = ["videos", "playbooks", "alternatives"]
+    let in_entry_folder = ["videos", "playbooks", "alternatives", "daily/editions"]
         .iter()
         .any(|section| path.starts_with(content.join(section)));
     in_entry_folder

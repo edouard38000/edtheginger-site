@@ -22,6 +22,10 @@ taxonomies = [
 internal_level = "error"
 
 [extra]
+# Where the Ed's Daily form posts. Empty until the signup service answers there (eds-daily issue 16):
+# the pages then say the signup opens soon. Its address: https://daily.edtheginger.com/subscribe
+eds_daily_subscribe = ""
+
 # The fixed set of Formats a Video can belong to.
 formats = [
   "Real or BS",

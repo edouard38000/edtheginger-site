@@ -1,14 +1,16 @@
 # edtheginger-site
 
-Personal website of edouardtheginger: the Real or BS list, the Playbooks, the Videos and
-the Alternatives library (free tools to use instead of paid apps).
+Personal website of edouardtheginger: the Real or BS list, the Playbooks, the Videos, Ed's Daily (the
+signup and every Edition) and the Alternatives library (free tools to use instead of paid apps).
 Served at <https://edtheginger.com/>.
 
 Static site, generated with [Zola](https://www.getzola.org/). Templates and CSS, plus small self-hosted
 scripts: one on the Videos page (`static/js/videos.js`, showing one Format at a time; the page works without
 it), one on the Alternatives page (`static/js/alternatives.js`, the search box, the categories in place and
 the savings calculator; without it the whole list still reads), one on the Playbook pages (`static/js/playbook.js`, for the Copy buttons; hidden without it),
-one on Ed's Daily's Install page (`static/js/install.js`, putting the repo of the address in the prompt; without it the prompt keeps its blank) and
+one on Ed's Daily's Install page (`static/js/install.js`, putting the repo of the address in the prompt; without it the prompt keeps its blank),
+two for Ed's Daily (`static/js/crt.js`, drawing the CRT screen, and `static/js/eds-daily.js`, the signup form, the
+channels and the Copy buttons; without them the picture is a plain photo, every channel shows and the form still posts) and
 two on the home page (`static/js/hero.js`, pausing the Hero video out of view, and `static/js/wheel.js`,
 turning the Wheel by itself and by hand, lifting a card on hover or focus and playing its Clips;
 without them the Hero still plays and the Wheel holds still, its buttons hidden):
@@ -47,16 +49,20 @@ itself is a Rust tool.
 | `templates/{index,real-or-bs,playbooks,videos}.html` | One template per page |
 | `templates/playbook.html`, `templates/components/playbook-page.html` | A Playbook page, and the components its Markdown is written with |
 | `templates/{alternatives,alternative,taxonomy_single,taxonomy_list}.html`, `templates/components/alternatives.html` | The Alternatives library: the list, a tool, a paid app or category, and the index of each |
+| `content/daily/_index.md`, `templates/daily.html`, `templates/partials/eds-daily.html` | Ed's Daily: the signup, the four channels of the newest Edition and the list of every Edition. The home page shows the same screen |
+| `content/daily/editions/<date>.md`, `templates/daily-edition.html` | One Edition each, at `/daily/<date>/`. eds-daily writes them (`eds-daily archive`), nobody by hand; `tests/fixtures/editions/` shows the format |
+| `content/daily/{check-your-inbox,confirmed,link-expired}.md`, `templates/daily-page.html` | The pages the signup and its emails lead to |
+| `static/js/{crt,eds-daily}.js`, `static/daily/crt/` | The CRT screen and its pictures (credits in ADR 0005) |
 | `templates/daily-install.html`, `static/js/install.js` | Ed's Daily's Install page, where the email's "Copy prompt" buttons lead |
 | `static/daily/assets/` | The pictures of Ed's Daily's emails. Emails already sent load them from here, so none is ever renamed or deleted |
 | `static/playbooks/<name>/`, `static/playbooks/stickers/` | Screenshots of a Playbook page; the stickers the Playbook pages share |
 | `sass/_tokens.scss`, `_fonts.scss`, `_base.scss`, `_dock.scss` | Shared styles; brand tokens are CSS custom properties |
-| `sass/pages/_{home,real-or-bs,playbooks,videos}.scss` | One stylesheet partial per page |
+| `sass/pages/_{home,real-or-bs,playbooks,videos,daily}.scss` | One stylesheet partial per page |
 | `sass/pages/_playbook.scss`, `sass/pages/_alternatives.scss` | The Playbook pages; the pages of the Alternatives library |
 | `src/lib.rs` | The check harness: fixture Entries in, built pages out |
 | `src/alternatives.rs`, `src/bin/check-alternatives.rs` | `just check-alternatives`: asks GitHub whether each tool's repo is public, alive and under its stated licence. By hand, with `GITHUB_TOKEN=$(gh auth token)`: it needs the network |
 | `tests/skeleton.rs` | Checks on what every page shares |
-| `tests/{home,real_or_bs,playbooks,videos,alternatives,daily}.rs` | One test file per page |
+| `tests/{home,real_or_bs,playbooks,videos,alternatives,eds_daily,daily}.rs` | One test file per page (`daily.rs` is the Install page) |
 | `tests/fixtures/` | Fixture Entries and covers; the checks on the pages never build the real Entries. The fixture Playbook page (`tests/fixtures/playbook-pages/`) is added only by the checks that use it |
 | `tests/adding_content.rs`, `tests/bad-entries/` | Checks that a broken Entry is refused, with one bad Entry per refusal; one check reads the real Entries for a missing date |
 | `templates/components/validate.html` | The refusals; `templates/entry.html` and every page that lists Entries use them |
@@ -70,6 +76,11 @@ A change to one page touches its template, its stylesheet partial and its test f
 Every internal link and asset address comes from `base_url`: use `get_url(path="@/videos/_index.md")`
 for pages and `get_url(path="covers/x.png")` for static files in templates, and addresses relative
 to `main.css` in styles. Never write a link starting with `/`.
+
+## Ed's Daily's signup
+
+`eds_daily_subscribe` in `config.toml` is the address the signup form posts to. While it is empty the
+pages say the signup opens soon and show no form.
 
 ## Entries
 
