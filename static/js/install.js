@@ -25,17 +25,15 @@
   var blank = document.querySelector(".pb-prompt__text .pb-hot");
   var line = document.querySelector("[data-install-repo]");
   var link = line.querySelector("a");
-  var words = blank.textContent;
 
+  // An address that changes to one without a repo ("Back to top" goes to #main) keeps the last one.
   function fill() {
     var repo = repoIn(window.location.hash);
-    line.hidden = !repo;
-    blank.textContent = words;
-    if (repo) {
-      link.href = "https://github.com/" + repo;
-      link.textContent = repo;
-      blank.textContent = link.href;
-    }
+    if (!repo) return;
+    link.href = "https://github.com/" + repo;
+    link.textContent = repo;
+    blank.textContent = link.href;
+    line.hidden = false;
   }
 
   fill();

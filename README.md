@@ -7,7 +7,8 @@ Served at <https://edtheginger.com/>.
 Static site, generated with [Zola](https://www.getzola.org/). Templates and CSS, plus small self-hosted
 scripts: one on the Videos page (`static/js/videos.js`, showing one Format at a time; the page works without
 it), one on the Alternatives page (`static/js/alternatives.js`, the search box, the categories in place and
-the savings calculator; without it the whole list still reads), one on the Playbook pages (`static/js/playbook.js`, for the Copy buttons; hidden without it) and
+the savings calculator; without it the whole list still reads), one on the Playbook pages (`static/js/playbook.js`, for the Copy buttons; hidden without it),
+one on Ed's Daily's Install page (`static/js/install.js`, putting the repo of the address in the prompt; without it the prompt keeps its blank) and
 two on the home page (`static/js/hero.js`, pausing the Hero video out of view, and `static/js/wheel.js`,
 turning the Wheel by itself and by hand, lifting a card on hover or focus and playing its Clips;
 without them the Hero still plays and the Wheel holds still, its buttons hidden):
@@ -46,6 +47,8 @@ itself is a Rust tool.
 | `templates/{index,real-or-bs,playbooks,videos}.html` | One template per page |
 | `templates/playbook.html`, `templates/components/playbook-page.html` | A Playbook page, and the components its Markdown is written with |
 | `templates/{alternatives,alternative,taxonomy_single,taxonomy_list}.html`, `templates/components/alternatives.html` | The Alternatives library: the list, a tool, a paid app or category, and the index of each |
+| `templates/daily-install.html`, `static/js/install.js` | Ed's Daily's Install page, where the email's "Copy prompt" buttons lead |
+| `static/daily/assets/` | The pictures of Ed's Daily's emails. Emails already sent load them from here, so none is ever renamed or deleted |
 | `static/playbooks/<name>/`, `static/playbooks/stickers/` | Screenshots of a Playbook page; the stickers the Playbook pages share |
 | `sass/_tokens.scss`, `_fonts.scss`, `_base.scss`, `_dock.scss` | Shared styles; brand tokens are CSS custom properties |
 | `sass/pages/_{home,real-or-bs,playbooks,videos}.scss` | One stylesheet partial per page |
@@ -53,7 +56,7 @@ itself is a Rust tool.
 | `src/lib.rs` | The check harness: fixture Entries in, built pages out |
 | `src/alternatives.rs`, `src/bin/check-alternatives.rs` | `just check-alternatives`: asks GitHub whether each tool's repo is public, alive and under its stated licence. By hand, with `GITHUB_TOKEN=$(gh auth token)`: it needs the network |
 | `tests/skeleton.rs` | Checks on what every page shares |
-| `tests/{home,real_or_bs,playbooks,videos,alternatives}.rs` | One test file per page |
+| `tests/{home,real_or_bs,playbooks,videos,alternatives,daily}.rs` | One test file per page |
 | `tests/fixtures/` | Fixture Entries and covers; the checks on the pages never build the real Entries. The fixture Playbook page (`tests/fixtures/playbook-pages/`) is added only by the checks that use it |
 | `tests/adding_content.rs`, `tests/bad-entries/` | Checks that a broken Entry is refused, with one bad Entry per refusal; one check reads the real Entries for a missing date |
 | `templates/components/validate.html` | The refusals; `templates/entry.html` and every page that lists Entries use them |

@@ -130,9 +130,11 @@ inside() {
     fi
   done
 
-  # The email's "Copy prompt" button: the repo in the address ends up in the prompt, and Copy says so.
+  # The email's "Copy prompt" button: the repo in the address ends up in the prompt, "Back to top"
+  # leaves it there, and Copy says so.
   ab open "$base/daily/install/#owner/repo.name" >/dev/null
   ab wait --load load >/dev/null 2>&1
+  ab click ".site-footer a[href='#main']" >/dev/null
   ab click "[data-copy]" >/dev/null
   data=$(ab eval 'document.querySelector(".pb-prompt__text").textContent.trim() + " | " + document.querySelector("[data-copy]").textContent' |
     jq -r '.data.result // empty')
