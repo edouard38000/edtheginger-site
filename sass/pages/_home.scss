@@ -1,10 +1,10 @@
 @use "sass:math";
 
 // Home page in cinema dark. Phone width first, top to bottom: the Hero, the Playbook shelf (the
-// Playbook rail), the Wheel, the Ed's Daily band, then My Story (the Poster beside the story).
+// Playbook rail), the Wheel, Ed's Daily (its own partial, _daily.scss), then My Story (the Poster beside the story).
 // Colours come from the tokens only.
 
-// The Hero, the rail, the Wheel and the band reach the screen's edges; everything else sits in
+// The Hero, the rail, the Wheel and Ed's Daily reach the screen's edges; everything else sits in
 // one centred column with the page gutter.
 .page-home main {
   max-width: none;
@@ -12,7 +12,6 @@
 }
 
 .home-head,
-.daily__inner,
 .story__text {
   width: min(100% - var(--gutter) * 2, var(--content-width) - var(--gutter) * 2);
   margin-inline: auto;
@@ -39,8 +38,7 @@
   border-bottom: var(--rule-width) solid var(--color-hairline);
 }
 
-.home-head__number,
-.daily__number {
+.home-head__number {
   color: var(--color-orange);
   font-family: var(--font-display);
   font-weight: var(--weight-display);
@@ -636,47 +634,6 @@ $wheel-step: math.div(360deg, $wheel-slots);
 }
 
 // ---------------------------------------------------------------------------
-// Ed's Daily: one full-width orange band, the only block in the accent colour. The signup fills
-// the slot inside it.
-// ---------------------------------------------------------------------------
-.daily {
-  margin-top: var(--space-7);
-  padding-block: var(--space-7);
-  background: var(--color-orange);
-  color: var(--color-on-orange);
-}
-
-.daily__number {
-  display: block;
-  margin-bottom: var(--space-3);
-  color: var(--color-canvas);
-}
-
-.daily__title {
-  max-width: 14ch;
-  margin: 0;
-  color: var(--color-on-orange);
-  font-size: var(--text-title);
-  line-height: var(--leading-title);
-  letter-spacing: var(--tracking-title);
-}
-
-.daily__line {
-  max-width: 40ch;
-  margin: var(--space-3) 0 0;
-  font-size: var(--text-lede);
-}
-
-.home-slot {
-  margin-top: var(--space-4);
-}
-
-// The empty slot, filled by the Ed's Daily signup.
-.home-slot:empty {
-  display: none;
-}
-
-// ---------------------------------------------------------------------------
 // My Story: the Poster, then the story text or the coming-soon line; side by side on wide screens.
 // The first paragraph is set large, as a statement.
 // ---------------------------------------------------------------------------
@@ -994,17 +951,12 @@ $wheel-step: math.div(360deg, $wheel-slots);
 @media (min-width: 44rem) {
   .shelf,
   .wheel,
-  .daily,
   .story {
     margin-top: var(--space-8);
   }
 
   .shelf {
     margin-top: var(--space-7);
-  }
-
-  .daily {
-    padding-block: var(--space-8);
   }
 
   .hero__layer {

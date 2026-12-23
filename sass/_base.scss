@@ -161,11 +161,24 @@ main {
 .site-header__nav ul {
   display: flex;
   flex-wrap: wrap;
-  // Four links on one line at 375px.
+  // On a phone, four links on one line at 375px: the first is beside the name (below).
   gap: 0 min(var(--space-4), 3vw);
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+// On a phone the first page (Ed's Daily) sits at the end of the name's line.
+@media (max-width: 30rem) {
+  .site-header {
+    position: relative;
+  }
+
+  .site-header__nav li:first-child {
+    position: absolute;
+    top: var(--space-3);
+    right: var(--gutter);
+  }
 }
 
 main {

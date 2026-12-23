@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{# Ed's Daily (/daily/): the screen with the signup, then the Archive, every Edition newest first.
+   The signup endpoint sends a visitor whose signup failed back here as /daily/?error=...;
+   static/js/eds-daily.js shows the matching message. #}
+{% block title %}{{ section.title }} | {{ config.title }}{% endblock title %}
+{% block description %}{{ section.extra.about }}{% endblock description %}
+{% block body_class %}page-daily{% endblock body_class %}
+{% block head %}{% include "partials/eds-daily-scripts.html" %}{% endblock head %}
+{% block content %}
+{%- set eds_daily_source = "daily-archive" %}
+{% include "partials/eds-daily.html" %}
+{%- set archive = get_section(path="daily/editions/_index.md") %}
+{%- set editions = archive.pages %}
+{%- if editions | length > 0 %}
+<section class="archive" aria-labelledby="archive-title">
+  <h2 class="daily-head" id="archive-title">Every Edition</h2>
+  <ol class="archive__list">
+    {%- for edition in editions %}
+    <li>
+      <a class="archive__link" href="{{ edition.permalink | safe }}">
+        <span class="archive__day" aria-hidden="true">{{ edition.date | date(format="%-d") }}</span>
+        <time class="archive__date" datetime="{{ edition.date | date(format='%Y-%m-%d') }}">{{ edition.date | date(format="%A %-d %B %Y") }}</time>
+        <span class="archive__title">{{ edition.title }}</span>
+      </a>
+    </li>
+    {%- endfor %}
+  </ol>
+</section>
+{%- endif %}
+{% endblock content %}

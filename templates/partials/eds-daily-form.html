@@ -1,0 +1,32 @@
+{# The Ed's Daily signup form, on the home page and the Ed's Daily pages. The caller sets
+   `eds_daily_source` ("home" or "daily-archive") before including it.
+   A plain form: without JavaScript it posts to the endpoint ([extra] eds_daily_subscribe in
+   config.toml), which answers with a redirect to /daily/check-your-inbox/ or to /daily/?error=...
+   static/js/eds-daily.js sends it with fetch instead and shows the answer in the status line. The
+   messages are held here, one per answer of the endpoint. `company` is a honeypot: off-screen and
+   out of the tab order, people leave it empty. No endpoint in config.toml, no form. #}
+{%- if config.extra.eds_daily_subscribe %}
+<form class="ask" method="post" action="{{ config.extra.eds_daily_subscribe }}"
+      data-message-pending="Check your inbox to confirm."
+      data-message-invalid_email="That email doesn't look right."
+      data-message-rate_limited="Too many tries, wait a few minutes."
+      data-message-unavailable="Something broke on our side, try again later.">
+  <label class="ask__label" for="ask-email">Your email</label>
+  <div class="ask__row">
+    <input class="ask__input" id="ask-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required>
+    <button class="button ask__button" type="submit">Get Ed's Daily</button>
+  </div>
+  <div class="ask__trap" aria-hidden="true">
+    <label for="ask-company">Company</label>
+    <input id="ask-company" name="company" type="text" tabindex="-1" autocomplete="off">
+  </div>
+  <input type="hidden" name="source" value="{{ eds_daily_source }}">
+  <p class="ask__note">Free, every day. Leave in one click.</p>
+  <p class="ask__status" aria-live="polite"></p>
+  {%- if current_path == "/daily/" %}
+  <noscript><p class="ask__note">Back here after signing up? It didn't go through. Check the address and try again.</p></noscript>
+  {%- endif %}
+</form>
+{%- else %}
+<p class="ask__soon">The signup opens here soon.</p>
+{%- endif %}

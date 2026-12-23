@@ -423,7 +423,9 @@ fn every_page_that_reads_the_entries_refuses_the_broken_ones_first() {
         if !name.ends_with(".html") || name == "entry.html" {
             continue;
         }
-        let template = without_comments(&std::fs::read_to_string(&path).unwrap());
+        // The Ed's Daily pages read only their own Editions, never an Entry.
+        let template = without_comments(&std::fs::read_to_string(&path).unwrap())
+            .replace("get_section(path=\"daily/", "");
         let reads = [
             "get_section(",
             "get_page(",

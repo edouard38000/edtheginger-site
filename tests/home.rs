@@ -1,6 +1,6 @@
 //! The home page, top to bottom: the Hero (video, links, name, tagline, the one primary button), the
-//! Playbook shelf (the Playbook rail), the Wheel (the newest Videos on a turning wheel), the Ed's
-//! Daily band with its slot, and My Story (the Poster: lit portrait, beam lines, tool tiles,
+//! Playbook shelf (the Playbook rail), the Wheel (the newest Videos on a turning wheel), Ed's
+//! Daily (its CRT screen, checked in `eds_daily.rs`), and My Story (the Poster: lit portrait, beam lines, tool tiles,
 //! captions, title; beside it the story text or the coming-soon line).
 //! Built from the fixture Entries: five Videos, and two Playbooks, "Prompt Pack" (2026-01-20, no
 //! cover) and "Inbox Zero" (2026-01-12, with a cover).
@@ -49,7 +49,7 @@ fn the_sections_are_hero_playbook_shelf_wheel_eds_daily_my_story() {
     assert_eq!(
         home.count(
             "main > section.hero + section.shelf + section.wheel[data-slot=wheel] \
-             + section.daily + section.story"
+             + section.set + section.story"
         ),
         1,
         "Hero, the Playbook shelf, the Wheel, Ed's Daily, My Story, in that order"
@@ -62,16 +62,16 @@ fn the_sections_are_hero_playbook_shelf_wheel_eds_daily_my_story() {
     );
 }
 
-/// Every section under the Hero opens with its number, counted as the sections come.
+/// Every section under the Hero opens with its number, counted as the sections come; Ed's Daily has
+/// its own opening, the screen.
 #[test]
 fn the_section_heads_are_numbered_in_order() {
     let home = home();
     assert_eq!(
         home.texts(
-            ".shelf .home-head__number, .wheel .home-head__number, .daily .daily__number, \
-             .story .home-head__number"
+            ".shelf .home-head__number, .wheel .home-head__number, .story .home-head__number"
         ),
-        ["01", "02", "03", "04"]
+        ["01", "02", "03"]
     );
     assert_eq!(
         home.texts("main h2:not(.poster__title)"),
@@ -81,12 +81,10 @@ fn the_section_heads_are_numbered_in_order() {
             "Ed\u{2019}s Daily",
             "My Story"
         ],
-        "one heading per numbered section"
+        "one heading per section"
     );
     assert_eq!(
-        home.count(
-            ".home-head__number:not([aria-hidden=true]), .daily__number:not([aria-hidden=true])"
-        ),
+        home.count(".home-head__number:not([aria-hidden=true])"),
         0,
         "the numbers are decoration: screen readers get the headings"
     );
@@ -140,9 +138,9 @@ fn the_hero_has_one_primary_button_to_the_newest_playbook() {
         "and it is the primary one"
     );
     assert_eq!(
-        home.count("main .button"),
+        home.count("main .button:not(.ask__button)"),
         1,
-        "no other button competes with it on the page"
+        "no other button but the signup's on the page"
     );
     assert_eq!(
         home.attributes(".hero a.button", "href"),
@@ -427,39 +425,6 @@ fn the_hero_links_go_to_the_three_other_pages() {
     assert_eq!(
         home.attributes(".hero__links a", "href"),
         ["real-or-bs/", "playbooks/", "videos/"].map(|path| format!("{SUB_PATH_BASE_URL}/{path}"))
-    );
-}
-
-// --- The slots ---------------------------------------------------------------------------------
-
-/// Ed's Daily is one band in the accent colour, the only one on the page, and still a slot.
-#[test]
-fn eds_daily_is_one_orange_band_named_by_its_heading() {
-    let home = home();
-    let label = home.attributes("main > section.daily", "aria-labelledby");
-    assert_eq!(label.len(), 1, "the band is labelled");
-    assert_eq!(
-        home.texts(&format!("section.daily h2#{}", label[0])),
-        ["Ed\u{2019}s Daily"]
-    );
-    assert_eq!(
-        home.count("section.daily .home-slot[data-slot=eds-daily]"),
-        1,
-        "the signup's slot is inside the band"
-    );
-    let css = site().file("main.css");
-    assert!(css_rule(&css, ".daily").contains("background:var(--color-orange)"));
-}
-
-#[test]
-fn the_eds_daily_slot_is_empty_for_now() {
-    let home = home();
-    let selector = ".home-slot[data-slot=eds-daily]";
-    assert_eq!(home.count(selector), 1, "the Ed's Daily slot");
-    assert_eq!(
-        home.count(&format!("{selector} *")),
-        0,
-        "the Ed's Daily slot is empty"
     );
 }
 
@@ -1270,7 +1235,7 @@ fn the_home_page_links_to_the_three_other_pages() {
 /// Every image a visitor gets on the home page, by what it is. None is a crayon sticker but the
 /// CLICK HERE arrow under the Hero's button.
 const HOME_IMAGES: &str = ".hero__poster img, img.wheel__still, img.rail__cover, \
-                           img.poster__portrait, .tool__tile img, .hero__click img";
+                           img.poster__portrait, .tool__tile img, .hero__click img, .set .crt img";
 
 #[test]
 fn the_only_sticker_on_the_home_page_is_the_click_here_arrow() {
@@ -1279,7 +1244,7 @@ fn the_only_sticker_on_the_home_page_is_the_click_here_arrow() {
         home.count("main img"),
         home.count(HOME_IMAGES),
         "an image that is none of: the Hero poster, a Wheel still, a rail cover, the portrait, \
-         a tool logo, the CLICK HERE arrow"
+         a tool logo, the CLICK HERE arrow, the picture on Ed's Daily's screen"
     );
     assert_eq!(home.count("main img.sticker"), 1, "one sticker");
     let arrow = home.attributes(
@@ -1332,15 +1297,16 @@ fn the_home_styles_use_the_tokens_and_tilt_nothing() {
     }
 }
 
-/// With JavaScript off nothing is hidden: no section waits for a script to show it, and the two
-/// scripts only add to the page (the Wheel's buttons are the one thing they reveal).
+/// With JavaScript off nothing is hidden: no section waits for a script to show it, and the
+/// scripts only add to the page (the Wheel's buttons are the one thing they reveal). The channels of
+/// Ed's Daily start hidden but the first; a stylesheet rule shows them all without scripting.
 #[test]
 fn the_page_is_complete_without_javascript() {
     let home = home();
     assert_eq!(
         home.count("main [hidden]"),
-        home.count(".wheel__controls button[hidden]"),
-        "only the Wheel's buttons wait for the script"
+        home.count(".wheel__controls button[hidden]") + home.count(".lead[hidden]"),
+        "only the Wheel's buttons and the other channels wait for the script"
     );
     assert_eq!(
         home.count("main noscript"),
@@ -1357,7 +1323,7 @@ fn the_page_is_complete_without_javascript() {
         ".hero__layer",
         ".rail",
         ".rail__item",
-        ".daily",
+        ".set__over",
         ".story",
         ".home-head",
     ] {
@@ -1570,8 +1536,8 @@ fn a_site_with_no_playbooks_has_no_shelf() {
         "no button to nothing"
     );
     assert_eq!(
-        home.texts(".home-head__number, .daily__number"),
-        ["01", "02", "03"],
+        home.texts(".home-head__number"),
+        ["01", "02"],
         "the numbers close up"
     );
     assert!(
@@ -1582,7 +1548,7 @@ fn a_site_with_no_playbooks_has_no_shelf() {
         "no empty heading"
     );
     assert_eq!(
-        home.count("main > section.hero + section.wheel + section.daily + section.story"),
+        home.count("main > section.hero + section.wheel + section.set + section.story"),
         1,
         "the rest of the page is still there, in order"
     );

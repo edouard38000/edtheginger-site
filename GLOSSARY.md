@@ -19,7 +19,11 @@ The words this site and its tickets use. One meaning each.
 - **Dock**: the fixed row of links to Instagram, TikTok and the contact email.
 - **Hero**: the top of the home page: a short muted video of Edouard's face cutting fast behind his name and tagline, the first thing a visitor sees.
 - **Wheel**: the home page section below the Playbook shelf: the Clips of the eight newest Videos that have an Instagram link, on cards fanned round a turning wheel, each opening its Video on Instagram.
-- **Ed's Daily**: Edouard's daily newsletter, sent through a pipeline he owns. The home page has its signup.
+- **Ed's Daily**: Edouard's daily newsletter, sent through a pipeline he owns (the eds-daily repo). `/daily/` and the home page have its signup.
+- **Edition**: one day's issue of Ed's Daily, at `/daily/<date>/`. Not an Entry: eds-daily writes it.
+- **Every Edition**: the list of Editions on `/daily/`, newest first. eds-daily calls it the Archive.
+- **Channel**: one part of an Edition: News, Repos, Deals or Papers. On the home page and `/daily/` its key puts its picture on the CRT screen and its first story under it.
+- **CRT screen**: the picture in glowing orange lines that marks Ed's Daily and nothing else (ADR 0005).
 - **Install page**: `/daily/install/#owner/repo`, where a "Copy prompt" button of the Ed's Daily email leads: the prompt that makes an AI coding agent install that repo, ready to copy.
 - **My Story**: the last section of the home page, Edouard's story in his own words, opened by the Poster.
 - **Poster**: Edouard's portrait with the title, small captions and his tool tiles. It opens the My Story section.
