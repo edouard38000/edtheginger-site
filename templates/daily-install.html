@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{# Where a "Copy prompt" button of the Ed's Daily email leads (content/daily/install.md), as
+   /daily/install/#owner/repo: static/js/install.js puts the repo in the prompt, and playbook.js
+   runs the Copy button. Without them, or with no repo in the address, the prompt keeps its blank.
+   Kept out of search results. #}
+{% block title %}{{ page.title }} | Ed's Daily | {{ config.title }}{% endblock title %}
+{% block description %}{{ page.description }}{% endblock description %}
+{% block head %}<meta name="robots" content="noindex">
+<script src="{{ get_url(path='js/install.js', cachebust=true) }}" defer></script>
+<script src="{{ get_url(path='js/playbook.js', cachebust=true) }}" defer></script>{% endblock head %}
+{% block body_class %}page-playbook{% endblock body_class %}
+{% block content %}
+<article class="pb" aria-labelledby="pb-title">
+  <header class="pb__header">
+    <p class="pb__top"><span>Ed's Daily</span></p>
+    <h1 class="pb__title" id="pb-title"><span class="pb-box">{{ page.title }}</span></h1>
+  </header>
+  <div class="pb__body">
+    <p data-install-repo hidden><a rel="external noopener"></a> on GitHub</p>
+{{ page.content | safe }}
+  </div>
+</article>
+{% endblock content %}

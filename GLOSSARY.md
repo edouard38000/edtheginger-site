@@ -20,5 +20,6 @@ The words this site and its tickets use. One meaning each.
 - **Hero**: the top of the home page: a short muted video of Edouard's face cutting fast behind his name and tagline, the first thing a visitor sees.
 - **Wheel**: the home page section below the Playbook shelf: the Clips of the eight newest Videos that have an Instagram link, on cards fanned round a turning wheel, each opening its Video on Instagram.
 - **Ed's Daily**: Edouard's daily newsletter, sent through a pipeline he owns. The home page has its signup.
+- **Install page**: `/daily/install/#owner/repo`, where a "Copy prompt" button of the Ed's Daily email leads: the prompt that makes an AI coding agent install that repo, ready to copy.
 - **My Story**: the last section of the home page, Edouard's story in his own words, opened by the Poster.
 - **Poster**: Edouard's portrait with the title, small captions and his tool tiles. It opens the My Story section.

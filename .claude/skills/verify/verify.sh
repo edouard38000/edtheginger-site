@@ -130,6 +130,18 @@ inside() {
     fi
   done
 
+  # The email's "Copy prompt" button: the repo in the address ends up in the prompt, and Copy says so.
+  ab open "$base/daily/install/#owner/repo.name" >/dev/null
+  ab wait --load load >/dev/null 2>&1
+  data=$(ab eval 'document.querySelector("[data-copy]").click(); new Promise(r => setTimeout(() => r(
+    document.querySelector(".pb-prompt__text").textContent.trim() + " | " + document.querySelector("[data-copy]").textContent), 300))' |
+    jq -r '.data.result // empty')
+  if [[ $data == "Install https://github.com/owner/repo.name for me."*"| Copied" ]]; then
+    printf '%s\t%s\t%s\n' PASS "install page" "#owner/repo.name -> $data"
+  else
+    printf '%s\t%s\t%s\n' FAIL "install page" "showed '$data'"
+  fi
+
   # Every internal link and asset the pages name answers 200.
   local n=0 missing=()
   while read -r url; do
