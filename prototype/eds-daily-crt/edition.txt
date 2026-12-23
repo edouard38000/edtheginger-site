@@ -1,0 +1,112 @@
+ED'S DAILY
+Wednesday 23 December 2026
+AI news, repos, deals and papers for people who build with AI.
+
+NEWS
+
+1. Claude won't finish an XSS audit on my own website without “Defense Access”
+   https://www.comentr.com/aiml/01MAE52ZVHW781P059B8JC3B27
+   comentr.com · 1,717 points
+   Discussion: https://news.ycombinator.com/item?id=51002442
+
+2. Starship Caught
+   https://www.space.com/news/live/spacex-starship-flight-16-live-updates-december-22-2026-starship-launch-double-landing-attempt
+   space.com · 1,570 points
+   Discussion: https://news.ycombinator.com/item?id=51012156
+
+3. Mistral Discovery: Frontier AI in the hands of scientists
+   https://mistral.ai/news/mistral-discovery/
+   mistral.ai · 1,527 points
+   Discussion: https://news.ycombinator.com/item?id=51008586
+
+4. Ask HN: Where did you move to from Claude Code
+   https://news.ycombinator.com/item?id=51002896
+   1,334 points
+
+5. Ask HN: Any way we could have an additional, non-AI frontpage?
+   https://news.ycombinator.com/item?id=51004044
+   1,286 points
+
+6. I'm canceling my Anthropic Max subscription
+   https://news.ycombinator.com/item?id=51002983
+   1,285 points
+
+TRENDING REPOS
+
+1. anomalyco/blood
+   A safe systems programming language with zero unsafe, typed effects, value semantics, and a self-hosting compiler.
+   https://github.com/anomalyco/blood
+   ★ 5,519 · +2,021 today
+   Mentioned on X, Hacker News: https://trendshift.io/repositories/411221
+   Prompt: Install https://github.com/anomalyco/blood for me. Read the README first, check it is safe to run, then show me it works.
+
+2. anthropics/crypto-notes
+   https://github.com/anthropics/crypto-notes
+   ★ 1,424 · +978 today · Lean
+   Mentioned on Hacker News: https://trendshift.io/repositories/429492
+   Prompt: Install https://github.com/anthropics/crypto-notes for me. Read the README first, check it is safe to run, then show me it works.
+
+3. HuhDept/WinRust
+   Windows shell replacement in Rust: taskbar, file manager, NTFS search, task manager, disk cleaner. One installer exe.
+   https://github.com/HuhDept/WinRust
+   ★ 9,924 · +1,136 today · Rust
+   Mentioned on X: https://trendshift.io/repositories/364300
+   Prompt: Install https://github.com/HuhDept/WinRust for me. Read the README first, check it is safe to run, then show me it works.
+
+4. NVIDIA/NOCA
+   NVIDIA Open Computer Agent (NOCA): a computer-use agent and CLI for desktop, browser, and terminal workflows on isolated target…
+   https://github.com/NVIDIA/NOCA
+   ★ 10,068 · +1,571 today · Python
+   Mentioned on X, Hacker News: https://trendshift.io/repositories/424210
+   Prompt: Install https://github.com/NVIDIA/NOCA for me. Read the README first, check it is safe to run, then show me it works.
+
+5. RxinnotRstar/Rxinns-video-museum
+   https://github.com/RxinnotRstar/Rxinns-video-museum
+   ★ 1,504 · +675 today
+   Prompt: Install https://github.com/RxinnotRstar/Rxinns-video-museum for me. Read the README first, check it is safe to run, then show me it works.
+
+6. uumit-ai/dsh-uumit-remote
+   https://github.com/uumit-ai/dsh-uumit-remote
+   ★ 1,563 · +671 today · JavaScript
+   Prompt: Install https://github.com/uumit-ai/dsh-uumit-remote for me. Read the README first, check it is safe to run, then show me it works.
+
+DEALS
+
+1. SAP looks to acquire French AI scaleup Pigment following its €233 million Series E
+   Pigment, the French business forecasting platform, has today announced that they have entered exclusive discussions with German…
+   https://www.eu-startups.com/2026/12/sap-looks-to-acquire-french-ai-scaleup-pigment-following-its-e233-million-series-e/
+   €233M · EU-Startups
+
+2. Lord of the Rings-inspired Earendil raises €23 million for open-source AI agents
+   Earendil, an Austrian startup building a Pi open-source software that enables AI agents to carry out complex tasks, has raised…
+   https://www.eu-startups.com/2026/12/lord-of-the-rings-inspired-earendil-raises-e23-million-for-open-source-ai-agents/
+   €23M · EU-Startups
+
+3. AI startup Petrichor raises €2.6 million in record-breaking Western Balkan pre-Seed round
+   Belgrade-based startup Petrichor, a unified AI revenue memory startup, has raised €2.6 million to build the memory layer for…
+   https://www.eu-startups.com/2026/12/ai-startup-petrichor-raises-e2-6-million-in-reportedly-record-breaking-western-balkan-pre-seed-round/
+   €2.6M · EU-Startups
+
+PAPERS
+
+1. Self-Managing Agent Teams Achieve Collective Intelligence
+   Teams of language model agents promise Collective Intelligence: achieving together what independent agents cannot at the same…
+   https://arxiv.org/abs/2612.34628
+   200 upvotes
+
+2. CyberPlayground: A Controllable Benchmark for Repository-Level Agentic Vulnerability Discovery
+   LLM agents are increasingly used to audit software repositories, yet benchmarking agentic vulnerability discovery is limited by…
+   https://arxiv.org/abs/2612.18102
+   166 upvotes
+
+3. Hidden Positives: Why Code Retrieval Benchmarks Underestimate Model Quality
+   Text-code embeddings underpin modern code intelligence systems, but progress in this area is held back by a systemic problem…
+   https://arxiv.org/abs/2612.33656
+   96 upvotes
+
+Upvotes from Hugging Face Papers: https://huggingface.co/papers
+
+--
+You get Ed's Daily because you signed up at edtheginger.com.
+Unsubscribe: {{{RESEND_UNSUBSCRIBE_URL}}}
+Sint-Antoniusstraat 16 bus 201, 2060 Antwerpen, Belgium
