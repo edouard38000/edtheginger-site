@@ -31,9 +31,9 @@ env:
 jobs:
   check:
     name: Build and check
-    # The repo is private and GitHub-hosted minutes are used up, so the build runs on
-    # its victus self-hosted runner (Rust, Node, Python and ffmpeg in the image, no root).
-    runs-on: [self-hosted, victus]
+    # On GitHub's machines: the repo is public, so they cost nothing, and a merge publishes with
+    # victus off (the Playbook sync still runs on it). Rust and Node come with the image.
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
@@ -42,7 +42,6 @@ jobs:
       - name: Install Zola and just (pinned)
         run: |
           set -euo pipefail
-          # Into this job's own temp dir, not ~/.local/bin: the runner persists between jobs.
           bin="$RUNNER_TEMP/bin"
           mkdir -p "$bin" "$RUNNER_TEMP/tools"
           cd "$RUNNER_TEMP/tools"
@@ -56,7 +55,10 @@ jobs:
           tar -xzf "${just}" -C "$bin" just
           echo "$bin" >> "$GITHUB_PATH"
 
-      # ffmpeg and ffprobe (the Clip command's test) come with the runner image.
+      # ffmpeg and ffprobe, for the Clip command's test.
+      - name: Install ffmpeg
+        run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends ffmpeg
+
       - name: Show tool versions
         run: |
           zola --version
