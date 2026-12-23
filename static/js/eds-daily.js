@@ -9,13 +9,6 @@
   // it, the endpoint's answer picks one of the form's own messages (data-message-*), shown in the
   // status line, so the visitor never leaves the page. Its answers: "pending" for 202, or an error.
   var KNOWN = ["pending", "invalid_email", "rate_limited", "unavailable"];
-  var forms = document.querySelectorAll(".ask");
-
-  function show(form, answer) {
-    if (KNOWN.indexOf(answer) < 0) answer = "unavailable";
-    form.querySelector(".ask__status").textContent = form.getAttribute("data-message-" + answer);
-    form.setAttribute("data-answer", answer);
-  }
 
   function answerFor(response) {
     if (response.status === 202) return "pending";
@@ -24,12 +17,23 @@
     return "unavailable";
   }
 
+  if (typeof module !== "undefined") {
+    module.exports = { answerFor: answerFor }; // tests/eds_daily.rs, in Node
+    return;
+  }
+
+  var forms = document.querySelectorAll(".ask");
+
+  function show(form, answer) {
+    if (KNOWN.indexOf(answer) < 0) answer = "unavailable";
+    form.querySelector(".ask__status").textContent = form.getAttribute("data-message-" + answer);
+    form.setAttribute("data-answer", answer);
+  }
+
   forms.forEach(function (form) {
-    var button = form.querySelector("button[type=submit]");
     form.addEventListener("submit", function (event) {
       event.preventDefault();
-      if (button.disabled) return;
-      button.disabled = true;
+      if (form.hasAttribute("aria-busy")) return;
       form.setAttribute("aria-busy", "true");
       // A simple CORS request (form encoding, no custom headers but Accept): no preflight.
       fetch(form.action, {
@@ -42,7 +46,6 @@
         .then(function (answer) {
           show(form, answer);
           if (answer === "pending") form.reset();
-          button.disabled = false;
           form.removeAttribute("aria-busy");
         });
     });
@@ -73,11 +76,14 @@
       key.addEventListener("pointerenter", fetchPictures);
       key.addEventListener("focus", fetchPictures);
       key.addEventListener("click", function () {
+        if (key.getAttribute("aria-pressed") === "true") return;
         fetchPictures();
         keys.forEach(function (other) {
           other.setAttribute("aria-pressed", String(other === key));
           set.querySelector("#" + other.getAttribute("aria-controls")).hidden = other !== key;
         });
+        // The photo itself, which shows without WebGL2.
+        glass.querySelector("img").src = key.dataset.picture;
         if (glass.crt) glass.crt.show(pictures[key.dataset.channel]).catch(function () {});
       });
     });

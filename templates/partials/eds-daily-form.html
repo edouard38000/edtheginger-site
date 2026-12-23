@@ -23,6 +23,9 @@
   <input type="hidden" name="source" value="{{ eds_daily_source }}">
   <p class="ask__note">Free, every day. Leave in one click.</p>
   <p class="ask__status" aria-live="polite"></p>
+  {%- if current_path == "/daily/" %}
+  <noscript><p class="ask__note">Back here after signing up? It didn't go through. Check the address and try again.</p></noscript>
+  {%- endif %}
 </form>
 {%- else %}
 <p class="ask__soon">The signup opens here soon.</p>

@@ -42,7 +42,6 @@
   transform: translate(-50%, -50%);
 }
 
-.crt canvas ~ img,
 .crt:has(canvas) img {
   opacity: 0;
 }
@@ -202,10 +201,6 @@
 .ask__status {
   color: var(--color-display);
   font-weight: 600;
-}
-
-.ask__status:empty {
-  display: none;
 }
 
 .ask__soon {
@@ -524,10 +519,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.item__facts:empty {
-  display: none;
-}
-
 .item__facts a {
   color: var(--color-orange-text);
 }
@@ -559,10 +550,6 @@
   text-transform: uppercase;
   cursor: pointer;
   transition: background-color 0.2s;
-}
-
-.get__copy[hidden] {
-  display: none;
 }
 
 .get:hover .get__copy,

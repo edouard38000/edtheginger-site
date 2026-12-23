@@ -3,9 +3,10 @@
 //! Install page is in `daily.rs`. The fixtures hold two Editions: 5 January 2026 (one story) and
 //! 6 January 2026 (News, Repos and Papers, no Deals).
 
+use std::process::Command;
 use std::sync::OnceLock;
 
-use site_checks::{Page, SUB_PATH_BASE_URL, Site};
+use site_checks::{Page, Site, SUB_PATH_BASE_URL};
 
 const ROOT: &str = env!("CARGO_MANIFEST_DIR");
 const ENDPOINT: &str = "https://daily.edtheginger.com/subscribe";
@@ -113,16 +114,46 @@ fn until_the_endpoint_answers_the_pages_say_the_signup_opens_soon() {
     }
 }
 
-/// Every answer of the endpoint has its message in the form, and the script knows each one.
+/// The script turns every answer of the endpoint into one of the form's messages.
 #[test]
 fn each_answer_of_the_endpoint_has_a_message() {
     let page = open_site().page("daily/");
-    let script = std::fs::read_to_string(format!("{ROOT}/static/js/eds-daily.js")).unwrap();
-    for answer in ["pending", "invalid_email", "rate_limited", "unavailable"] {
+    for (status, answer) in [
+        (202, "pending"),
+        (400, "invalid_email"),
+        (429, "rate_limited"),
+        (500, "unavailable"),
+        (200, "unavailable"),
+    ] {
+        assert_eq!(answer_for(status), answer, "{status}");
         let message = page.attributes("form.ask", &format!("data-message-{answer}"));
         assert!(message.len() == 1 && !message[0].is_empty(), "{answer}");
-        assert!(script.contains(&format!("\"{answer}\"")), "{answer}");
     }
+}
+
+/// What eds-daily.js makes of the endpoint's status, run in Node.
+fn answer_for(status: u16) -> String {
+    let script = format!(
+        "process.stdout.write(require('{ROOT}/static/js/eds-daily.js').answerFor({{status: {status}}}))"
+    );
+    let output = Command::new("node")
+        .args(["-e", &script])
+        .output()
+        .expect("run node (it must be on the PATH)");
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    String::from_utf8(output.stdout).unwrap()
+}
+
+/// Without JavaScript a refused signup comes back to /daily/ with no message of its own.
+#[test]
+fn without_javascript_daily_says_a_signup_that_came_back_failed() {
+    let on = |path: &str| open_site().page(path).count("form.ask noscript");
+    assert_eq!(on("daily/"), 1);
+    assert_eq!(on("daily/link-expired/") + on("daily/2026-01-06/"), 0);
 }
 
 // --- The screen and its channels -----------------------------------------------------------------
@@ -246,11 +277,10 @@ fn before_the_first_edition_each_channel_says_what_it_holds() {
             0,
             "nothing invented on {path}"
         );
-        assert!(
-            page.texts(".lead__title")
-                .iter()
-                .all(|line| !line.is_empty())
-        );
+        assert!(page
+            .texts(".lead__title")
+            .iter()
+            .all(|line| !line.is_empty()));
     }
     assert_eq!(
         site_without_editions()
@@ -349,11 +379,11 @@ fn a_bare_item_leaves_no_hole() {
     let page = site().page("daily/2026-01-06/");
     assert_eq!(page.count(".item"), 4);
     assert_eq!(page.count(".item__text"), 2);
-    assert!(
-        page.texts(".item__text, .item__facts li")
-            .iter()
-            .all(|text| !text.is_empty())
-    );
+    assert_eq!(page.count(".item__facts"), 3, "no list without facts");
+    assert!(page
+        .texts(".item__text, .item__facts li")
+        .iter()
+        .all(|text| !text.is_empty()));
     let bare = site().page("daily/2026-01-05/");
     assert_eq!(
         bare.count(".edition__intro"),

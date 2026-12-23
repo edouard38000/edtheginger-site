@@ -7,7 +7,7 @@
 
 use std::sync::OnceLock;
 
-use site_checks::{Page, SUB_PATH_BASE_URL, Site};
+use site_checks::{Page, Site, SUB_PATH_BASE_URL};
 
 const ROOT: &str = env!("CARGO_MANIFEST_DIR");
 

@@ -34,6 +34,7 @@
         {%- if item.text %}
         <p class="item__text">{{ item.text }}</p>
         {%- endif %}
+        {%- if item.facts or item.mentioned_on or item.discussion %}
         <ul class="item__facts">
           {%- if item.facts %}{% for fact in item.facts %}
           <li>{{ fact }}</li>
@@ -45,6 +46,7 @@
           <li><a href="{{ item.discussion }}" rel="external noopener">Discussion</a></li>
           {%- endif %}
         </ul>
+        {%- endif %}
         {%- if item.prompt %}
         <div class="get">
           <p class="get__text">{{ item.prompt }}</p>
