@@ -27,6 +27,7 @@ The `site` stage:
 - builds the site with `zola build` inside the network sandbox, into a temporary directory, with `--base-url http://127.0.0.1:<port>` so every internal link and asset points at the local copy;
 - inside the same sandbox, checks that `curl` cannot reach 1.1.1.1 or example.com, serves the build with `python3 -m http.server` on 127.0.0.1, and opens every page (every `index.html`) in agent-browser's Chrome. A page passes when it has a title and an `h1`, its stylesheet applied, no broken image, no asset from another host, no request that left 127.0.0.1, no 4xx or 5xx, and no JavaScript error;
 - from the home page, clicks REAL OR BS, PLAYBOOKS and VIDEOS in the nav (snapshot, click, snapshot) and checks each lands on its page with its heading;
+- opens the page behind the email's "Copy prompt" button with a repo in its address, and checks the repo is in the prompt and the Copy button answers;
 - fetches every distinct internal link and asset the pages name (images, clips, posters, fonts, scripts, styles, page links) and expects 200.
 
 Outbound links (Instagram, TikTok, the Playbook PDFs) are not followed: they are only checked not to be loaded by the page. The `/favicon.ico` request Chrome makes on its own is ignored.
