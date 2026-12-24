@@ -14,7 +14,6 @@ use site_checks::{Page, Site, SUB_PATH_BASE_URL};
 struct Playbook {
     title: String,
     date: String,
-    description: String,
     pdf: String,
     cover: Option<String>,
 }
@@ -50,7 +49,6 @@ fn fixture_playbooks() -> Vec<Playbook> {
             Playbook {
                 title: required("title"),
                 date: required("date"),
-                description: required("description"),
                 pdf: required("pdf"),
                 cover: value(&entry, "cover"),
             }

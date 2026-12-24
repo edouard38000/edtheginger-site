@@ -59,9 +59,8 @@
     here.searchParams.delete("ref");
     history.replaceState(history.state, "", here);
   }
-  document.querySelectorAll(".ask input[name=source]").forEach(function (input) {
-    if (source !== "direct") input.value = source;
-  });
+  // The signup carries it to the confirmed page, so both are counted under the same one.
+  document.querySelectorAll(".ask input[name=source]").forEach(function (input) { input.value = source; });
 
   send(location.pathname, false);
   if (/\/daily\/confirmed\/$/.test(location.pathname)) send("confirmed", true);

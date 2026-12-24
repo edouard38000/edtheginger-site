@@ -1,6 +1,6 @@
 {# The Ed's Daily signup form. The caller sets `form_id`, unique on the page, and `eds_daily_source`,
-   where on the site the form stands ([a-z0-9-], 32 at most); static/js/count.js puts the place the
-   visitor came from there when it knows it.
+   where on the site the form stands ([a-z0-9-], 32 at most); static/js/count.js puts where the
+   visitor came from there instead.
    A plain form: without JavaScript it posts to the endpoint ([extra] eds_daily_subscribe in
    config.toml), which answers with a redirect to /daily/check-your-inbox/ or to /daily/?error=...
    static/js/eds-daily.js sends it with fetch instead and shows the answer in the status line. The
