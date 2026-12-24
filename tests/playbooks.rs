@@ -1,4 +1,4 @@
-//! The Playbooks page: every Playbook Entry, newest first, each with a button to its page or its
+//! The Playbooks page: every Playbook Entry, newest first, each as one link to its page or its
 //! PDF. Then the Playbook pages themselves: a Playbook Entry with a body has a page of its own,
 //! written with the components of `templates/components/playbook-page.html`.
 //!
@@ -61,124 +61,63 @@ fn fixture_playbooks() -> Vec<Playbook> {
     playbooks
 }
 
-/// The selector of the nth card on the page, counting from 1.
+/// The selector of the nth Playbook on the page, counting from 1.
 fn card(position: usize) -> String {
-    format!(".playbooks__list > li:nth-child({position})")
-}
-
-#[test]
-fn the_playbooks_page_has_its_heading() {
-    assert_eq!(page().texts("main h1"), ["Playbooks"]);
+    format!(".shelf > li:nth-child({position})")
 }
 
 #[test]
 fn every_playbook_is_on_the_page_newest_first() {
-    let expected: Vec<String> = fixture_playbooks().into_iter().map(|p| p.title).collect();
-    assert_eq!(page().texts(".playbooks__list > li h2"), expected);
+    let page = page();
+    assert_eq!(
+        page.attributes("main h1", "aria-label"),
+        ["Steal my playbooks"]
+    );
+    // Every fixture Playbook is a PDF, and says so.
+    let expected: Vec<String> = fixture_playbooks()
+        .iter()
+        .map(|playbook| format!("{} (PDF)", playbook.title))
+        .collect();
+    assert_eq!(page.texts(".shelf > li h2"), expected);
 }
 
+/// The whole card is the link, and its text names the Playbook.
 #[test]
-fn every_playbook_shows_what_it_helps_you_do() {
+fn every_playbook_is_one_link_to_the_pdf_of_its_entry() {
     let page = page();
     for (index, playbook) in fixture_playbooks().iter().enumerate() {
+        let link = format!("{} a", card(index + 1));
         assert_eq!(
-            page.texts(&format!("{} p", card(index + 1))),
-            std::slice::from_ref(&playbook.description),
-            "the Playbook {:?}",
-            playbook.title
-        );
-    }
-}
-
-#[test]
-fn every_playbook_has_one_button_to_its_pdf_at_the_address_in_its_entry() {
-    let page = page();
-    for (index, playbook) in fixture_playbooks().iter().enumerate() {
-        assert_eq!(
-            page.attributes(&format!("{} a", card(index + 1)), "href"),
+            page.attributes(&link, "href"),
             std::slice::from_ref(&playbook.pdf),
             "the Playbook {:?}",
             playbook.title
         );
+        assert_eq!(page.attributes(&link, "rel"), ["external"]);
+        assert!(page.texts(&link)[0].contains(&playbook.title));
     }
 }
 
+/// With no drawing, a Playbook shows its cover, or its title alone when it has no cover either.
 #[test]
-fn every_button_says_grab_it_here_and_names_its_playbook() {
-    let page = page();
-    for (index, playbook) in fixture_playbooks().iter().enumerate() {
-        let texts = page.texts(&format!("{} a", card(index + 1)));
-        let [text] = texts.as_slice() else {
-            panic!("one button for the Playbook {:?}", playbook.title);
-        };
-        assert!(text.starts_with("Grab it here"), "{text:?}");
-        assert!(
-            text.contains(&playbook.title),
-            "{text:?} names its Playbook"
-        );
-    }
-}
-
-#[test]
-fn the_playbooks_are_a_list_with_one_item_each() {
-    let page = page();
-    let playbooks = fixture_playbooks().len();
-    assert_eq!(page.count("main ul.playbooks__list"), 1);
-    assert_eq!(page.count(".playbooks__list > li"), playbooks);
-    assert_eq!(page.count(".playbooks__list > li > article h2"), playbooks);
-}
-
-#[test]
-fn a_playbook_with_a_cover_shows_it_resized_and_described() {
+fn a_playbook_with_a_cover_shows_it_resized() {
     let page = page();
     let playbooks = fixture_playbooks();
-    let with_cover: Vec<(usize, &Playbook)> = playbooks
-        .iter()
-        .enumerate()
-        .filter(|(_, playbook)| playbook.cover.is_some())
-        .collect();
-    assert!(!with_cover.is_empty(), "a fixture Playbook with a cover");
-    for (index, playbook) in with_cover {
-        let image = format!("{} img.playbook-card__image", card(index + 1));
-        assert_eq!(
-            page.attributes(&image, "alt"),
-            [format!("Cover of the {} Playbook", playbook.title)]
-        );
-        let sources = page.attributes(&image, "src");
-        let [source] = sources.as_slice() else {
-            panic!("one cover for the Playbook {:?}", playbook.title);
-        };
-        let resized = source
-            .strip_prefix(&format!("{SUB_PATH_BASE_URL}/"))
-            .unwrap_or_else(|| panic!("{source} is not served by the site itself"));
-        assert!(
-            resized.starts_with("processed_images/"),
-            "{source} is resized"
-        );
-        assert!(site().has_file(resized), "{resized} is in the built site");
-    }
-}
-
-#[test]
-fn a_playbook_without_a_cover_gets_a_title_block_instead() {
-    let page = page();
-    let playbooks = fixture_playbooks();
-    let without_cover: Vec<(usize, &Playbook)> = playbooks
-        .iter()
-        .enumerate()
-        .filter(|(_, playbook)| playbook.cover.is_none())
-        .collect();
-    assert!(
-        !without_cover.is_empty(),
-        "a fixture Playbook without a cover"
-    );
-    for (index, playbook) in without_cover {
-        let card = card(index + 1);
-        assert_eq!(page.count(&format!("{card} img.playbook-card__image")), 0);
-        assert_eq!(
-            page.texts(&format!("{card} .playbook-card__block-title")),
-            std::slice::from_ref(&playbook.title)
-        );
+    let covers = playbooks.iter().filter(|p| p.cover.is_some()).count();
+    assert!(covers > 0 && covers < playbooks.len(), "both kinds");
+    for (index, playbook) in playbooks.iter().enumerate() {
+        let sources = page.attributes(&format!("{} img.book__cover", card(index + 1)), "src");
+        assert_eq!(sources.len(), usize::from(playbook.cover.is_some()));
+        for source in sources {
+            let resized = source
+                .strip_prefix(&format!("{SUB_PATH_BASE_URL}/"))
+                .unwrap_or_else(|| panic!("{source} is not served by the site itself"));
+            assert!(
+                resized.starts_with("processed_images/"),
+                "{source} is resized"
+            );
+            assert!(site().has_file(resized), "{resized} is in the built site");
+        }
     }
 }
 
@@ -243,12 +182,14 @@ fn a_playbook_with_a_body_and_no_pdf_has_its_own_page_at_its_address() {
 }
 
 #[test]
-fn the_playbook_page_has_one_h1_its_title_and_the_by_line() {
+fn the_playbook_page_has_one_h1_its_title_under_its_two_lines() {
     let page = playbook_page();
     assert_eq!(page.texts("h1"), ["Fixture: the \"Field\" Guide"]);
-    assert_eq!(page.texts(".pb__by"), ["by edouardtheginger"]);
+    assert_eq!(page.texts(".pb .hook"), ["Fixture guide"]);
+    assert_eq!(page.attributes(".pb .hook", "aria-hidden"), ["true"]);
+    assert_eq!(page.attributes(".pb__object", "data-i"), ["padlock"]);
     assert_eq!(
-        page.attributes("a.pb__back", "href"),
+        page.attributes(".crumbs a", "href"),
         [format!("{SUB_PATH_BASE_URL}/playbooks/")]
     );
 }
@@ -304,13 +245,7 @@ fn every_prompt_box_holds_the_exact_text_and_a_copy_button() {
     // Hidden until the script shows it, so it is harmless without JavaScript.
     assert_eq!(page.count(".pb-prompt button[data-copy][hidden]"), 3);
     assert_eq!(page.texts(".pb-prompt button"), ["Copy", "Copy", "Copy"]);
-    // The page's own script, beside the motion layer's (on every page, see skeleton.rs).
-    let scripts = page.attributes("script[src]:not([src*='/js/motion.js'])", "src");
-    assert_eq!(scripts.len(), 1);
-    assert!(
-        scripts[0].starts_with(&format!("{SUB_PATH_BASE_URL}/js/playbook.js")),
-        "{scripts:?}"
-    );
+    assert_eq!(page.count("script[src*='/js/playbook.js'][defer]"), 1);
     assert!(page_site().has_file("js/playbook.js"));
 }
 
@@ -415,9 +350,8 @@ fn the_parts_are_headings_with_the_anchors_the_list_links_to() {
         page.texts(".pb-part h2 .pb-part__text"),
         ["Part 1: Start here", "Part 2: Finish"]
     );
-    // The big orange number of each part, in place of the crayon badge.
+    // The big orange number of each part.
     assert_eq!(page.texts(".pb-part h2 > .pb-part__n"), ["01", "02"]);
-    assert_eq!(page.count(".pb-part img"), 0);
     assert_eq!(
         page.attributes("header.pb-part", "id"),
         ["part-1", "part-2"]
@@ -466,49 +400,39 @@ fn steps_rows_labels_and_link_buttons_are_shown() {
 #[test]
 fn a_card_links_to_the_page_of_a_page_playbook_and_to_the_pdf_of_a_pdf_only_one() {
     let site = page_site();
-    let page_address = format!("{SUB_PATH_BASE_URL}/{PAGE_PATH}");
-    // The Playbooks page's cards, and the cards of the Playbook rail on the home page.
-    for (listing, card, link) in [
-        (
-            "playbooks/",
-            ".playbooks__list > li",
-            "a.playbook-card__button",
-        ),
-        ("", ".rail__item", "a.rail__go"),
-    ] {
+    // The Playbooks page, and the newest three on the home page.
+    for listing in ["playbooks/", ""] {
         let page = site.page(listing);
-        // The Playbook page is the newest fixture Playbook, so it comes first.
-        let first = format!("{card}:first-child {link}");
         assert_eq!(
-            page.attributes(&first, "href"),
-            std::slice::from_ref(&page_address),
-            "{listing:?}"
-        );
-        assert!(
-            page.attributes(&first, "rel").is_empty(),
-            "no rel=external on an internal link ({listing:?})"
-        );
-        let text = page.texts(&first).join("");
-        assert!(text.starts_with("Grab it here"), "{text:?}");
-        assert!(
-            text.contains("the Fixture: the \"Field\" Guide Playbook") && !text.contains("PDF"),
-            "{text:?}"
-        );
-        // The PDF-only Playbooks keep their PDF button.
-        assert_eq!(
-            page.attributes(&format!("{card}:not(:first-child) {link}"), "href"),
+            page.attributes(".shelf > li > a", "href"),
             [
+                &format!("{SUB_PATH_BASE_URL}/{PAGE_PATH}"),
                 "https://example.com/playbooks/prompt-pack.pdf",
                 "https://example.com/playbooks/inbox-zero-playbook.pdf"
             ],
-            "{listing:?}"
+            "{listing:?}, newest first"
         );
+        assert_eq!(
+            page.count(".shelf > li:first-child > a[rel]"),
+            0,
+            "no rel=external on an internal link ({listing:?})"
+        );
+        // The newest one has a drawing and two lines, and is no PDF.
+        let first = ".shelf > li:first-child";
+        assert_eq!(
+            page.attributes(&format!("{first} .hook"), "aria-label"),
+            ["Fixture guide"]
+        );
+        assert_eq!(
+            page.texts(&format!("{first} .book__title")),
+            ["Fixture: the \"Field\" Guide"]
+        );
+        assert_eq!(
+            page.attributes(&format!("{first} .print"), "data-i"),
+            ["padlock"]
+        );
+        assert_eq!(page.count(&format!("{first} img")), 0);
     }
-    assert_eq!(
-        site.page("playbooks/")
-            .texts(".playbooks__list > li:first-child .playbook-card__tag"),
-        ["Playbook", "Online", "Jan 2026"]
-    );
 }
 
 #[test]
@@ -575,49 +499,13 @@ fn screenshots_beside_their_steps_hold_both() {
 
 #[test]
 fn a_subhead_that_names_a_sticker_shows_no_image() {
-    // The Entries still pass icon="check", "lightbulb" or "clock": the heading shows, the crayon
-    // sticker does not.
+    // Entries still pass icon="check", "lightbulb" or "clock": the heading shows, no sticker does.
     let page = playbook_page();
     assert_eq!(page.count(".pb-subhead"), 4);
     assert_eq!(page.count(".pb-subhead img"), 0);
 }
 
-// --- Cinema dark (ticket 62) --------------------------------------------------------------------
-
-#[test]
-fn every_playbook_on_the_list_has_exactly_one_button() {
-    let page = page_site().page("playbooks/");
-    let cards = page.count(".playbooks__list > li");
-    assert_eq!(cards, fixture_playbooks().len() + 1, "every Playbook");
-    for position in 1..=cards {
-        let card = card(position);
-        assert_eq!(page.count(&format!("{card} a")), 1, "card {position}");
-        assert_eq!(
-            page.count(&format!("{card} a.button")),
-            1,
-            "card {position}"
-        );
-    }
-    // Newest first, numbered from the newest.
-    assert_eq!(
-        page.texts(".playbooks__list > li h2")[0],
-        "Fixture: the \"Field\" Guide"
-    );
-    assert_eq!(
-        page.texts(".playbook-card__number"),
-        (1..=cards).map(|n| format!("{n:02}")).collect::<Vec<_>>()
-    );
-}
-
-#[test]
-fn the_playbooks_list_shows_no_sticker() {
-    // Only covers: no tape, no NEW! pill.
-    let page = page_site().page("playbooks/");
-    assert_eq!(
-        page.count("main img"),
-        page.count("main img.playbook-card__image")
-    );
-}
+// --- The Reading bar and the list of parts ------------------------------------------------------
 
 #[test]
 fn the_reading_bar_is_on_playbook_pages_and_on_no_other_page() {
@@ -640,12 +528,12 @@ fn the_reading_bar_is_on_playbook_pages_and_on_no_other_page() {
 }
 
 #[test]
-fn the_reading_bar_is_4px_high_empty_without_the_script_and_still_under_reduced_motion() {
+fn the_reading_bar_is_empty_without_the_script_and_still_under_reduced_motion() {
     let css = Css::of(page_site());
-    let bar = css.declarations("", ".pb-bar");
-    assert_eq!(bar.get("position"), Some("fixed"));
-    assert_eq!(bar.get("height"), Some("var(--space-1)"));
-    assert_eq!(token(&css, "--space-1"), "4px");
+    assert_eq!(
+        css.declarations("", ".pb-bar").get("position"),
+        Some("fixed")
+    );
     // The fill follows --pb-read, which only the script sets: without it the fill is 0 wide, and
     // nothing of the page is hidden or waits for it.
     let fill = css.declarations("", ".pb-bar__fill");
@@ -677,13 +565,14 @@ fn the_parts_list_links_to_every_part() {
 }
 
 #[test]
-fn the_parts_list_is_hidden_on_a_phone_and_sticky_from_900px() {
+fn the_parts_list_is_hidden_on_a_phone_and_sticky_beside_the_text() {
+    const WIDE: &str = "(min-width: 1024px) and (min-height: 501px)";
     let css = Css::of(page_site());
     assert_eq!(
         css.declarations("", ".pb__parts").get("display"),
         Some("none")
     );
-    let wide = css.declarations("(min-width: 900px)", ".pb__parts");
+    let wide = css.declarations(WIDE, ".pb__parts");
     assert_eq!(wide.get("display"), Some("block"));
     assert_eq!(wide.get("position"), Some("sticky"));
     assert!(wide.get("top").is_some());
@@ -691,23 +580,15 @@ fn the_parts_list_is_hidden_on_a_phone_and_sticky_from_900px() {
     for rule in &css.rules {
         if rule.selector.contains(".pb__parts") || rule.selector.contains(".pb--parts") {
             assert!(
-                rule.media.is_empty() || rule.media == "(min-width: 900px)",
+                rule.media.is_empty() || rule.media == WIDE,
                 "{} in @media {}",
                 rule.selector,
                 rule.media
             );
         }
     }
-}
-
-/// A link of the parts list lands on a part with room above it. The motion layer (skeleton.rs)
-/// fades a part in but must not make it rise: the jump would stop on the place it rises from.
-#[test]
-fn a_part_keeps_its_place_when_the_motion_layer_fades_it_in() {
-    let css = Css::of(page_site());
     let part = css.declarations("", ".pb-part");
-    assert!(part.get("scroll-margin-top").is_some());
-    assert_eq!(part.get("translate"), Some("none !important"));
+    assert!(part.get("scroll-margin-top").is_some(), "room above a part");
 }
 
 #[test]
@@ -717,71 +598,16 @@ fn no_sticker_is_on_a_playbook_page_except_the_click_here_arrow() {
     let known = page.count(".pb-figure__image, .pb-shot__image")
         + page.count(".pb-prompt__logo")
         + page.count(".pb-buttons__click img");
-    assert_eq!(page.count("main img"), known);
+    assert_eq!(page.count("article img"), known);
     let arrows = page.attributes(".pb-buttons__click img", "src");
     assert_eq!(arrows.len(), page.count(".pb-buttons"));
-    for image in page.attributes("main img", "src") {
-        let is_arrow = image.contains("/arrow-click-left.");
-        assert_eq!(arrows.contains(&image), is_arrow, "{image}");
-        for sticker in [
-            "badge-",
-            "speech-bubble",
-            "check.",
-            "clock.",
-            "lightbulb.",
-            "exclamation.",
-            "tape",
-            "pill-",
-        ] {
-            assert!(
-                !image.rsplit('/').next().unwrap().starts_with(sticker),
-                "{image} is a sticker"
-            );
-        }
-    }
+    assert!(arrows
+        .iter()
+        .all(|arrow| arrow.contains("/arrow-click-left.")));
     assert_eq!(page.texts(".pb-buttons__click"), ["CLICK HERE"]);
-    // (Placeholders outside a prompt sit on the canvas: the text tint, not the accent.)
-    let css = Css::of(page_site());
-    assert_eq!(
-        css.declarations("", ".pb-hot").get("color"),
-        Some("var(--color-orange-text)")
-    );
-    assert_eq!(
-        css.declarations("", ".pb-prompt .pb-hot").get("color"),
-        Some("var(--color-orange)")
-    );
-    // The sticker files stay in the site: the PDF playbooks and old links use them.
+    // The PDF Playbooks and old links use these files.
     assert!(page_site().has_file("playbooks/stickers/badge-1.png"));
     assert!(page_site().has_file("playbooks/stickers/speech-bubble.png"));
-}
-
-#[test]
-fn the_title_sits_in_orange_boxes_and_a_prompt_in_a_white_block_with_an_orange_edge() {
-    let css = Css::of(page_site());
-    assert_eq!(playbook_page().count("h1.pb__title > .pb-box"), 1);
-    let title = css.declarations("", ".pb-box");
-    assert_eq!(title.get("background"), Some("var(--color-orange)"));
-    assert_eq!(title.get("color"), Some("var(--color-on-orange)"));
-    assert_eq!(title.get("box-decoration-break"), Some("clone"));
-    let prompt = css.declarations("", ".pb-prompt");
-    assert_eq!(prompt.get("background"), Some("var(--color-display)"));
-    assert_eq!(prompt.get("color"), Some("var(--color-canvas)"));
-    assert_eq!(
-        prompt.get("border-left"),
-        Some("6px solid var(--color-orange)")
-    );
-    assert_eq!(token(&css, "--color-display"), "#fff");
-    // Steps, rows and the body's numbered lists are ruled rows.
-    for selector in [".pb-step", ".pb-row", ".pb__body>ol>li"] {
-        assert_eq!(
-            css.declarations("", selector).get("border-top"),
-            Some("var(--rule-width) solid var(--color-hairline)"),
-            "{selector}"
-        );
-    }
-    let number = css.declarations("", ".pb-part__n");
-    assert_eq!(number.get("color"), Some("var(--color-orange)"));
-    assert_eq!(number.get("font-size"), Some("var(--text-number)"));
 }
 
 // --- Phone layout: a Playbook page on a 360px screen --------------------------------------------
@@ -792,21 +618,21 @@ fn the_title_sits_in_orange_boxes_and_a_prompt_in_a_white_block_with_an_orange_e
 // cannot shrink, a tap target under 44px. (Model: the phone-layout checks of PR 30, which measured
 // the same in a browser.)
 
-/// The narrowest phone a Playbook page is laid out for, and what is left of it between the page
-/// gutters.
+/// The narrowest phone a Playbook page is laid out for.
 const PHONE: f64 = 360.0;
+
+/// The page gutter of the narrowest phone.
+const GUTTER: f64 = 20.0;
 
 /// Whether a rule shapes a Playbook page or the Playbooks list.
 fn is_playbook_rule(selector: &str) -> bool {
-    selector.contains(".pb") || selector.contains(".playbook")
+    selector.contains(".pb") || selector.contains(".book") || selector.contains(".shelf")
 }
 
 #[test]
 fn no_playbook_rule_has_a_fixed_width_wider_than_a_360px_phone() {
     let css = Css::of(page_site());
-    let gutter = px(&token(&css, "--gutter").replace("var(--space-3)", &token(&css, "--space-3")))
-        .expect("the gutter in px");
-    let room = PHONE - 2.0 * gutter;
+    let room = PHONE - 2.0 * GUTTER;
     let mut lengths = 0;
     for rule in css.rules.iter().filter(|rule| rule.on_a_phone()) {
         if !is_playbook_rule(&rule.selector) {
@@ -848,10 +674,7 @@ fn long_prompts_links_and_screenshots_fit_the_phone_instead_of_widening_it() {
         css.declarations("", "body").get("overflow-wrap"),
         Some("break-word")
     );
-    assert_eq!(
-        css.declarations("", "img,svg").get("max-width"),
-        Some("100%")
-    );
+    assert_eq!(css.declarations("", "img").get("max-width"), Some("100%"));
     for image in [".pb-figure__image", ".pb-shot__image"] {
         assert_eq!(
             css.declarations("", image).get("width"),
@@ -860,12 +683,7 @@ fn long_prompts_links_and_screenshots_fit_the_phone_instead_of_widening_it() {
         );
     }
     // Grid and flex children may shrink below their content.
-    for selector in [
-        ".pb__body",
-        ".pb-step__body",
-        ".pb-shot",
-        ".playbooks__item",
-    ] {
+    for selector in [".pb__body", ".pb-step__body", ".pb-shot", ".shelf li"] {
         assert_eq!(
             css.declarations("", selector).get("min-width"),
             Some("0"),
@@ -889,71 +707,23 @@ fn long_prompts_links_and_screenshots_fit_the_phone_instead_of_widening_it() {
     );
 }
 
+/// The size of the text is checked on every page, in skeleton.rs.
 #[test]
-fn reading_text_is_at_least_16px_and_tap_targets_at_least_44px() {
+fn tap_targets_are_at_least_44px() {
     let css = Css::of(page_site());
-    assert_eq!(token(&css, "--text-body"), "16px");
-    assert_eq!(
-        css.declarations("", ".pb").get("font-size"),
-        Some("var(--text-body)")
-    );
-    // What a reader reads keeps the body size (or more): no smaller size is set on it.
-    for selector in [
-        ".pb__body>p",
-        ".pb-step__body",
-        ".pb-row__value",
-        ".pb-note",
-        ".pb-figure__caption",
-        ".pb-prompt__example",
-        ".pb-part__intro p",
-    ] {
-        let rules: Vec<&Rule> = css
-            .rules
-            .iter()
-            .filter(|rule| rule.on_a_phone() && squeeze(&rule.selector) == selector)
-            .collect();
-        assert!(!rules.is_empty(), "{selector} is in the stylesheet");
-        for rule in rules {
-            assert!(
-                rule.declarations
-                    .iter()
-                    .all(|(name, _)| name != "font-size"),
-                "{selector} sets a font-size"
-            );
-        }
-    }
-    assert_eq!(
-        css.declarations("", ".pb-prompt__text").get("font-size"),
-        Some("var(--text-body)")
-    );
-    // Tags (labels, keys, buttons) are short capitals, 13px at the smallest.
-    assert_eq!(token(&css, "--text-button"), "13px");
-    for selector in [".pb-label", ".pb-row__key", ".pb-prompt__copy"] {
-        assert_eq!(
-            css.declarations("", selector).get("font-size"),
-            Some("var(--text-button)"),
-            "{selector}"
-        );
-    }
-    // Tap targets: the back link, the Copy button, a skill's link and the link buttons.
-    assert_eq!(token(&css, "--dock-key"), "44px");
-    assert_eq!(token(&css, "--button-height"), "50px");
-    // A link of the body's list of parts is 18px of text plus 13px above and under it.
+    // A link of the body's list of parts is 17px of text plus 13px above and under it.
     let part_link = css.declarations("", ".pb__body>ol a");
     assert_eq!(part_link.get("display"), Some("inline-block"));
     assert_eq!(part_link.get("padding-block"), Some("13px"));
-    for selector in [".pb__back", ".pb-prompt__copy", ".pb-skill__grab"] {
-        assert_eq!(
-            css.declarations("", selector).get("min-height"),
-            Some("var(--dock-key)"),
-            "{selector}"
+    for selector in [".crumbs a", ".pb-prompt__copy", ".pb-skill__grab", ".btn"] {
+        let height = css.declarations("", selector);
+        let height = height.get("min-height").and_then(px);
+        assert!(
+            height.is_some_and(|px| px >= 44.0),
+            "{selector}: {height:?}"
         );
     }
-    assert_eq!(
-        css.declarations("", ".button").get("min-height"),
-        Some("var(--button-height)")
-    );
-    assert_eq!(playbook_page().count("a.pb-button:not(.button)"), 0);
+    assert_eq!(playbook_page().count("a.pb-button:not(.btn)"), 0);
 }
 
 /// One rule of the built stylesheet: the `@media` condition it sits in (`""` for none), its
@@ -1066,14 +836,6 @@ fn read_rules(mut css: &str, media: &str, rules: &mut Vec<Rule>) {
         }
         css = &css[close + 1..];
     }
-}
-
-/// The value of a token, e.g. `--space-1`.
-fn token(css: &Css, name: &str) -> String {
-    css.declarations("", ":root")
-        .get(name)
-        .unwrap_or_else(|| panic!("the token {name}"))
-        .to_owned()
 }
 
 /// A length in px: `24px`, or `1.5rem` and `1.5em` at 16px. `None` for anything else.

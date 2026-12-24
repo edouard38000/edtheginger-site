@@ -16,7 +16,7 @@
 {# A title: two lines, equally wide, the second one orange. `level` is its heading level; 0 for one that
    only repeats the heading next to it, which screen readers then skip. #}
 {% component paper.hook(a, b, level=2, id="") %}
-<{% if level == 0 %}div aria-hidden="true"{% else %}h{{ level }} aria-label="{{ a }} {{ b }}"{% endif %} class="hook" data-in{% if id %} id="{{ id }}"{% endif %}><span aria-hidden="true" style="--w:{{<paper.width line={a} />}}">{{ a }}</span><span aria-hidden="true" class="o" style="--w:{{<paper.width line={b} />}}">{{ b }}</span></{% if level == 0 %}div{% else %}h{{ level }}{% endif %}>
+<{% if level == 0 %}div aria-hidden="true"{% else %}h{{ level }} aria-label="{{ a }} {{ b }}"{% endif %} class="hook" data-in{% if id %} id="{{ id }}"{% endif %}><span aria-hidden="true" style="--w:{{<paper.width line={a} />}}">{{ a }}</span> <span aria-hidden="true" class="o" style="--w:{{<paper.width line={b} />}}">{{ b }}</span></{% if level == 0 %}div{% else %}h{{ level }}{% endif %}>
 {% endcomponent paper.hook %}
 
 {# A title of one name, however long ("LibreOffice", "Adobe Premiere Pro"): it wraps between its words

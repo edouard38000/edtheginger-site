@@ -163,16 +163,16 @@ fn a_pdf_with_no_entry_gets_its_entry_and_cover() {
     ])
     .unwrap_or_else(|message| panic!("{message}"));
     let page = built.page("playbooks/");
-    let card = ".playbooks__list > li:first-child";
+    let card = ".shelf > li:first-child";
     assert_eq!(
         page.texts(&format!("{card} h2")),
-        ["HELLOFORK - SETUP GUIDE"]
+        ["HELLOFORK - SETUP GUIDE (PDF)"]
     );
     assert_eq!(
         page.attributes(&format!("{card} a"), "href"),
         ["https://edouard38000.github.io/edtheginger-playbook/hellofork-playbook.pdf"]
     );
-    assert_eq!(page.count(&format!("{card} img.playbook-card__image")), 1);
+    assert_eq!(page.count(&format!("{card} img.book__cover")), 1);
 }
 
 #[test]

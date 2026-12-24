@@ -19,9 +19,8 @@
 </header>
 {% endcomponent part %}
 
-{# A heading inside a part (level 3) or at the top of the page (level={2}). `icon` named a crayon
-   sticker to show before it; the stickers left the Playbook pages (docs/adr/0002-cinema-dark.md),
-   so it is still accepted, for the Entries that pass it, and shows nothing. #}
+{# A heading inside a part (level 3) or at the top of the page (level={2}). `icon` once
+   named a crayon sticker to show before it: Entries still pass it, and it shows nothing. #}
 {% component subhead(text, icon="", level=3) %}
 <h{{ level }} class="pb-subhead pb-subhead--{{ level }}">{{ text | escape }}</h{{ level }}>
 {% endcomponent subhead %}
@@ -48,12 +47,12 @@
 <p class="pb-label pb-label--block">{{ text | escape }}</p>
 {% endcomponent label %}
 
-{# A small grey note (Markdown). #}
+{# A small note (Markdown). #}
 {% component note() %}
 <div class="pb-note">{{ body | trim | markdown | safe }}</div>
 {% endcomponent note %}
 
-{# A prompt to paste, in a white block with an orange left edge: the label, where it goes and the
+{# A prompt to paste, in a cream block: the label, where it goes and the
    logos on top, the exact text as selectable preformatted text, and a Copy button that copies exactly
    that text. The body is raw text, never Markdown: blank lines, numbered lines, <, & and quotes
    stay as written. Its line breaks are printed as &#10; so the HTML block has no blank line in it

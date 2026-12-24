@@ -9,21 +9,23 @@ The words this site and its tickets use. One meaning each.
 - **Tally**: the two counts `REAL: n  BS: n`, always computed from the Verdicts, never typed by hand.
 - **REAL list**: the Real or BS Videos whose Verdict is `real`, numbered from 1 in posting order and shown newest first, each with its Playbook.
 - **Playbook**: the step-by-step guide for one Video. A Playbook is a page on the site (`/playbooks/<name>/`), written in Markdown in its Entry. An older Playbook can be only a PDF (a **legacy PDF**): it stays at its existing address on the playbook site, this site links to it and never moves it. A Playbook page may keep its legacy PDF in its Entry, but the site no longer links to it.
-- **Playbook rail**: the form the Playbook shelf (the home page section that shows the newest Playbooks) takes: one row of 4:5 cover posters with big numbers, newest first, that scrolls sideways and snaps card by card. "Playbook shelf" stays the name of the section.
 - **Reading bar**: the 4px bar fixed to the top of a Playbook page that fills in orange as the reader scrolls down it. Only Playbook pages have one. It is decoration: it stays empty without JavaScript and for a reader who asked for reduced motion.
 - **Entry**: one content file describing one Video, one Playbook or one Tool (for a Playbook page, the file also holds the page itself). Adding an Entry is the only step needed to put something on the site.
-- **Alternatives library**: the free, open-source tools to use instead of a paid subscription, at `/alternatives/`. The header calls it "Free tools".
-- **Tool**: one free, open-source program in the Alternatives library, with the paid apps it can replace. Edouard's own are marked; a fork credits its upstream and is never called his.
+- **Alternatives library**: the free, open-source tools to use instead of a paid subscription, at `/alternatives/`. The menu calls it "Free tools".
+- **Tool**: one free, open-source program in the Alternatives library, with the paid apps it can replace. A fork credits its upstream and is never called Edouard's own.
+- **Gold list**: the Tools Edouard made or forked, shown apart on the Alternatives library's page.
 - **Paid app**: a subscription a Tool can replace. Its price is held once, in `data/paid-apps.toml`, with the pricing page it was read on and the day.
-- **Savings calculator**: the part of the Alternatives library where a visitor ticks what they pay for and gets the cost of a year and the Tools to try. A paid app with no confirmed price is not in it.
-- **Dock**: the fixed row of links to Instagram, TikTok and the contact email.
-- **Hero**: the top of the home page: a short muted video of Edouard's face cutting fast behind his name and tagline, the first thing a visitor sees.
-- **Wheel**: the home page section below the Playbook shelf: the Clips of the eight newest Videos that have an Instagram link, on cards fanned round a turning wheel, each opening its Video on Instagram.
-- **Ed's Daily**: Edouard's daily newsletter, sent through a pipeline he owns (the eds-daily repo). `/daily/` and the home page have its signup.
+- **Savings calculator**: the part of the Alternatives library where a visitor ticks what they pay for and gets the **bill**: the cost of a year. Dollars and euros are added up apart, never converted. A paid app with no confirmed price is not in it.
+- **Dock**: the links to Instagram, TikTok and the contact email (`[extra.dock]` in `config.toml`), shown in the footer of every page.
+- **Panel**: the strip with the links between the pages: at the foot of a computer's window, at the top of a phone's, where "Menu" opens the full list.
+- **Hero**: the top of the home page: Edouard's portrait, what Ed's Daily is, and its signup form.
+- **Drawing**: a real photographed object printed on the page in black grain, with one part in orange. The code calls it a print (`static/prints/`, ADR 0006).
+- **Ed's Daily**: Edouard's daily newsletter, sent through a pipeline of their own (the eds-daily repo). Its signup is on the home page, on `/daily/` and at the end of every page.
+- **Source**: where a visitor came from, in one word (`instagram`, `tiktok`, `direct`). Visits, signups, confirmed signups, free-app clicks and email copies are counted by it, without a cookie.
+- **Partnerships section**: the part of the home page for brands (`/#partnerships`): what Edouard offers, their numbers once they approve them, and their email as a link and a copy button.
 - **Edition**: one day's issue of Ed's Daily, at `/daily/<date>/`. Not an Entry: eds-daily writes it.
 - **Every Edition**: the list of Editions on `/daily/`, newest first. eds-daily calls it the Archive.
-- **Channel**: one part of an Edition: News, Repos, Deals or Papers. On the home page and `/daily/` its key puts its picture on the CRT screen and its first story under it.
-- **CRT screen**: the picture in glowing orange lines that marks Ed's Daily and nothing else (ADR 0005).
+- **Channel**: one of the four things in an Edition: News, Repos, Deals or Papers.
+- **CRT screen**: the picture in glowing orange lines at the top of Ed's Daily's emails (ADR 0005). The site no longer shows it.
 - **Install page**: `/daily/install/#owner/repo`, where a "Copy prompt" button of the Ed's Daily email leads: the prompt that makes an AI coding agent install that repo, ready to copy.
-- **My Story**: the last section of the home page, Edouard's story in his own words, opened by the Poster.
-- **Poster**: Edouard's portrait with the title, small captions and his tool tiles. It opens the My Story section.
+- **My Story**: Edouard's story in their own words, a page of its own at `/story/`.

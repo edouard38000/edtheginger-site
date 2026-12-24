@@ -17,6 +17,7 @@ html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust
 body {
   background: var(--color-paper) url("paper/sheet.webp") 50% 0 / 768px;
   color: var(--color-ink);
+  overflow-wrap: break-word;
   font: 17px/1.5 var(--font-body);
   overflow-x: clip;
 }

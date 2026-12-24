@@ -1,7 +1,6 @@
 // Counts visits, signups, confirmed signups, free-app clicks and email copies, each with where the
-// visitor came from. No cookie, nothing stored on the device, nothing that tells two people apart. The numbers
-// go to the address in this script's `data-count` (`goatcounter` in config.toml); without one,
-// nothing is sent. content/privacy.md says the same to the visitor.
+// visitor came from. No cookie, nothing stored on the device. The numbers go to the GoatCounter
+// address in this script's `data-count` (`goatcounter` in config.toml); without one, nothing is sent. content/privacy.md says the same to the visitor.
 // The source goes from page to page as `?ref=` on the site's own links, and leaves the address bar at once.
 (function () {
   "use strict";

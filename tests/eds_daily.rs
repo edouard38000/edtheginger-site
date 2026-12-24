@@ -1,12 +1,13 @@
-//! Ed's Daily on the site: its section on the home page, `/daily/` (the signup and the Archive), an
-//! Edition, and the pages the signup endpoint and the confirmation email send people to. The email's
+//! Ed's Daily on the site: the signup form, `/daily/` (the signup, the four things in the email and
+//! the Archive), an Edition, and the pages the signup endpoint and the confirmation email send
+//! people to. That every page ends with the form is checked in `skeleton.rs`. The email's
 //! Install page is in `daily.rs`. The fixtures hold two Editions: 5 January 2026 (one story) and
 //! 6 January 2026 (News, Repos and Papers, no Deals).
 
 use std::process::Command;
 use std::sync::OnceLock;
 
-use site_checks::{Page, Site, SUB_PATH_BASE_URL};
+use site_checks::{Site, SUB_PATH_BASE_URL};
 
 const ROOT: &str = env!("CARGO_MANIFEST_DIR");
 const ENDPOINT: &str = "https://daily.edtheginger.com/subscribe";
@@ -15,25 +16,19 @@ const EDITIONS: [&str; 2] = [
     "content/daily/editions/2026-01-06.md",
 ];
 
-/// The site as it is set today.
 fn site() -> &'static Site {
     static SITE: OnceLock<Site> = OnceLock::new();
     SITE.get_or_init(Site::build)
 }
 
-/// The site once the signup service answers: its address in config.toml.
-fn open_site() -> &'static Site {
+/// The site with no signup endpoint in config.toml.
+fn site_without_endpoint() -> &'static Site {
     static SITE: OnceLock<Site> = OnceLock::new();
     SITE.get_or_init(|| {
         let config = std::fs::read_to_string(format!("{ROOT}/config.toml")).unwrap();
-        let open: String = config
-            .lines()
-            .map(|line| match line.starts_with("eds_daily_subscribe =") {
-                true => format!("eds_daily_subscribe = \"{ENDPOINT}\"\n"),
-                false => format!("{line}\n"),
-            })
-            .collect();
-        Site::try_build_with(&[("config.toml", open.as_bytes())])
+        let closed = config.replace(ENDPOINT, "");
+        assert_ne!(closed, config, "config.toml holds the endpoint");
+        Site::try_build_with(&[("config.toml", closed.as_bytes())])
             .unwrap_or_else(|message| panic!("{message}"))
     })
 }
@@ -55,60 +50,64 @@ fn url(path: &str) -> String {
 /// The contract of the signup endpoint: the email, an empty honeypot and where the form was.
 #[test]
 fn the_form_posts_the_email_the_honeypot_and_its_source() {
-    for (path, source) in [
-        ("", "home"),
-        ("daily/", "daily-archive"),
-        ("daily/link-expired/", "daily-archive"),
-        ("daily/2026-01-06/", "daily-archive"),
+    for (path, form, source) in [
+        ("", "hero", "home"),
+        ("", "close", "page-end"),
+        ("daily/", "daily", "daily"),
+        ("daily/", "close", "page-end"),
+        ("daily/link-expired/", "daily", "daily"),
+        ("daily/2026-01-06/", "close", "page-end"),
+        ("playbooks/", "close", "page-end"),
     ] {
-        let page = open_site().page(path);
-        assert_eq!(page.attributes("form.ask", "action"), [ENDPOINT], "{path}");
-        assert_eq!(page.attributes("form.ask", "method"), ["post"], "{path}");
+        let page = site().page(path);
+        let ask = format!("form.ask:has(#{form}-email)");
+        assert_eq!(page.attributes(&ask, "action"), [ENDPOINT], "{path}");
+        assert_eq!(page.attributes(&ask, "method"), ["post"], "{path}");
         assert_eq!(
-            page.attributes("form.ask input", "name"),
+            page.attributes(&format!("{ask} input"), "name"),
             ["email", "company", "source"],
             "the fields on {path}, and nothing else"
         );
-        let email =
-            "form.ask input[name=email][type=email][autocomplete=email][maxlength='254'][required]";
-        let id = page.attributes(email, "id").pop().expect("the email field");
+        let email = "input[name=email][type=email][autocomplete=email][maxlength='254'][required]";
+        assert_eq!(page.count(&format!("{ask} {email}")), 1, "{path}");
         assert_eq!(
-            page.texts(&format!("label[for='{id}']")),
+            page.texts(&format!("label[for='{form}-email']")),
             ["Your email"],
             "{path}"
         );
         assert_eq!(
-            page.count(
-                "form.ask [aria-hidden=true] input[name=company][tabindex='-1'][autocomplete=off]"
-            ),
+            page.count(&format!(
+                "{ask} [aria-hidden=true] input[name=company][tabindex='-1'][autocomplete=off]"
+            )),
             1,
             "the honeypot on {path}: people never reach it"
         );
         assert_eq!(
-            page.attributes("form.ask input[name=source]", "value"),
+            page.attributes(&format!("{ask} input[name=source]"), "value"),
             [source],
             "{path}"
         );
         assert_eq!(
-            page.texts("form.ask [aria-live=polite]"),
+            page.texts(&format!("{ask} [role=status]")),
             [""],
             "an empty line for the answer on {path}"
+        );
+        assert_eq!(
+            page.attributes(&format!("{ask} .ask__note a"), "href"),
+            [url("privacy/")],
+            "what happens to the address, on {path}"
         );
     }
 }
 
 #[test]
-fn until_the_endpoint_answers_the_pages_say_the_signup_opens_soon() {
-    let config = std::fs::read_to_string(format!("{ROOT}/config.toml")).unwrap();
-    if !config.contains("eds_daily_subscribe = \"\"") {
-        return;
-    }
-    for path in ["", "daily/", "daily/link-expired/", "daily/2026-01-06/"] {
-        let page = site().page(path);
+fn with_no_endpoint_the_pages_say_the_signup_opens_soon() {
+    for (path, places) in [("", 2), ("daily/", 2), ("daily/link-expired/", 1)] {
+        let page = site_without_endpoint().page(path);
         assert_eq!(page.count("form"), 0, "no form to nowhere on {path}");
         assert_eq!(
             page.texts(".ask__soon"),
-            ["The signup opens here soon."],
+            vec!["The signup opens here soon."; places],
             "{path}"
         );
     }
@@ -117,7 +116,7 @@ fn until_the_endpoint_answers_the_pages_say_the_signup_opens_soon() {
 /// The script turns every answer of the endpoint into one of the form's messages.
 #[test]
 fn each_answer_of_the_endpoint_has_a_message() {
-    let page = open_site().page("daily/");
+    let page = site().page("daily/");
     for (status, answer) in [
         (202, "pending"),
         (400, "invalid_email"),
@@ -126,8 +125,9 @@ fn each_answer_of_the_endpoint_has_a_message() {
         (200, "unavailable"),
     ] {
         assert_eq!(answer_for(status), answer, "{status}");
-        let message = page.attributes("form.ask", &format!("data-message-{answer}"));
-        assert!(message.len() == 1 && !message[0].is_empty(), "{answer}");
+        let messages = page.attributes("form.ask", &format!("data-message-{answer}"));
+        assert_eq!(messages.len(), 2, "both forms: {answer}");
+        assert!(messages.iter().all(|message| !message.is_empty()));
     }
 }
 
@@ -151,158 +151,44 @@ fn answer_for(status: u16) -> String {
 /// Without JavaScript a refused signup comes back to /daily/ with no message of its own.
 #[test]
 fn without_javascript_daily_says_a_signup_that_came_back_failed() {
-    let on = |path: &str| open_site().page(path).count("form.ask noscript");
-    assert_eq!(on("daily/"), 1);
+    let on = |path: &str| site().page(path).count("form.ask noscript");
+    assert!(on("daily/") >= 1);
     assert_eq!(on("daily/link-expired/") + on("daily/2026-01-06/"), 0);
 }
 
-// --- The screen and its channels -----------------------------------------------------------------
+// --- /daily/ -------------------------------------------------------------------------------------
 
-fn assert_the_set(page: &Page, heading: &str) {
+/// The signup comes first, then what is in the email. The line that says what it is has one source.
+#[test]
+fn daily_opens_with_the_signup_then_the_four_things_in_the_email() {
+    let page = site().page("daily/");
     assert_eq!(
-        page.texts(&format!("section.set {heading}#set-title")),
-        ["Ed\u{2019}s Daily"]
+        page.attributes("h1", "aria-label"),
+        ["AI news, in Ed's Daily"]
     );
-    assert_eq!(
-        page.attributes("section.set", "aria-labelledby"),
-        ["set-title"]
-    );
-    assert_eq!(
-        page.count("section.set [data-crt] > img[alt='']"),
-        1,
-        "one picture on the glass"
-    );
-    assert_eq!(
-        page.texts(".set .channels__name"),
-        ["News", "Repos", "Deals", "Papers"]
-    );
-    let panels = page.attributes(".set [data-channel]", "aria-controls");
-    assert_eq!(
-        page.attributes(".set .lead", "id"),
-        panels,
-        "each key has its panel"
-    );
-    assert_eq!(
-        page.attributes(".set [data-channel]", "aria-pressed"),
-        ["true", "false", "false", "false"]
-    );
-    assert_eq!(page.attributes(".set .lead[hidden]", "id"), panels[1..]);
+    assert_eq!(page.count("main > .signup:first-child form.ask"), 1);
+    assert_eq!(page.texts(".four h3"), ["News", "Repos", "Deals", "Papers"]);
+    assert_eq!(page.count(".four li p"), 4);
+    let about = page.texts(".signup .lead");
+    assert_eq!(about, page.texts(".close .lead"));
+    assert!(!about[0].is_empty());
 }
 
 #[test]
-fn the_home_page_and_daily_open_with_the_same_screen() {
-    let home = site().page("");
-    assert_the_set(&home, "h2");
-    let daily = site().page("daily/");
-    assert_the_set(&daily, "h1");
+fn before_the_first_edition_there_is_no_archive() {
+    let site = site_without_editions();
+    let page = site.page("daily/");
+    assert_eq!(page.count(".archive, .archive__link"), 0);
     assert_eq!(
-        home.texts(".set__about"),
-        daily.texts(".set__about"),
-        "one line says what it is"
-    );
-}
-
-/// The pictures on the glass are published, and light: the screen's own budget is 300 KB in all.
-#[test]
-fn the_pictures_of_the_screen_are_published_and_light() {
-    let home = site().page("");
-    let mut pictures = home.attributes(".set [data-channel]", "data-picture");
-    assert_eq!(
-        home.attributes(".set .crt img", "src"),
-        pictures[..1],
-        "News is on first"
-    );
-    pictures.extend(
-        site()
-            .page("daily/confirmed/")
-            .attributes(".crt img", "src"),
-    );
-    let mut total = 0;
-    for picture in &pictures {
-        let file = picture
-            .strip_prefix(&url(""))
-            .expect("self-hosted")
-            .split('?')
-            .next()
-            .unwrap();
-        total += std::fs::metadata(site().output().join(file))
-            .unwrap_or_else(|e| panic!("{file}: {e}"))
-            .len();
-    }
-    assert!(total < 300_000, "{total} bytes");
-}
-
-#[test]
-fn each_channel_shows_the_first_story_of_the_newest_edition() {
-    let daily = site().page("daily/");
-    assert_eq!(
-        daily.texts(".set .lead__what"),
-        [
-            "The news, 6 January",
-            "Trending repos, 6 January",
-            "Deals",
-            "Papers, 6 January"
-        ]
+        page.count(".four li"),
+        4,
+        "what the email holds still shows"
     );
     assert_eq!(
-        daily.texts("#lead-news .lead__title"),
-        ["A small model that reads <canvas> & charts"]
-    );
-    assert_eq!(
-        daily.attributes("#lead-news .lead__title a", "href"),
-        ["https://news.example/small-model?a=1&b=2"]
-    );
-    assert_eq!(
-        daily.count("#lead-deals a"),
-        0,
-        "no deal that day, so no link"
-    );
-    assert_eq!(
-        daily.texts(".set .channels__count"),
-        ["2 stories", "1 repo", "1 paper"]
-    );
-    assert_eq!(
-        daily.attributes(".set .lead__more a", "href"),
-        ["news", "repos", "papers"].map(|part| url(&format!("daily/2026-01-06/#{part}")))
-    );
-}
-
-#[test]
-fn before_the_first_edition_each_channel_says_what_it_holds() {
-    for path in ["", "daily/"] {
-        let page = site_without_editions().page(path);
-        assert_the_set(&page, if path.is_empty() { "h2" } else { "h1" });
-        assert_eq!(
-            page.count(".lead a, .channels__count, .archive"),
-            0,
-            "nothing invented on {path}"
-        );
-        assert!(page
-            .texts(".lead__title")
-            .iter()
-            .all(|line| !line.is_empty()));
-    }
-    assert_eq!(
-        site_without_editions()
-            .page("daily/confirmed/")
-            .attributes(".answer .button", "href"),
-        [url("")],
-        "with no Edition to read, the way on is the home page"
-    );
-}
-
-/// Without JavaScript the keys do nothing: they go, and every channel shows.
-#[test]
-fn without_javascript_every_channel_shows() {
-    let css = site().file("main.css");
-    let rules = css
-        .split("@media (scripting: none){")
-        .nth(1)
-        .expect("the no-script rules");
-    assert!(
-        rules.starts_with(".set .channels{display:none}.lead[hidden]{display:block}"),
-        "{}",
-        &rules[..90]
+        site.page("daily/confirmed/")
+            .attributes(".signup a.btn", "href"),
+        [url("alternatives/")],
+        "with no Edition to read, the way on is the free tools"
     );
 }
 
@@ -329,9 +215,10 @@ fn the_archive_lists_every_edition_newest_first() {
 fn an_edition_shows_its_items_as_the_email_does() {
     let page = site().page("daily/2026-01-06/");
     assert_eq!(
-        page.texts("h1"),
-        ["Ed\u{2019}s Daily Tuesday 6 January 2026"]
+        page.attributes("h1", "aria-label"),
+        ["AI news, in Ed's Daily"]
     );
+    assert_eq!(page.texts(".edition__date"), ["Tuesday 6 January 2026"]);
     assert_eq!(
         page.texts(".edition__intro"),
         ["A small model reads charts today, and two repos worth your evening."]
@@ -397,12 +284,13 @@ fn a_bare_item_leaves_no_hole() {
 #[test]
 fn the_signup_pages_say_what_happens_next_and_stay_out_of_search() {
     for (path, title) in [
-        ("daily/check-your-inbox/", "Check your inbox"),
-        ("daily/confirmed/", "You\u{2019}re in."),
-        ("daily/link-expired/", "This link has expired"),
+        ("daily/check-your-inbox/", "Check your inbox now"),
+        ("daily/confirmed/", "You're in. Welcome."),
+        ("daily/link-expired/", "This link is too old"),
     ] {
         let page = site().page(path);
-        assert_eq!(page.texts("h1"), [title]);
+        assert_eq!(page.attributes("h1", "aria-label"), [title]);
+        assert!(!page.texts(".signup__answer")[0].is_empty(), "{path}");
         assert_eq!(
             page.attributes("meta[name=robots]", "content"),
             ["noindex"],
@@ -413,25 +301,19 @@ fn the_signup_pages_say_what_happens_next_and_stay_out_of_search() {
     assert_eq!(
         site()
             .page("daily/confirmed/")
-            .attributes(".answer .button", "href"),
+            .attributes(".signup a.btn", "href"),
         [url("daily/2026-01-06/")],
         "someone who just signed up can read the newest Edition"
     );
 }
 
+/// What the visitor is told about their address: who sends the email, how to leave, whom to ask.
 #[test]
-fn every_page_links_to_eds_daily() {
-    for path in ["videos/", "playbooks/", "daily/2026-01-06/"] {
-        let page = site().page(path);
-        assert_eq!(
-            page.count(&format!("header a[href='{}']", url("daily/"))),
-            1,
-            "{path}"
-        );
-        assert_eq!(
-            page.count(&format!("footer a[href='{}']", url("daily/"))),
-            1,
-            "{path}"
-        );
+fn the_privacy_page_says_what_happens_to_an_address() {
+    let page = site().page("privacy/");
+    let text = page.texts("main").concat();
+    for said in ["Resend", "cookie", "link to leave"] {
+        assert!(text.to_lowercase().contains(&said.to_lowercase()), "{said}");
     }
+    assert!(page.count("main a[href^='mailto:']") >= 1);
 }

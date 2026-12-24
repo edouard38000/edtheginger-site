@@ -16,7 +16,9 @@ Every email has a link to leave. One click takes you off the list. To have your 
 
 ## If you only visit
 
-There are no cookies here and no ads that follow you. The site counts how many times a page is opened, how many people sign up or confirm, and how often the links to free apps and the email address are used. Each count says which site the visit came from, such as Instagram or TikTok. No count says who you are.
+There are no cookies here and no ads that follow you. The site counts how many times a page is opened, how many people sign up or confirm, and how often the links to free apps and the email address are used. Each count says which site the visit came from, such as Instagram or TikTok.
+
+The counts are kept by [GoatCounter](https://www.goatcounter.com/help/privacy), a small counting service run from Ireland, on servers in Finland and Germany. With each count it notes your browser, your system, your language and your country or region. It uses your IP address to avoid counting you twice and forgets it within 8 hours, without ever saving it. No count says who you are.
 
 If you stop the moving grain with the button in the menu, your browser remembers that choice on your device. It is not sent anywhere.
 

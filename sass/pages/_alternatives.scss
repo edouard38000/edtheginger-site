@@ -88,7 +88,7 @@ s { text-decoration-color: var(--color-orange); text-decoration-thickness: 3px; 
 
 // --- One tool, one paid app, one category -------------------------------------------------------
 .crumbs { font-size: 16px; margin-bottom: 14px; }
-.crumbs a { display: inline-block; padding: 8px 0; }
+.crumbs a { display: inline-flex; align-items: center; min-height: 44px; }
 // A name in the pixel font: --w is its widest word, in em, so that no word is ever cut.
 .tool__text, .term__head > div, .page:has(> .name) { container-type: inline-size; }
 .name { font: 400 16px/.62 var(--font-title); text-transform: uppercase; font-size: min(clamp(48px, 10.5vw, 150px), 100cqw / var(--w)); padding: .1em 0 .16em; }
