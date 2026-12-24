@@ -38,7 +38,7 @@ p.sub__pick > .sub__name { grid-column: 2; }
 // The bill stays in reach: at the foot of the screen on a phone, under the padlock on a wide one.
 .total { position: sticky; bottom: 0; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 4px 16px; margin-inline: calc(var(--pad) * -1); padding: 10px var(--pad) max(12px, env(safe-area-inset-bottom)); background: var(--color-ink); color: var(--color-cream); }
 .total__line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; font-weight: 700; }
-.total__what { flex-basis: 100%; }
+.total__what { flex-basis: 100%; text-wrap: balance; }
 .total__sum { font-size: 32px; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .total__clear { flex: none; min-height: 44px; padding: 0 14px; background: none; border: var(--line) solid var(--color-cream); font-weight: 700; }
 .total__clear:hover { background: var(--color-orange); border-color: var(--color-orange); }
