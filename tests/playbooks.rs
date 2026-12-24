@@ -119,6 +119,18 @@ fn a_playbook_with_a_cover_shows_it_resized() {
     }
 }
 
+/// The cover at the top of the page is the largest thing a phone shows first: waiting for it made the
+/// page's main picture appear after 3.1 s on slow 4G (24 Dec 2026).
+#[test]
+fn only_the_covers_further_down_wait_for_the_visitor() {
+    let page = page();
+    let lazy = r#" img.book__cover[loading="lazy"]"#;
+    assert_eq!(page.count(&format!("{}{lazy}", card(1))), 0);
+    let covers = page.count("img.book__cover");
+    let at_the_top = page.count(&format!("{} img.book__cover", card(1)));
+    assert_eq!(page.count(lazy.trim()), covers - at_the_top);
+}
+
 #[test]
 fn every_image_on_the_page_has_an_alt_attribute() {
     let page = page();

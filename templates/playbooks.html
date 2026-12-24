@@ -18,7 +18,7 @@
   {% else %}
   <ul class="shelf">
     {% for playbook in playbooks %}
-    <li>{{<card.playbook entry={playbook} />}}</li>
+    <li>{{<card.playbook entry={playbook} first={loop.first} />}}</li>
     {% endfor %}
   </ul>
   {% endif %}
