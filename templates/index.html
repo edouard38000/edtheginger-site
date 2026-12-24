@@ -9,6 +9,7 @@
 {{<validate.entries formats={config.extra.formats} />}}
 {% set daily = get_section(path="daily/_index.md") %}
 {% set library = get_section(path="alternatives/_index.md") %}
+{{<validate.tools tools={library.pages} rules={config.extra.alternatives} />}}
 {% set playbooks = get_section(path="playbooks/_index.md") %}
 {% set videos = get_section(path="videos/_index.md") %}
 {% set paid = load_data(path="data/paid-apps.toml") %}
