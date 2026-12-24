@@ -1,1 +1,42 @@
-// real-or-bs
+// Real or BS: one claim, two buttons, and the stamp that answers. Then the score.
+@use "../tokens" as *;
+
+.bs { display: grid; gap: 20px clamp(28px, 4vw, 72px); }
+.bs__stage { position: relative; justify-self: center; width: min(100%, 32svh); }
+.bs__stage .print { width: 100%; }
+.stamp { position: absolute; left: 50%; top: 74%; translate: -50% -50%; rotate: -9deg; font: 400 min(34vw, 340px)/.5 var(--font-title); text-transform: uppercase; color: var(--color-orange); opacity: 0; scale: 1.7; pointer-events: none; white-space: nowrap; }
+.stamp[data-says="REAL"] { font-size: min(20vw, 205px); }
+.stamp::before { content: attr(data-says); position: absolute; inset: 0; z-index: -1; color: var(--color-paper); -webkit-text-stroke: .16em var(--color-paper); paint-order: stroke; }
+.done .stamp { opacity: 1; scale: 1; transition: scale .22s cubic-bezier(.6, 0, 1, .6) .45s, opacity .01s linear .45s; }
+.claims { display: grid; gap: 48px; margin-top: 18px; }
+.claim__n { font-weight: 700; }
+.claim__text { font-size: clamp(28px, 4vw, 62px); line-height: 1.08; letter-spacing: -.01em; margin: 6px 0 20px; text-wrap: balance; }
+.vote { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.vote button { height: clamp(84px, 9vw, 150px); border: 0; background: var(--color-ink); color: var(--color-cream); font: 400 clamp(46px, 5.6vw, 96px)/1 var(--font-title); text-transform: uppercase; padding: 0 0 .12em; transition: background .15s, translate .1s; }
+.vote button:hover { background: var(--color-orange); }
+.vote button:active { translate: 0 3px; }
+.claim__answer { font-size: 18px; max-width: 36em; }
+.claim__answer:focus { outline: none; }
+.claim__go { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+@media (min-width: 700px), (max-height: 500px) and (min-width: 560px) {
+  .bs { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); align-items: center; }
+  .bs__title { grid-column: 1 / -1; max-width: min(100%, 1180px); }
+  .bs__stage { width: min(100%, 58svh); }
+  .stamp { font-size: min(18vw, 340px); }
+  .stamp[data-says="REAL"] { font-size: min(11vw, 205px); }
+}
+
+.score { display: grid; gap: 0; }
+.tally { display: flex; flex-wrap: wrap; gap: 0 clamp(28px, 6vw, 90px); font: 400 clamp(54px, 9vw, 140px)/.8 var(--font-title); text-transform: uppercase; }
+.tally span { white-space: nowrap; }
+// The pixel font's 1 is a bare stroke: every count is in Arial.
+.tally b { font: 700 .66em/1 var(--font-body); }
+.tally__real { color: var(--color-orange); }
+.real-list__item { display: grid; grid-template-columns: clamp(48px, 9vw, 130px) minmax(0, 1fr); gap: 18px; padding: 20px 0; border-top: var(--line) solid var(--color-ink); }
+.real-list__item:last-child { border-bottom: var(--line) solid var(--color-ink); }
+.real-list__number { font: 700 clamp(44px, 6vw, 90px)/.9 var(--font-body); color: var(--color-orange); }
+.real-list__body { display: grid; gap: 8px; justify-items: start; max-width: 44rem; }
+.real-list__tested { font-size: clamp(21px, 2vw, 28px); line-height: 1.2; }
+.real-list__episode { font-weight: 700; }
+.real-list__teaser { align-self: center; font-weight: 700; font-size: 20px; }
+.score__invite { margin-top: 28px; }

@@ -1,1 +1,26 @@
-// videos
+// The videos: the object on each cover, with its links.
+@use "../tokens" as *;
+
+.videos { display: grid; grid-template-columns: 1fr 1fr; gap: 36px clamp(16px, 3vw, 48px); }
+.video { display: grid; grid-template-rows: 46vw auto auto auto; align-content: start; justify-items: start; }
+.video__picture { display: grid; place-items: end center; width: 100%; height: 100%; padding-bottom: 12px; min-height: 0; }
+.video__picture .print { width: min(100%, (46vw - 12px) * var(--ar)); }
+.video__picture img { height: 100%; width: auto; min-height: 0; }
+.video__title { font-size: clamp(19px, 1.8vw, 25px); line-height: 1.15; text-wrap: balance; }
+.video__format { margin-top: 4px; }
+.video__links { display: flex; flex-wrap: wrap; gap: 0 18px; font-weight: 700; }
+.video__links a { display: inline-block; padding: 10px 0; }
+@media (max-width: 559px) {
+  // On a phone the newest one takes the first row, the others stand two by two.
+  .video:first-child { grid-column: 1 / -1; grid-template-rows: 70vw auto auto auto; }
+  .video:first-child .print { width: min(100%, (70vw - 12px) * var(--ar)); }
+}
+@media (min-width: 560px) {
+  .videos { grid-template-columns: repeat(3, 1fr); }
+  .video { grid-template-rows: 28vw auto auto auto; }
+  .video__picture .print { width: min(100%, (28vw - 12px) * var(--ar)); }
+}
+@media (min-width: 1200px) {
+  .video { grid-template-rows: 24vw auto auto auto; }
+  .video__picture .print { width: min(100%, (24vw - 12px) * var(--ar)); }
+}

@@ -32,7 +32,7 @@
   <div class="cancel__apps">
     <p class="find" data-needs-js hidden>
       <label for="alt-search">Which app do you pay for?</label>
-      <input class="find__box" id="alt-search" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Notion" aria-describedby="alt-count">
+      <input class="find__box" id="alt-search" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="For example Notion" aria-describedby="alt-count">
     </p>
     <ul class="subs" id="apps">
       {% for app in known %}{{<alt.sub app={app} tools={tools} />}}{% endfor %}
@@ -47,7 +47,7 @@
   </div>
   {# The bill. On a phone it stays at the foot of the screen while the visitor ticks. #}
   <div class="total" id="bill" data-needs-js hidden>
-    <p class="total__line" role="status"><span class="total__what" data-savings-what>You pay</span> <strong class="total__sum" data-savings-total>$0</strong> <span>a year</span></p>
+    <p class="total__line" role="status"><span class="total__what" data-savings-what>Tick what you pay for</span> <strong class="total__sum" data-savings-total>$0</strong> <span>a year</span></p>
     <button class="total__clear" type="button" data-savings-clear hidden>Start over</button>
   </div>
 </section>

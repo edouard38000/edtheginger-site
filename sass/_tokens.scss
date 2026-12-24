@@ -16,10 +16,19 @@ $cover: "(min-width: 1024px) and (min-height: 600px) and (min-aspect-ratio: 5/4)
 
   --font-title: "Square 7", Arial, sans-serif;
   --font-body: Arial, Helvetica, sans-serif;
+  --font-mono: ui-monospace, Menlo, Consolas, monospace;
 
   --pad: clamp(16px, 2.8vw, 40px);
   --bar: 56px;
   --line: 2px;
   --land: cubic-bezier(.25, 1.75, .45, 1);
   --out: cubic-bezier(.2, .8, .2, 1);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+  --space-7: 64px;
 }

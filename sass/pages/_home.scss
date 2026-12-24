@@ -60,6 +60,12 @@
   .float.b { --s: 15%; left: 74%; top: 46%; }
 }
 
+// Where the head comes near the two columns, the logos hang beside the chin, under the text.
+@media #{$cover} and (max-aspect-ratio: 3/2), #{$cover} and (max-width: 1279px) {
+  .float.a { --s: 13%; left: 17%; top: 59%; }
+  .float.b { --s: 13%; left: 72%; top: 59%; }
+}
+
 // --- The bill -----------------------------------------------------------------------------------
 .save { display: grid; gap: 28px clamp(24px, 5vw, 90px); align-items: center; }
 .save .lead { margin: 24px 0; }

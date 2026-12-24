@@ -1,1 +1,131 @@
-// alternatives
+// Free tools: the savings calculator, the gold list, the categories, and the pages of one tool,
+// one paid app, one category and the two lists of them.
+@use "../tokens" as *;
+
+// --- Cancel the subscription --------------------------------------------------------------------
+.cancel { display: grid; gap: 20px clamp(28px, 4vw, 72px); }
+.cancel__top { display: grid; align-content: center; gap: 16px; }
+.cancel__lock { height: 150px; justify-self: center; }
+.find label { display: block; font-weight: 700; margin-bottom: 6px; }
+.find__box { width: 100%; height: 56px; border: var(--line) solid var(--color-ink); background: #fff4e066; padding: 0 14px; font-size: 18px; appearance: none; }
+.find__box::placeholder { color: var(--color-ink); opacity: .75; }
+
+.subs { border-bottom: var(--line) solid var(--color-ink); margin-top: 18px; }
+.sub { border-top: var(--line) solid var(--color-ink); padding: 6px 0 12px; }
+.sub__pick { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 44px; }
+label.sub__pick { cursor: pointer; }
+p.sub__pick > .sub__name { grid-column: 2; }
+.sub__name { font-size: 20px; font-weight: 700; line-height: 1.2; }
+.sub__price { text-align: right; font-variant-numeric: tabular-nums; }
+.sub__free { padding-left: 40px; }
+.sub__free a { display: inline-block; padding: 3px 0; font-weight: 700; }
+.sub__box { appearance: none; width: 28px; height: 28px; border: var(--line) solid var(--color-ink); background: #fff4e066; cursor: pointer; display: grid; place-items: center; }
+.sub__box::before { content: ""; width: 16px; height: 16px; background: var(--color-cream); clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0, 43% 62%); scale: 0; transition: scale .15s var(--land); }
+.sub__box:checked { background: var(--color-orange); border-color: var(--color-orange); }
+.sub__box:checked::before { scale: 1; }
+.sub__pick:hover .sub__box:not(:checked) { background: var(--color-cream); }
+// What you stop paying is struck out by one orange stroke.
+.sub__name { justify-self: start; background: linear-gradient(var(--color-orange) 0 0) 0 55% / 0 4px no-repeat; transition: background-size .25s var(--out); }
+.sub--off .sub__name { background-size: 100% 4px; }
+.cancel__count { font-weight: 700; }
+.cancel__count:not(:empty) { margin-top: 14px; }
+.cancel__apps > .btn { margin-top: 18px; }
+.cancel__note { margin-top: 18px; max-width: 40em; }
+.cancel__note summary { cursor: pointer; font-weight: 700; padding: 10px 0; width: fit-content; }
+
+// The bill stays in reach: at the foot of the screen on a phone, under the padlock on a wide one.
+.total { position: sticky; bottom: 0; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 4px 16px; margin-inline: calc(var(--pad) * -1); padding: 10px var(--pad) max(12px, env(safe-area-inset-bottom)); background: var(--color-ink); color: var(--color-cream); }
+.total__line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; font-weight: 700; }
+.total__what { flex-basis: 100%; }
+.total__sum { font-size: 32px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.total__clear { flex: none; min-height: 44px; padding: 0 14px; background: none; border: var(--line) solid var(--color-cream); font-weight: 700; }
+.total__clear:hover { background: var(--color-orange); border-color: var(--color-orange); }
+.total :focus-visible { outline-color: var(--color-cream); }
+
+// A phone on its side is too short for a bill at $0: it takes its place at the foot once it counts.
+@media (max-height: 500px) { .total:not(.total--on) { position: static; } }
+
+@media (min-width: 560px) {
+  .cancel { grid-template-columns: minmax(0, 1fr) 30%; }
+  .cancel > * { grid-column: 1 / -1; }
+  .cancel__top { grid-column: 1; grid-row: 1; }
+  .cancel__lock { grid-column: 2; grid-row: 1; height: auto; width: 100%; max-width: 300px; align-self: center; }
+}
+@media (min-width: 1024px) and (min-height: 501px) {
+  .cancel { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto auto 1fr; }
+  .cancel__top { grid-column: 1 / -1; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 4vw, 72px); align-items: end; }
+  .cancel__apps { grid-column: 1; grid-row: 2 / span 2; }
+  .cancel__lock { grid-column: 2; grid-row: 2; max-width: min(100%, 48svh * var(--ar)); }
+  .total { grid-column: 2; grid-row: 3; align-self: start; top: 24px; bottom: auto; margin: 0; padding: 20px 22px 22px; flex-wrap: wrap; }
+  .total__sum { font-size: clamp(44px, 4.6vw, 76px); }
+  // The list reaches the foot of the window: the bill must stay above the panel.
+}
+
+// --- My gold list -------------------------------------------------------------------------------
+.gold__list { display: grid; gap: 40px clamp(24px, 4vw, 64px); }
+.gold__tool { display: block; text-decoration: none; }
+.gold__tool .print { width: min(100%, 300px * var(--ar)); margin: 0 auto 16px; }
+.gold__name { font-size: clamp(24px, 2.4vw, 34px); line-height: 1.1; text-decoration: underline; text-decoration-color: var(--color-orange); text-underline-offset: 5px; }
+.gold__instead { font-weight: 700; margin: 8px 0; }
+s { text-decoration-color: var(--color-orange); text-decoration-thickness: 3px; }
+.gold__tool p { max-width: 34em; }
+@media (min-width: 700px) {
+  .gold__list { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .gold__tool { display: grid; grid-template-rows: 320px; }
+  .gold__tool .print { align-self: end; }
+}
+
+// --- Every free tool, by category ---------------------------------------------------------------
+.cats { display: grid; gap: 28px clamp(24px, 3vw, 48px); }
+.cat { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 18px; align-items: start; }
+.cat > .print { width: min(96px, 120px * var(--ar)); margin: 0 auto; }
+.cat__name { font-size: 22px; line-height: 1.2; margin-bottom: 4px; }
+.cat__name a { text-decoration-color: var(--color-orange); }
+.cat__tools { display: flex; flex-wrap: wrap; gap: 0 18px; }
+.cat__tools a { display: inline-block; padding: 5px 0; }
+@media (min-width: 700px) { .cats { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1200px) { .cats { grid-template-columns: repeat(3, 1fr); } }
+
+// --- One tool, one paid app, one category -------------------------------------------------------
+.crumbs { font-size: 16px; margin-bottom: 14px; }
+.crumbs a { display: inline-block; padding: 8px 0; }
+// A name in the pixel font: --w is its widest word, in em, so that no word is ever cut.
+.tool__text, .term__head > div, .page:has(> .name) { container-type: inline-size; }
+.name { font: 400 16px/.62 var(--font-title); text-transform: uppercase; font-size: min(clamp(48px, 10.5vw, 150px), 100cqw / var(--w)); padding: .1em 0 .16em; }
+.sub-head { font-size: clamp(24px, 2.4vw, 34px); line-height: 1.1; margin: clamp(34px, 4vw, 60px) 0 16px; }
+.tool__head, .term__head { display: grid; gap: 24px clamp(28px, 4vw, 72px); }
+.tool__text > * + *, .term__head .lead { margin-top: 14px; }
+.tool__go { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 6px; }
+.tool__side { display: grid; gap: 18px; align-content: start; }
+.tool__side .print, .term__head > .print { width: min(100%, 220px * var(--ar)); margin: 0 auto; }
+.term__kicker { font-weight: 700; font-size: 20px; margin-bottom: 10px; }
+@media (min-width: 700px) {
+  .tool__head, .term__head { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; }
+  .tool__side .print, .term__head > .print { width: min(100%, 44svh * var(--ar), 460px * var(--ar)); }
+}
+.alt-instead { font-weight: 700; display: flex; flex-wrap: wrap; gap: 0 10px; }
+.alt-instead a { display: inline-block; padding: 4px 0; text-decoration: none; }
+.alt-bill { border-block: var(--line) solid var(--color-ink); padding: 8px 0; font-variant-numeric: tabular-nums; }
+.receipt__line { display: flex; justify-content: space-between; gap: 20px; padding: 6px 0; }
+.receipt__line--free { font-weight: 700; font-size: 20px; border-top: var(--line) solid var(--color-ink); margin-top: 6px; padding-top: 12px; }
+.alt-facts { margin-top: clamp(30px, 4vw, 56px); border-bottom: var(--line) solid var(--color-ink); }
+.alt-fact { border-top: var(--line) solid var(--color-ink); padding: 14px 0; display: grid; gap: 2px 28px; }
+.alt-fact dt { font-weight: 700; }
+.alt-fact dd { margin: 0; max-width: 44rem; }
+@media (min-width: 700px) { .alt-fact { grid-template-columns: 180px minmax(0, 1fr); } }
+.alt-more { max-width: 44rem; margin-top: 26px; }
+.alt-more > * + * { margin-top: 1em; }
+.alt-tools { border-bottom: var(--line) solid var(--color-ink); }
+.alt-tool { border-top: var(--line) solid var(--color-ink); padding: 18px 0; display: grid; gap: 8px clamp(28px, 4vw, 72px); }
+.alt-tool__title { font-size: clamp(22px, 2vw, 28px); line-height: 1.15; }
+.alt-tool__title a { text-decoration-color: var(--color-orange); }
+.alt-tool__what { max-width: 44rem; display: grid; gap: 6px; }
+.alt-tool__setup { font-weight: 700; }
+@media (min-width: 821px) { .alt-tool { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+.alt-categories ul { display: flex; flex-wrap: wrap; gap: 10px; }
+.chip { display: grid; place-items: center; min-height: 44px; padding: 0 14px; border: var(--line) solid var(--color-ink); font-weight: 700; font-size: 16px; text-decoration: none; }
+.chip:hover, .chip[aria-current] { background: var(--color-ink); color: var(--color-cream); }
+.alt-index { margin-top: 22px; columns: 260px 4; column-gap: 40px; }
+.alt-index li { break-inside: avoid; border-top: var(--line) solid var(--color-ink); display: flex; justify-content: space-between; align-items: center; }
+.alt-index a { flex: 1; padding: 11px 0; font-weight: 700; text-decoration: none; }
+.alt-index a:hover { text-decoration: underline; }

@@ -1,1 +1,18 @@
-// text
+// Pages that are read: My story and the privacy page.
+@use "../tokens" as *;
+
+.prose { font-size: 18px; line-height: 1.6; }
+.prose > * { max-width: 40em; }
+.prose > .hook { max-width: none; margin-bottom: 26px; }
+.prose h1 { font-size: clamp(38px, 6vw, 76px); line-height: 1; letter-spacing: -.02em; margin-bottom: 24px; }
+.prose h2 { font-size: clamp(23px, 2.2vw, 30px); line-height: 1.2; margin: 1.6em 0 .4em; }
+.prose p + p { margin-top: 1em; }
+.prose ul { list-style: square; padding-left: 1.2em; }
+.prose li + li { margin-top: .4em; }
+
+.tale { display: grid; gap: 22px clamp(28px, 5vw, 80px); }
+.tale > .print { width: min(100%, 34svh * var(--ar)); justify-self: center; }
+@media (min-width: 700px) {
+  .tale { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
+  .tale > .print { width: min(100%, 76svh * var(--ar)); position: sticky; top: 24px; }
+}

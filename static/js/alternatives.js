@@ -73,7 +73,7 @@
     boxes.forEach(function (box) { box.closest("[data-app]").classList.toggle("sub--off", box.checked); });
     bill.classList.toggle("total--on", ticked.length > 0);
     clear.hidden = ticked.length === 0;
-    what.textContent = ticked.length < 2 ? "You pay" : "You pay for " + ticked.length + " apps";
+    what.textContent = ticked.length === 0 ? "Tick what you pay for" : ticked.length + (ticked.length === 1 ? " app" : " apps") + ": you could save up to";
     total.textContent = ticked.length === 0 ? "$0" : yearly(ticked.map(function (box) {
       return { currency: box.dataset.currency, yearCents: Number(box.dataset.yearCents) };
     }));

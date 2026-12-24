@@ -4,7 +4,7 @@ title = "This link has expired"
 [extra]
 form = true
 object = "snail"
-object_alt = "A snail, photocopied, with an orange shell"
+object_alt = "A snail, photocopied, with an orange loading wheel on its shell"
 hook = ["This link", "is too old"]
 +++
 Sign up again and you'll get a new one.

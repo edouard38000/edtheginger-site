@@ -1,6 +1,7 @@
 // The Playbooks as objects with their two lines: the shelf on /playbooks/ and on the home page.
 @use "../tokens" as *;
 
+.page__title .lead { margin-top: 18px; }
 .page__title { max-width: 1100px; margin-bottom: clamp(30px, 3.4vw, 52px); }
 .shelf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 22px; align-items: end; }
 .shelf li { min-width: 0; container-type: inline-size; }
@@ -13,15 +14,27 @@
 .book:hover .print { translate: 0 -6px; }
 .book:hover .book__title { text-decoration-thickness: 3px; text-decoration-color: var(--color-orange); }
 
-@media (min-width: 700px) {
+@media (min-width: 560px) {
   .shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(44px, 5vw, 70px) clamp(24px, 4vw, 60px); }
   .book .print { height: min(clamp(230px, 26vw, 400px), calc(100cqw / var(--r))); }
 }
+@media (min-width: 560px) and (max-width: 1179px) {
+  // On a tablet the newest one takes the first row, its two lines beside it.
+  .shelf:not(.shelf--three) li:first-child { grid-column: 1 / -1; }
+  .shelf:not(.shelf--three) li:first-child .book { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 60px); }
+  .shelf:not(.shelf--three) li:first-child .print { height: min(44vw, 420px, calc(46cqw / var(--r))); margin: 0; justify-self: center; }
+  .shelf:not(.shelf--three) li:first-child .book__text { max-width: none; }
+  .shelf:not(.shelf--three) li:first-child .book__title { font-size: 20px; }
+}
 @media (min-width: 1180px) {
   .shelf:not(.shelf--three) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  // The newest one is the big one.
+  .shelf:not(.shelf--three) li:first-child { grid-area: span 2 / span 2; align-self: center; }
+  .shelf:not(.shelf--three) li:first-child .print { height: min(44vw, 620px, calc(100cqw / var(--r))); }
+  .shelf:not(.shelf--three) li:first-child .book__text { max-width: none; }
 }
 @media (max-width: 559px) {
-  // Three newest on a phone: the first one large, the other two side by side.
-  .shelf--three li:first-child { grid-column: 1 / -1; }
-  .shelf--three li:first-child .print { height: min(84vw, 330px, calc(100cqw / var(--r))); }
+  // On a phone the newest one is large, the others stand two by two.
+  .shelf li:first-child { grid-column: 1 / -1; }
+  .shelf li:first-child .print { height: min(84vw, 330px, calc(100cqw / var(--r))); }
 }

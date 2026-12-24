@@ -49,7 +49,7 @@
 {{<paper.edge />}}
 <section class="page score" aria-labelledby="score-title">
   <div class="page__title">{{<paper.hook a="The score" b="so far" id="score-title" />}}</div>
-  <p class="tally" aria-label="Tally: {{ real_count }} real, {{ bs_count }} BS"><span class="tally__real">Real {{ real_count }}</span> <span class="tally__bs">BS {{ bs_count }}</span></p>
+  <p class="tally" aria-label="Tally: {{ real_count }} real, {{ bs_count }} BS"><span class="tally__real">Real <b>{{ real_count }}</b></span> <span class="tally__bs">BS <b>{{ bs_count }}</b></span></p>
   <h2 class="sub-head">The REAL list</h2>
   {# A Video's number is its place among the real Verdicts in posting order; the newest is shown first. #}
   <ol class="real-list" role="list">

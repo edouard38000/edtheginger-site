@@ -1,1 +1,63 @@
-// daily
+// Ed's Daily: the signup page, the pages of the signup (check your inbox, confirmed, link expired,
+// also the 404 page), and one Edition.
+@use "../tokens" as *;
+
+.signup { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px clamp(24px, 4vw, 64px); align-items: center; padding-bottom: 34px; }
+.signup > .print { width: min(100%, 56vw * var(--ar), 36svh * var(--ar)); justify-self: center; }
+.signup__text { display: grid; gap: 18px; justify-items: start; min-width: 0; }
+.signup__text > .ask { width: 100%; }
+.signup__answer p + p { margin-top: .8em; }
+@media (min-width: 700px), (max-height: 500px) and (min-width: 560px) {
+  .signup { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .signup > .print { width: min(100%, 76svh * var(--ar)); }
+  .signup__text { gap: clamp(18px, 2vw, 28px); }
+}
+@media #{$wide} { .signup { min-height: calc(100svh - var(--bar)); padding-block: 28px; } }
+
+// The four Channels: a drawing, and what comes in it.
+.four { display: grid; gap: clamp(24px, 3vw, 48px) clamp(20px, 3vw, 48px); }
+.four li { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 18px; align-items: center; }
+.four .print { max-height: 130px; max-width: 104px; margin: auto; width: min(104px, 130px * var(--ar)); }
+.four h3 { font-size: 22px; line-height: 1.2; margin-bottom: 4px; }
+@media (min-width: 600px) { .four { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1100px) {
+  .four { grid-template-columns: repeat(4, 1fr); }
+  .four li { grid-template-columns: none; align-content: end; }
+  .four .print { width: min(100%, 250px * var(--ar)); max-width: none; max-height: 250px; margin: 0 auto; align-self: end; }
+}
+
+.archive__list { border-top: var(--line) solid var(--color-ink); }
+.archive__link { display: grid; gap: 2px 28px; padding: 16px 0; border-bottom: var(--line) solid var(--color-ink); text-decoration: none; }
+.archive__title { font-weight: 700; font-size: clamp(19px, 1.7vw, 24px); line-height: 1.3; text-wrap: pretty; }
+.archive__link:hover .archive__title { text-decoration: underline; text-decoration-color: var(--color-orange); }
+@media (min-width: 821px) { .archive__link { grid-template-columns: 260px minmax(0, 1fr); align-items: baseline; } }
+
+// --- One Edition --------------------------------------------------------------------------------
+.edition__head { min-height: 0 !important; }
+.edition__date { font-weight: 700; font-size: 18px; }
+.channels--bar { position: sticky; top: 0; z-index: 5; display: flex; overflow-x: auto; scrollbar-width: none; background: var(--color-ink); color: var(--color-cream); }
+@media #{$phone} { .channels--bar { top: var(--bar); border-top: var(--line) solid var(--color-panel-line); } }
+.channels__key { flex: 1 0 auto; display: grid; place-items: center; min-height: 48px; padding: 0 16px; color: inherit; font-weight: 700; font-size: 16px; text-decoration: none; white-space: nowrap; }
+.channels__key:hover { background: var(--color-panel-hover); }
+.channels__key[aria-current] { background: var(--color-orange); }
+.channels__key:focus-visible { outline-color: var(--color-cream); outline-offset: -5px; }
+
+.part { scroll-margin-top: 48px; }
+.part__title { font-size: clamp(30px, 3.4vw, 46px); line-height: 1.05; margin-bottom: 18px; }
+.item { padding: 22px 0; border-top: var(--line) solid var(--color-ink); display: grid; gap: 8px; }
+.item > * { max-width: 44rem; }
+.item__title { font-size: clamp(20px, 1.8vw, 25px); line-height: 1.25; text-wrap: pretty; }
+.item__title a { text-decoration-color: var(--color-orange); }
+.item__facts { display: flex; flex-wrap: wrap; gap: 2px 20px; font-weight: 700; font-size: 16px; }
+.get { display: grid; gap: 10px; justify-items: start; margin-top: 4px; }
+.get__text { width: 100%; padding: 14px; border: var(--line) solid var(--color-ink); background: #fff4e066; overflow-wrap: anywhere; }
+@media #{$wide} {
+  .item { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: clamp(28px, 4vw, 72px); align-items: start; }
+  .item > * { grid-column: 1; }
+  .item > .get { grid-column: 2; grid-row: 1 / span 4; margin: 0; }
+}
+
+// --- The Install page ---------------------------------------------------------------------------
+.install { display: grid; gap: 26px clamp(24px, 5vw, 80px); }
+.install__title { max-width: 560px; }
+@media #{$wide} { .install { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; } }
