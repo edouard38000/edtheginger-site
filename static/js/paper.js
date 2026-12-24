@@ -86,7 +86,7 @@ void main(){
 }`;
 function program(frag, names) {
   const p = gl.createProgram();
-  for (const [k, s] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, frag]]) { const h = gl.createShader(k); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); }
+  for (const [k, s] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, frag]]) { const h = gl.createShader(k); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS) && !gl.isContextLost()) { root.classList.remove("js"); throw new Error(gl.getShaderInfoLog(h)); } gl.attachShader(p, h); }
   gl.linkProgram(p); const u = { p }; for (const n of names) u[n] = gl.getUniformLocation(p, n); return u;
 }
 const P = program(PRINT, ["uTex", "uNoise", "uRes", "uTexel", "uDev", "uLand", "uDpr", "uOrange", "uLamp", "uFade", "uTime"]);
@@ -165,6 +165,9 @@ class Print {
     this.off(); this.dev = still ? 1 : 0; box(); this.fit(); await this.print(620);
   }
   off() { this.el.classList.remove("on"); this.land = 0; }
+  // For a page's own script: the orange of a `hold` drawing lands at a click, and lifts again.
+  async strike() { if (this.wanted) return; this.wanted = true; await this.load(); if (!this.wanted) return; this.dev = 1; await this.orange(); }
+  lift() { if (!this.wanted) return; this.wanted = false; this.job = null; this.off(); if (this.tex) this.draw(this.ink, 0); }
   async again() { if (still || !this.tex || this.dev < 1) return; this.off(); this.dev = 0; this.draw(this.ink, 0); await this.print(560); }
 }
 class Edge {
@@ -186,7 +189,8 @@ const here = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecti
 prints.forEach((p, el) => { if ("now" in el.dataset) setTimeout(() => p.print(1200), still ? 0 : +el.dataset.now || 0); else { near.observe(el); here.observe(el); } });
 const titles = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { titles.unobserve(e.target); e.target.addEventListener("animationend", v => v.target.classList.add("dry")); e.target.classList.add("seen"); } }), { threshold: .35 });
 $$(".hook[data-in]").forEach(h => titles.observe(h));
-$$(".book").forEach(b => { const p = $(".print", b)._p; b.addEventListener("pointerenter", e => e.pointerType === "mouse" && p.again()); });
+/* A Playbook with no drawing shows its cover, so a card may hold no print. */
+$$(".book").forEach(b => { const p = $(".print", b)?._p; if (p) b.addEventListener("pointerenter", e => e.pointerType === "mouse" && p.again()); });
 
 /* The plates slip a little with the scroll and the pointer; the lamp follows the pointer over the paper. */
 if (!still) {

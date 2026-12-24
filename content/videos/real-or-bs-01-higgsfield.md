@@ -13,7 +13,7 @@ instagram = "https://www.instagram.com/reel/DfxvP3CtHTo/"
 episode = 1
 tested = "An AI that edits your videos by itself"
 verdict = "bs"
-finding = "I gave it my raw takes. I still had to edit the video myself."
+finding = "It cost me 405 Higgsfield credits, and the video wasn't ready to be posted."
 clip = "clips/real-or-bs-01-higgsfield.mp4"
 still = "clips/real-or-bs-01-higgsfield.webp"
 +++

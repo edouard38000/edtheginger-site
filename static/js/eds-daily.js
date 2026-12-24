@@ -1,4 +1,4 @@
-// The signup form, the copy buttons, and the bar of an Edition of Ed's Daily. On every page, no
+// The signup form, the phone's menu, the copy buttons, and the bar of an Edition of Ed's Daily. On every page, no
 // dependency; without it the form still posts, and the email and the prompts can be selected.
 (function () {
   "use strict";
@@ -7,9 +7,9 @@
   // Without this script the form posts to the endpoint and the browser follows its redirect. With
   // it, the endpoint's answer picks one of the form's own messages (data-message-*), shown in the
   // status line, so the visitor never leaves the page. Its answers: "pending" for 202, or an error.
-  // A signup service that is off, or silent for ten seconds, is "unavailable", and what was typed stays.
+  // A signup service that is off, or silent for twenty seconds, is "unavailable", and what was typed stays.
   var KNOWN = ["pending", "invalid_email", "rate_limited", "unavailable"];
-  var PATIENCE = 10000;
+  var PATIENCE = 20000;
 
   function answerFor(response) {
     if (response.status === 202) return "pending";
@@ -18,15 +18,22 @@
     return "unavailable";
   }
 
+  // /daily/?error=...: the endpoint sent the browser back. With this script a signup never leaves its
+  // page, so "unavailable" there is the link of the email that could not be confirmed.
+  function cameBack(search) {
+    var error = new URLSearchParams(search).get("error");
+    if (error === "unavailable") return "unconfirmed";
+    return KNOWN.indexOf(error) > 0 ? error : null;
+  }
+
   if (typeof module !== "undefined") {
-    module.exports = { answerFor: answerFor }; // tests/eds_daily.rs, in Node
+    module.exports = { answerFor: answerFor, cameBack: cameBack }; // tests/eds_daily.rs, in Node
     return;
   }
 
   var forms = document.querySelectorAll(".ask");
 
   function show(form, answer) {
-    if (KNOWN.indexOf(answer) < 0) answer = "unavailable";
     form.querySelector(".ask__status").textContent = form.getAttribute("data-message-" + answer);
     form.setAttribute("data-answer", answer);
   }
@@ -62,9 +69,14 @@
     });
   });
 
-  // /daily/?error=...: the endpoint's answer to a post sent without this script.
-  var error = new URLSearchParams(window.location.search).get("error");
-  if (forms.length && KNOWN.indexOf(error) > 0) show(forms[0], error);
+  var error = cameBack(window.location.search);
+  if (forms.length && error) show(forms[0], error);
+
+  // --- The menu of a phone closes behind the visitor, also for a place on the same page ------------
+  var pages = document.getElementById("pages");
+  pages.addEventListener("click", function (event) {
+    if (event.target.closest("a") && pages.hidePopover) pages.hidePopover();
+  });
 
   // --- Copy buttons: the partnerships email, and the prompts of an Edition ----------------------
   function copies(button, text) {
@@ -74,7 +86,10 @@
     button.hidden = false;
     button.addEventListener("click", function () {
       navigator.clipboard.writeText(text).then(
-        function () { says.textContent = "Copied"; },
+        function () {
+          says.textContent = "Copied";
+          if (window.count && button.dataset.counts) window.count(button.dataset.counts);
+        },
         function () { says.textContent = "Select it and copy"; }
       ).then(function () {
         window.setTimeout(function () { says.textContent = label; }, 2000);

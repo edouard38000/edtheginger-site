@@ -80,8 +80,8 @@
     // The padlock opens with the first one: its orange shackle is what paper.js keeps for a click.
     var print = lock && lock._p;
     if (!print) return;
-    if (ticked.length > 0 && !lock.classList.contains("on")) print.load().then(function () { print.dev = 1; print.orange(); });
-    if (ticked.length === 0 && print.tex) { print.off(); print.draw(print.ink, 0); }
+    if (ticked.length > 0) print.strike();
+    else print.lift();
   }
 
   search.addEventListener("input", find);

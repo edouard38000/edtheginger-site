@@ -19,5 +19,19 @@
   const broken = [...document.images].filter((i) => i.complete && i.currentSrc && i.naturalWidth === 0).map((i) => i.currentSrc);
   const h1 = document.querySelector("h1");
   const sideways = document.documentElement.scrollWidth - innerWidth;
-  return { title: document.title, sideways, h1: h1 ? h1.innerText.trim() : "", css, images: document.images.length, broken, refs };
+  // The sections clip what sticks out, so what a phone cuts off is measured one by one. Not the drawings
+  // that may leave the sheet, nor what scrolls in its own box.
+  const scrolls = (e) => { for (let p = e.parentElement; p && p.tagName !== "MAIN"; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowX)) return true; return false; };
+  const cut = [...document.querySelectorAll("main *")].filter((e) => {
+    if (e.closest(".print, .halo, .edge, .stamp, .ask__trap, .sr-only, svg")) return false;
+    const r = e.getBoundingClientRect();
+    return r.width > 0 && r.right > innerWidth + 1 && !scrolls(e);
+  }).slice(0, 3).map((e) => `${e.tagName.toLowerCase()}.${e.className} ends at ${Math.round(e.getBoundingClientRect().right)} px`);
+  // The pixel font is for large titles only (ADR 0006).
+  const small = [...document.querySelectorAll("body *")].filter((e) => {
+    if (![...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) || !e.getClientRects().length) return false;
+    const s = getComputedStyle(e);
+    return s.fontFamily.startsWith('"Square 7"') && parseFloat(s.fontSize) < 30;
+  }).slice(0, 3).map((e) => `"${e.textContent.trim()}" in the pixel font at ${parseFloat(getComputedStyle(e).fontSize).toFixed(1)} px`);
+  return { title: document.title, sideways, cut, small, h1: h1 ? h1.innerText.trim() : "", css, images: document.images.length, broken, refs };
 })()

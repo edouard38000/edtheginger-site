@@ -1,6 +1,6 @@
 # Paper: one look for the whole site, and the signup first
 
-Every page takes the look of Edouard's covers and of their old Paperclip AI designs: real beige paper, one real object photocopied in black grain, one part of it in orange, titles in Square Sans Serif 7. It replaces cinema dark (ADR 0002), the library's own look (ADR 0003) and, on the site, the CRT screen (ADR 0005). The email keeps its own look: ADR 0005 still holds for eds-daily.
+Every page takes the look of Edouard's covers and of their old Paperclip AI designs: real beige paper, one real object photocopied in black grain, one part of it in orange, titles in Square Sans Serif 7. No page plays a Clip any more, so the Wheel of ADR 0001 is gone; its rule holds: never an embedded player. It replaces cinema dark (ADR 0002), the library's own look (ADR 0003) and, on the site, the CRT screen (ADR 0005). The email keeps its own look: ADR 0005 still holds for eds-daily.
 
 Edouard asked for it on 23 Dec 2026 from a mockup, and on 24 Dec 2026 set the order of what the site is for: sign up to Ed's Daily, see what the free apps save, email about a partnership. [`docs/design/2026-12-24-journey.md`](../design/2026-12-24-journey.md) measures where a phone visitor got stuck before.
 
@@ -8,7 +8,7 @@ Edouard asked for it on 23 Dec 2026 from a mockup, and on 24 Dec 2026 set the or
 
 - **The signup is the main action.** Its field is on the first phone screen of the home page and at the end of every page. A filled orange button is only ever the page's main action; the others are ink.
 - **Colours**: paper `#DECDB1`, ink `#120E0C`, orange `#C63B00`, cream `#FFF4E0`, and nothing else. The orange is 3.4:1 on paper, so it is for large titles and shapes; small orange text is `#8F2A00`. `sass/_tokens.scss` is the only place they live and `tests/skeleton.rs` checks the pairs.
-- **Type**: the pixel font for titles of 34 px or more, two lines as wide as each other. Everything read is Arial, 16 px or more. The font has no `€` and no accents and its "1" is a bare stroke, so sums and counts are Arial too.
+- **Type**: the pixel font for titles of 30 px or more, two lines as wide as each other. In a column too narrow for that, such as the playbook cards of a phone, the two lines are Arial. Everything read is Arial, 16 px or more. The font has no `€` and no accents and its "1" is a bare stroke, so sums and counts are Arial too.
 - **Drawings** are the ink and orange plates of a photo, in `static/prints/`, printed by `static/js/paper.js`. They arrive like a sheet under a scanner and their grain moves. Edouard asked for both, so the grain is back although ADR 0004 dropped it. The menu has a button that stops the grain, and "reduce motion" shows every drawing finished and still.
 - **Without JavaScript** or WebGL 2, the text, the forms and the links are all there; only the drawings are missing.
 - The rest of ADR 0004 holds: what moves answers the visitor, and is short.

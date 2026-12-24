@@ -2,6 +2,8 @@
 // visitor came from. No cookie, nothing stored on the device. The numbers go to the GoatCounter
 // address in this script's `data-count` (`goatcounter` in config.toml); without one, nothing is sent. content/privacy.md says the same to the visitor.
 // The source goes from page to page as `?ref=` on the site's own links, and leaves the address bar at once.
+// shortcut: a reload or a link opened in a new tab counts as "direct", since nothing is stored; keep the
+// source in the address if "direct" ever hides too much.
 (function () {
   "use strict";
 
@@ -51,7 +53,7 @@
     navigator.sendBeacon(countUrl(at, path, source, isEvent));
   }
 
-  // static/js/eds-daily.js calls it when a signup went through.
+  // static/js/eds-daily.js calls it when a signup went through, or the email was copied.
   window.count = function (name) { send(name, true); };
 
   var here = new URL(location.href);

@@ -131,11 +131,34 @@ fn each_answer_of_the_endpoint_has_a_message() {
     }
 }
 
-/// What eds-daily.js makes of the endpoint's status, run in Node.
+/// The link of the email comes back to /daily/ when the signup can't be confirmed: the message is
+/// about that link, not about the empty form under it.
+#[test]
+fn a_failed_confirmation_says_to_open_the_link_again() {
+    for (search, answer) in [
+        ("?error=unavailable", "unconfirmed"),
+        ("?error=invalid_email", "invalid_email"),
+        ("?error=rate_limited", "rate_limited"),
+        ("?error=pending", "null"),
+        ("?error=<b>", "null"),
+        ("", "null"),
+    ] {
+        assert_eq!(in_node(&format!("cameBack('{search}')")), answer);
+    }
+    let page = site().page("daily/");
+    let messages = page.attributes("form.ask", "data-message-unconfirmed");
+    assert!(messages[0].contains("link in my email again"));
+}
+
+/// What eds-daily.js makes of the endpoint's status.
 fn answer_for(status: u16) -> String {
-    let script = format!(
-        "process.stdout.write(require('{ROOT}/static/js/eds-daily.js').answerFor({{status: {status}}}))"
-    );
+    in_node(&format!("answerFor({{status: {status}}})"))
+}
+
+/// One call to a function of eds-daily.js, run in Node.
+fn in_node(call: &str) -> String {
+    let script =
+        format!("process.stdout.write(String(require('{ROOT}/static/js/eds-daily.js').{call}))");
     let output = Command::new("node")
         .args(["-e", &script])
         .output()

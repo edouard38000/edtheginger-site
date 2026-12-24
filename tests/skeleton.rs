@@ -213,9 +213,7 @@ fn brand_orange_text_is_large() {
                 [
                     ".hook .o",
                     ".pb-part__n",
-                    ".total__sum",
                     ".stamp",
-                    ".bill__free",
                     ".hero__where",
                     ".tally__real",
                     ".real-list__number"
@@ -224,6 +222,27 @@ fn brand_orange_text_is_large() {
                     || declarations.contains("var(--font-title)"),
                 "{selector} is orange: is it 24px or more?"
             );
+        }
+    }
+}
+
+/// Colours live in sass/_tokens.scss alone (ADR 0006).
+#[test]
+fn raw_colours_are_only_in_the_tokens() {
+    for folder in ["sass", "sass/pages"] {
+        for file in std::fs::read_dir(format!("{ROOT}/{folder}")).unwrap() {
+            let path = file.unwrap().path();
+            if path.is_dir() || path.ends_with("_tokens.scss") {
+                continue;
+            }
+            for line in std::fs::read_to_string(&path).unwrap().lines() {
+                let code = line.split("//").next().unwrap();
+                let raw = code
+                    .split('#')
+                    .skip(1)
+                    .any(|after| after.chars().take_while(char::is_ascii_hexdigit).count() >= 3);
+                assert!(!raw, "{}: {line}", path.display());
+            }
         }
     }
 }
@@ -264,7 +283,8 @@ fn no_text_is_under_16px() {
     assert!(read > 30, "the sizes were read: {read}");
 }
 
-/// The pixel font is for large titles and the big answers of the game: 44px or more.
+/// The pixel font is for large titles and the big answers of the game. Their size follows their box:
+/// verify.sh measures it on a phone, 30px or more.
 #[test]
 fn the_pixel_font_is_for_large_titles_only() {
     let css = site().file("main.css");

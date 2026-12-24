@@ -10,8 +10,9 @@
 <form class="ask" method="post" action="{{ config.extra.eds_daily_subscribe }}"
       data-message-pending="Almost there. I sent you an email: tap the link in it to confirm. If it isn't there, look in your spam."
       data-message-invalid_email="That email doesn't look right. Check it and send it again."
-      data-message-rate_limited="Too many tries. Wait a few minutes, then send it again."
-      data-message-unavailable="The signup isn't answering right now. Try again in a few minutes.">
+      data-message-rate_limited="Too many tries from here. Try again in an hour."
+      data-message-unavailable="The signup isn't answering right now. Try again in a few minutes."
+      data-message-unconfirmed="That didn't go through, so you're not signed up yet. Open the link in my email again in a few minutes.">
   <label class="ask__label" for="{{ form_id }}-email">Your email</label>
   <div class="ask__row">
     <input class="ask__input" id="{{ form_id }}-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" placeholder="you@example.com" required aria-describedby="{{ form_id }}-status">
@@ -25,7 +26,7 @@
   <p class="ask__status" id="{{ form_id }}-status" role="status"></p>
   <p class="ask__note">Free, every day. Leave in one click. <a href="{{ get_url(path="@/privacy.md") }}">Privacy</a></p>
   {%- if current_path == "/daily/" %}
-  <noscript><p class="ask__note">Back here after signing up? It didn't go through. Check the address and try again.</p></noscript>
+  <noscript><p class="ask__note">Back here after signing up, or after opening the link in my email? It didn't go through. Check the address, or open the link again in a few minutes.</p></noscript>
   {%- endif %}
 </form>
 {%- else %}

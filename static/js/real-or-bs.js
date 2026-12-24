@@ -15,7 +15,7 @@
       claim.querySelector("[data-answer]").hidden = true;
     });
     game.classList.remove("done");
-    if (bull && bull.tex) { bull.off(); bull.draw(bull.ink, 0); }
+    if (bull) bull.lift();
     if (focus) claims[at].querySelector("[data-vote] button").focus({ preventScroll: true });
   }
 
@@ -30,7 +30,7 @@
         answer.hidden = false;
         stamp.textContent = stamp.dataset.says = claim.dataset.claim.toUpperCase();
         game.classList.add("done");
-        if (bull) bull.load().then(function () { bull.dev = 1; bull.orange(); });
+        if (bull) bull.strike();
         answer.focus({ preventScroll: true });
       });
     });

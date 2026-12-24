@@ -55,7 +55,7 @@
 {% if own | length > 0 %}
 {{<paper.edge />}}
 <section class="page gold" aria-labelledby="own-title">
-  <div class="page__title">{{<paper.hook a="My gold list," b="made by me" id="own-title" />}}</div>
+  <div class="page__title">{{<paper.hook a="My gold list," b="made or forked" id="own-title" />}}</div>
   <ul class="gold__list">
     {% for tool in own %}
     <li>

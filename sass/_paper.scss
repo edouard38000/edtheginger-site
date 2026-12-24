@@ -30,8 +30,8 @@ body::before {
   z-index: -2;
   pointer-events: none;
   background:
-    radial-gradient(120% 95% at 22% 6%, #fff6e06b, #fff6e000 52%),
-    radial-gradient(130% 120% at 30% 20%, #5a3c1400 58%, #5a3c142e);
+    radial-gradient(120% 95% at 22% 6%, var(--color-light), var(--color-light-end) 52%),
+    radial-gradient(130% 120% at 30% 20%, var(--color-shade-end) 58%, var(--color-shade));
 }
 a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 2px; }
 ul, ol { list-style: none; padding: 0; }
@@ -84,7 +84,8 @@ html:not(.js) :is(.cat, .gold__tool) { display: block; }
 .print .org { opacity: 0; transform: translate(var(--fx, 26px), var(--fy, -34px)) rotate(var(--fr, 3deg)); }
 .print.on .org { opacity: 1; transform: none; transition: opacity .08s linear, transform .55s var(--land); }
 .print .shift { position: absolute; inset: 0; will-change: transform; }
-.calm * { animation-play-state: paused !important; }
+// The button stops the grain and what floats without end; a title still gets written.
+.calm .float .print { animation-play-state: paused; }
 
 // Where one section ends the toner gathers and stops at a cut; the next sheet starts there.
 .edge { position: relative; height: clamp(96px, 11vw, 170px); pointer-events: none; }
@@ -103,9 +104,9 @@ html:not(.js) :is(.cat, .gold__tool) { display: block; }
 
 @media #{$phone} {
   .panel { position: sticky; top: 0; }
-  .panel__home, .panel__grain { width: 46px; }
+  .panel__home, .panel__grain { width: clamp(40px, 12vw, 46px); }
   .panel__short { flex: 1 1 auto; padding: 0 6px !important; }
-  .panel__menu { flex: 1 1 auto; border-left: var(--line) solid var(--color-panel-line) !important; }
+  .panel__menu { flex: 1 1 auto; padding: 0 6px !important; border-left: var(--line) solid var(--color-panel-line) !important; }
   .panel__pages[popover] { position: fixed; inset: var(--bar) 0 auto; width: 100%; max-height: calc(100dvh - var(--bar)); overflow: auto; padding: 0 var(--pad) 12px; border: 0; background: var(--color-ink); color: var(--color-cream); }
   .panel__pages a { justify-content: flex-start; height: 56px; padding: 0; font-size: 20px; }
   .panel__pages li + li { border-top: var(--line) solid var(--color-panel-line); }
@@ -131,7 +132,7 @@ html:not(.js) :is(.cat, .gold__tool) { display: block; }
 .ask { position: relative; container-type: inline-size; max-width: 620px; }
 .ask__label { display: block; font-weight: 700; margin-bottom: 6px; }
 .ask__row { display: flex; }
-.ask__input { flex: 1 1 0; min-width: 0; height: 56px; border: var(--line) solid var(--color-ink); border-right: 0; background: #fff4e066; padding: 0 14px; font-size: 17px; }
+.ask__input { flex: 1 1 0; min-width: 0; height: 56px; border: var(--line) solid var(--color-ink); border-right: 0; background: var(--color-field); padding: 0 14px; font-size: 17px; }
 .ask__input::placeholder { color: var(--color-ink); opacity: .75; }
 .ask__button { height: 56px; }
 @container (max-width: 319px) {
@@ -166,7 +167,7 @@ html:not(.js) :is(.cat, .gold__tool) { display: block; }
 ::view-transition-image-pair(root) { isolation: auto; }
 ::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; animation: none; }
 ::view-transition-new(root) { z-index: 0; }
-::view-transition-old(root) { z-index: 1; mask: url("paper/rub.webp") 0 0 / 100% 1300% no-repeat, linear-gradient(#000 0 0); mask-composite: exclude; animation: rub .46s steps(12) both; }
+::view-transition-old(root) { z-index: 1; mask: url("paper/rub.webp") 0 0 / 100% 1300% no-repeat, linear-gradient(black 0 0); mask-composite: exclude; animation: rub .46s steps(12) both; }
 @keyframes rub { to { mask-position: 0 100%, 0 0; } }
 
 // A title is scribbled in: 20 pictures of the same chalk, one under the other.

@@ -30,10 +30,10 @@
   <div class="hero__start">
     <h2 class="hero__where">Where to start</h2>
     <ul class="start">
-      <li><a href="{{ library.permalink | safe }}"><b>Pay for fewer apps</b><span>{{ library.pages | length }} free tools and the apps they replace</span></a></li>
-      <li><a href="{{ playbooks.permalink | safe }}"><b>Do it yourself</b><span>{{ playbooks.pages | length }} step-by-step playbooks</span></a></li>
-      <li><a href="{{ get_url(path="@/real-or-bs.md") }}"><b>Real or BS?</b><span>Viral AI claims, tested on camera</span></a></li>
-      <li><a href="{{ section.permalink | safe }}#partnerships"><b>Work with me</b><span>Partnerships, by email</span></a></li>
+      <li><a href="{{ library.permalink | safe }}"><b>You pay for too many apps</b><span>{{ library.pages | length }} free ones to use instead</span></a></li>
+      <li><a href="{{ playbooks.permalink | safe }}"><b>You want to learn AI</b><span>{{ playbooks.pages | length }} step-by-step playbooks</span></a></li>
+      <li><a href="{{ get_url(path="@/real-or-bs.md") }}"><b>You saw a wild AI claim</b><span>Play Real or BS</span></a></li>
+      <li><a href="{{ section.permalink | safe }}#partnerships"><b>You want to work with me</b><span>Partnerships, by email</span></a></li>
     </ul>
   </div>
 </section>
@@ -106,7 +106,7 @@
     </dl>
     {% endif %}
     <p class="partners__mail"><a href="mailto:{{ config.extra.dock.email }}" data-event="email-open">{{ config.extra.dock.email }}</a></p>
-    <button class="btn btn--ink" type="button" data-copy-text="{{ config.extra.dock.email }}" data-event="email-copy" hidden><span aria-live="polite">Copy my email</span></button>
+    <button class="btn btn--ink" type="button" data-copy-text="{{ config.extra.dock.email }}" data-counts="email-copy" hidden><span aria-live="polite">Copy my email</span></button>
   </div>
   {{<paper.print name="briefcase" label="A briefcase, photocopied, with orange folders coming out" class="partners__case" />}}
 </section>

@@ -94,7 +94,7 @@ fn where_to_start_leads_to_the_four_things_to_do() {
         ]
     );
     let lines = home.texts(".start a span");
-    assert_eq!(lines[0], "5 free tools and the apps they replace");
+    assert_eq!(lines[0], "5 free ones to use instead");
     assert_eq!(lines[1], "2 step-by-step playbooks");
 }
 
@@ -198,7 +198,7 @@ fn a_brand_finds_the_email_as_a_link_and_a_copy_button() {
         [mailto]
     );
     assert_eq!(home.texts("#partnerships a[href^='mailto:']"), [EMAIL]);
-    let copy = "#partnerships button[data-event=email-copy]";
+    let copy = "#partnerships button[data-counts=email-copy]";
     assert_eq!(home.attributes(copy, "data-copy-text"), [EMAIL]);
     // Copying needs the script, so the button waits for it; the link does not.
     assert_eq!(home.count(&format!("{copy}[hidden]")), 1);

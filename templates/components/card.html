@@ -11,7 +11,7 @@
   <span class="book__title">{{ entry.title }}{% if not online %} (PDF){% endif %}</span>
   </div>
   {% else %}
-  {% if entry.extra.cover %}{% set cover = resize_image(path=entry.extra.cover, width=640, op="fit_width", format="webp", quality=80) %}<img class="book__cover" src="{{ cover.url | safe }}" width="{{ cover.width }}" height="{{ cover.height }}" alt="" loading="lazy" decoding="async">{% endif %}
+  {% if entry.extra.cover %}{% set cover = resize_image(path=entry.extra.cover, width=640, op="fit_width", format="webp", quality=80) %}<img class="book__cover" style="--r:{{ cover.width / cover.height | round(precision=4) }}" src="{{ cover.url | safe }}" width="{{ cover.width }}" height="{{ cover.height }}" alt="" loading="lazy" decoding="async">{% endif %}
   <div class="book__text"><h{{ level }} class="book__plain">{{ entry.title }}{% if not online %} (PDF){% endif %}</h{{ level }}></div>
   {% endif %}
 </a>

@@ -1,7 +1,6 @@
 +++
 title = "STARDIVE: THE FULL SETUP GUIDE"
 date = 2026-12-16
-description = "unspecified"
 
 [extra]
 object = "phone"

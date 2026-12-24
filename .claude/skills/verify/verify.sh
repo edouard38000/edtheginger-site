@@ -103,6 +103,8 @@ inside() {
              (if .h1 == "" then "no h1" else empty end),
              (if .css == 0 then "no stylesheet applied" else empty end),
              (if .sideways > 0 then "scrolls sideways by \(.sideways) px on a phone" else empty end),
+             (.cut[] | "cut off on a phone: \(.)"),
+             (.small[]),
              (.broken[] | "broken image \(.)"),
              (.refs[] | select(.kind == "asset" and (.local | not)) | "external asset \(.url)")' <<<"$data"
       ab network requests | jq -r --arg b "$base/" '(.data.requests // error("no request log"))[]
@@ -153,6 +155,43 @@ inside() {
     printf '%s\t%s\t%s\n' PASS "savings total" "$(jq -r '.names | join(" + ")' <<<"$data") = $got a year"
   else
     printf '%s\t%s\t%s\n' FAIL "savings total" "showed '$got', data/paid-apps.toml adds up to '$want'"
+  fi
+
+  # The phone's menu closes behind the visitor, also for a place on the page they are on.
+  ab open "$base/" >/dev/null
+  ab wait --load load >/dev/null 2>&1
+  ab click ".panel__menu" >/dev/null
+  ab click ".panel__pages a[href\$='#partnerships']" >/dev/null
+  sleep 0.5
+  got=$(ab eval '[document.querySelector("#pages").matches(":popover-open") ? "open" : "closed", location.hash].join(" ")' | jq -r '.data.result // empty')
+  if [[ $got == "closed #partnerships" ]]; then
+    printf '%s\t%s\t%s\n' PASS "phone menu" "closed on #partnerships"
+  else
+    printf '%s\t%s\t%s\n' FAIL "phone menu" "after Partnerships: '$got'"
+  fi
+
+  # A visitor who stopped the grain still gets the titles, on the next page too.
+  ab eval 'document.querySelector("#grain").click()' >/dev/null
+  ab open "$base/privacy/" >/dev/null
+  ab wait --load load >/dev/null 2>&1
+  sleep 2
+  got=$(ab eval '[document.documentElement.classList.contains("calm") ? "calm" : "moving", ...[...document.querySelectorAll("h1 span")].map(s => getComputedStyle(s).maskImage)].join(" ")' | jq -r '.data.result // empty')
+  ab eval 'localStorage.removeItem("grain")' >/dev/null
+  if [[ $got == "calm none none" ]]; then
+    printf '%s\t%s\t%s\n' PASS "grain stopped" "the next page's title is written in full"
+  else
+    printf '%s\t%s\t%s\n' FAIL "grain stopped" "the next page's title: '$got'"
+  fi
+
+  # On a tablet held upright the bill stands above the panel, not under it.
+  ab set viewport 834 1194 >/dev/null
+  ab open "$base/alternatives/" >/dev/null
+  ab wait --load load >/dev/null 2>&1
+  got=$(ab eval '[document.querySelector("#bill"), document.querySelector(".panel")].map(e => e.getBoundingClientRect()).reduce((bill, panel) => bill.bottom <= panel.top + 1 ? "above" : `${bill.bottom} under ${panel.top}`)' | jq -r '.data.result // empty')
+  if [[ $got == above ]]; then
+    printf '%s\t%s\t%s\n' PASS "bill on a tablet" "above the panel"
+  else
+    printf '%s\t%s\t%s\n' FAIL "bill on a tablet" "$got"
   fi
 
   # Drive the panel on a computer: from the home page, click each link and land on its page.

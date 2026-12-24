@@ -13,6 +13,13 @@ $cover: "(min-width: 1024px) and (min-height: 600px) and (min-aspect-ratio: 5/4)
   --color-orange-text: #8f2a00;
   --color-panel-line: #3a312b;
   --color-panel-hover: #2b2420;
+  --color-field: #fff4e066; // a box to fill, on paper
+  --color-bar-ground: #120e0c33;
+  // The lamp over the desk: its light and its shade, each fading to nothing.
+  --color-light: #fff6e06b;
+  --color-light-end: #fff6e000;
+  --color-shade: #5a3c142e;
+  --color-shade-end: #5a3c1400;
 
   --font-title: "Square 7", Arial, sans-serif;
   --font-body: Arial, Helvetica, sans-serif;

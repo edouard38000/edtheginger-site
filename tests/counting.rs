@@ -141,7 +141,7 @@ fn nothing_is_counted_without_a_counter() {
 #[test]
 fn the_clicks_that_matter_are_counted() {
     let home = site().page("");
-    assert_eq!(home.count("[data-event=email-copy]"), 1);
+    assert_eq!(home.count("[data-counts=email-copy]"), 1);
     assert!(home.count("a[href^='mailto:'][data-event=email-open]") >= 1);
     let tool = site().page("alternatives/quick-notes/");
     assert_eq!(tool.count("a[data-event=free-app]"), 2);

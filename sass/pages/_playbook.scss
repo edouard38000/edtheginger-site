@@ -9,7 +9,7 @@
 .pb-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 // The Reading bar. playbook.js sets --pb-read (0 to 1) as the reader scrolls.
-.pb-bar { position: fixed; inset: 0 0 auto; z-index: 9; height: 5px; background: #120e0c33; pointer-events: none; }
+.pb-bar { position: fixed; inset: 0 0 auto; z-index: 9; height: 5px; background: var(--color-bar-ground); pointer-events: none; }
 .pb-bar__fill { display: block; height: 100%; background: var(--color-orange); transform: scaleX(var(--pb-read, 0)); transform-origin: left; }
 @media #{$phone} { .pb-bar { top: var(--bar); } }
 @media (prefers-reduced-motion: reduce) { .pb-bar__fill { transform: scaleX(0); } }

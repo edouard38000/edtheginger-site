@@ -50,7 +50,7 @@
 .item__title a { text-decoration-color: var(--color-orange); }
 .item__facts { display: flex; flex-wrap: wrap; gap: 2px 20px; font-weight: 700; font-size: 16px; }
 .get { display: grid; gap: 10px; justify-items: start; margin-top: 4px; }
-.get__text { width: 100%; padding: 14px; border: var(--line) solid var(--color-ink); background: #fff4e066; overflow-wrap: anywhere; }
+.get__text { width: 100%; padding: 14px; border: var(--line) solid var(--color-ink); background: var(--color-field); overflow-wrap: anywhere; }
 @media #{$wide} {
   .item { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: clamp(28px, 4vw, 72px); align-items: start; }
   .item > * { grid-column: 1; }

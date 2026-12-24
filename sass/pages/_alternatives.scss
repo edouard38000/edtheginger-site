@@ -9,7 +9,7 @@
 // Its room is kept from the first paint, so the list doesn't jump when alternatives.js shows it.
 .on .find[hidden] { display: block !important; }
 .find label { display: block; font-weight: 700; margin-bottom: 6px; }
-.find__box { width: 100%; height: 56px; border: var(--line) solid var(--color-ink); background: #fff4e066; padding: 0 14px; font-size: 18px; appearance: none; }
+.find__box { width: 100%; height: 56px; border: var(--line) solid var(--color-ink); background: var(--color-field); padding: 0 14px; font-size: 18px; appearance: none; }
 .find__box::placeholder { color: var(--color-ink); opacity: .75; }
 
 .subs { border-bottom: var(--line) solid var(--color-ink); margin-top: 18px; }
@@ -21,7 +21,7 @@ p.sub__pick > .sub__name { grid-column: 2; }
 .sub__price { text-align: right; font-variant-numeric: tabular-nums; }
 .sub__free { padding-left: 40px; }
 .sub__free a { display: inline-block; padding: 3px 0; font-weight: 700; }
-.sub__box { appearance: none; width: 28px; height: 28px; border: var(--line) solid var(--color-ink); background: #fff4e066; cursor: pointer; display: grid; place-items: center; }
+.sub__box { appearance: none; width: 28px; height: 28px; border: var(--line) solid var(--color-ink); background: var(--color-field); cursor: pointer; display: grid; place-items: center; }
 .sub__box::before { content: ""; width: 16px; height: 16px; background: var(--color-cream); clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0, 43% 62%); scale: 0; transition: scale .15s var(--land); }
 .sub__box:checked { background: var(--color-orange); border-color: var(--color-orange); }
 .sub__box:checked::before { scale: 1; }
@@ -47,6 +47,9 @@ p.sub__pick > .sub__name { grid-column: 2; }
 // A phone on its side is too short for a bill at $0: it takes its place at the foot once it counts.
 @media (max-height: 500px) { .total:not(.total--on) { position: static; } }
 
+// Where the panel is at the foot of the window (a tablet held upright), the bill stands on it.
+@media #{$wide} and (max-width: 1023px) { .total { bottom: var(--bar); } }
+
 @media (min-width: 560px) {
   .cancel { grid-template-columns: minmax(0, 1fr) 30%; }
   .cancel > * { grid-column: 1 / -1; }
@@ -60,7 +63,6 @@ p.sub__pick > .sub__name { grid-column: 2; }
   .cancel__lock { grid-column: 2; grid-row: 2; max-width: min(100%, 48svh * var(--ar)); }
   .total { grid-column: 2; grid-row: 3; align-self: start; top: 24px; bottom: auto; margin: 0; padding: 20px 22px 22px; flex-wrap: wrap; }
   .total__sum { font-size: clamp(44px, 4.6vw, 76px); }
-  // The list reaches the foot of the window: the bill must stay above the panel.
 }
 
 // --- My gold list -------------------------------------------------------------------------------

@@ -1,7 +1,6 @@
 +++
 title = "FREEFALL: THE FULL SETUP GUIDE"
 date = 2026-12-15
-description = "unspecified"
 
 [extra]
 object = "mouth"

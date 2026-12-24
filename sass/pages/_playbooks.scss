@@ -6,35 +6,59 @@
 .shelf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 22px; align-items: end; }
 .shelf li { min-width: 0; container-type: inline-size; }
 .book { display: flex; flex-direction: column; align-items: center; text-decoration: none; }
-.book .print { height: min(210px, calc(100cqw / var(--r))); margin-bottom: 18px; transition: translate .35s var(--out); }
+.book :is(.print, .book__cover) { height: min(210px, calc(100cqw / var(--r))); margin-bottom: 18px; transition: translate .35s var(--out); }
 .book__text { width: 100%; max-width: 420px; }
 .book__title { display: block; margin-top: 12px; font-size: 16px; line-height: 1.35; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-wrap: pretty; }
 .book__plain { font-size: 20px; line-height: 1.2; }
-.book__cover { width: 100%; max-height: 320px; object-fit: cover; object-position: top; margin-bottom: 18px; }
-.book:hover .print { translate: 0 -6px; }
+.book__cover { width: auto; border: var(--line) solid var(--color-ink); + .book__text { text-align: center; } }
+.book:hover :is(.print, .book__cover) { translate: 0 -6px; }
 .book:hover .book__title { text-decoration-thickness: 3px; text-decoration-color: var(--color-orange); }
 
+// In a narrow column the pixel font would be too small to read: its two lines are Arial there.
+@container (max-width: 319px) {
+  .book .hook { font: 700 18px/1.2 var(--font-body); }
+  .book .hook span { width: auto; height: auto; font-size: inherit; line-height: inherit; white-space: normal; }
+  .book .hook span + span { margin-top: 0; }
+  .book .hook .o { color: var(--color-orange-text); }
+}
+
+// One card across the whole row, its lines beside it.
+@mixin across {
+  grid-column: 1 / -1;
+  .book { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 60px); }
+  .book :is(.print, .book__cover) { height: min(44vw, 420px, calc(46cqw / var(--r))); margin: 0; justify-self: center; }
+  .book__text { max-width: none; text-align: left; }
+  :is(.book__title, .book__plain) { font-size: 20px; }
+}
+
+@media (max-width: 559px) {
+  // On a phone the newest one is large and the others stand two by two; so is the last one, when it would be alone.
+  .shelf li:is(:first-child, :last-child:nth-child(even)) {
+    grid-column: 1 / -1;
+    :is(.print, .book__cover) { height: min(84vw, 330px, calc(100cqw / var(--r))); }
+  }
+}
 @media (min-width: 560px) {
-  .shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(44px, 5vw, 70px) clamp(24px, 4vw, 60px); }
-  .book .print { height: min(clamp(230px, 26vw, 400px), calc(100cqw / var(--r))); }
+  .shelf { gap: clamp(44px, 5vw, 70px) clamp(24px, 4vw, 60px); }
+  .book :is(.print, .book__cover) { height: min(clamp(230px, 26vw, 400px), calc(100cqw / var(--r))); }
 }
 @media (min-width: 560px) and (max-width: 1179px) {
-  // On a tablet the newest one takes the first row, its two lines beside it.
-  .shelf:not(.shelf--three) li:first-child { grid-column: 1 / -1; }
-  .shelf:not(.shelf--three) li:first-child .book { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 60px); }
-  .shelf:not(.shelf--three) li:first-child .print { height: min(44vw, 420px, calc(46cqw / var(--r))); margin: 0; justify-self: center; }
-  .shelf:not(.shelf--three) li:first-child .book__text { max-width: none; }
-  .shelf:not(.shelf--three) li:first-child .book__title { font-size: 20px; }
+  .shelf li:is(:first-child, :last-child:nth-child(even)) { @include across; }
 }
 @media (min-width: 1180px) {
-  .shelf:not(.shelf--three) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   // The newest one is the big one.
-  .shelf:not(.shelf--three) li:first-child { grid-area: span 2 / span 2; align-self: center; }
-  .shelf:not(.shelf--three) li:first-child .print { height: min(44vw, 620px, calc(100cqw / var(--r))); }
-  .shelf:not(.shelf--three) li:first-child .book__text { max-width: none; }
+  .shelf:not(.shelf--three) li:first-child {
+    grid-area: span 2 / span 2;
+    align-self: center;
+    :is(.print, .book__cover) { height: min(44vw, 620px, calc(100cqw / var(--r))); }
+    .book__text { max-width: none; }
+  }
 }
-@media (max-width: 559px) {
-  // On a phone the newest one is large, the others stand two by two.
-  .shelf li:first-child { grid-column: 1 / -1; }
-  .shelf li:first-child .print { height: min(84vw, 330px, calc(100cqw / var(--r))); }
+@media (min-width: 1180px) and (max-width: 1699px) {
+  .shelf:not(.shelf--three) li:last-child:nth-child(3n + 1) { @include across; }
+}
+@media (min-width: 1700px) {
+  .shelf:not(.shelf--three) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .shelf:not(.shelf--three) li:last-child:nth-child(4n + 2) { @include across; }
 }

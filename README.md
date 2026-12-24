@@ -9,7 +9,7 @@ scripts, one per job. The pages read and work without any of them, unless noted:
 
 | Script (`static/js/`) | What it does |
 | --- | --- |
-| `on.js`, `paper.js` | The Drawings and the moving grain (WebGL2). Without it the Drawings are plain pictures |
+| `on.js`, `paper.js` | The Drawings and the moving grain (WebGL2). Without it the titles are plain text and the Drawings take no room |
 | `eds-daily.js` | The signup form's answers on the page, and the Copy buttons. Without it the form still posts |
 | `count.js` | The cookie-free counts, by Source. Sends nothing while `goatcounter` is empty in `config.toml` |
 | `alternatives.js` | The search box and the Savings calculator, both hidden without it |
