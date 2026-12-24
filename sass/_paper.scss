@@ -1,0 +1,181 @@
+// The paper look (docs/adr/0006), shared by every page: the sheet, titles, buttons, printed
+// drawings, the toner edge, the panel, the signup form and the foot of the page.
+// Written for a phone first; $phone, $wide and $cover (sass/_tokens.scss) are its only breakpoints
+// that change a layout.
+@use "tokens" as *;
+
+@font-face {
+  font-family: "Square 7";
+  src: url("paper/square-7.woff2") format("woff2");
+  font-display: swap;
+}
+
+// --- The sheet ----------------------------------------------------------------------------------
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+@media #{$phone} { html { scroll-padding-top: var(--bar); } }
+body {
+  background: var(--color-paper) url("paper/sheet.webp") 50% 0 / 768px;
+  color: var(--color-ink);
+  font: 17px/1.5 var(--font-body);
+  overflow-x: clip;
+}
+@media #{$wide} { body { padding-bottom: var(--bar); } }
+// It lies under a lamp: a little brighter top left, a little darker bottom right.
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 95% at 22% 6%, #fff6e06b, #fff6e000 52%),
+    radial-gradient(130% 120% at 30% 20%, #5a3c1400 58%, #5a3c142e);
+}
+a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 2px; }
+ul, ol { list-style: none; padding: 0; }
+button, input { font: inherit; color: inherit; border-radius: 0; }
+button { cursor: pointer; }
+img { display: block; max-width: 100%; height: auto; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 4px; }
+section:focus { outline: none; }
+.skip-link { position: fixed; left: var(--pad); top: -60px; z-index: 20; background: var(--color-ink); color: var(--color-cream); padding: 12px 16px; }
+.skip-link:focus { top: 12px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.page { position: relative; padding: clamp(34px, 3.4vw, 54px) var(--pad) clamp(14px, 1.6vw, 26px); overflow-x: clip; }
+.lead { font-size: clamp(18px, 1.5vw, 21px); line-height: 1.45; max-width: 36em; text-wrap: pretty; }
+.more { margin-top: clamp(28px, 3vw, 44px); font-weight: 700; font-size: 18px; }
+.more a { display: inline-block; padding: 10px 0; }
+
+// --- Titles -------------------------------------------------------------------------------------
+// Two lines of capitals, each exactly as wide as the other: --w is the line's width in em
+// (templates/components/paper.html). The pixel font is for these and nothing small.
+.hook { display: block; container-type: inline-size; width: 100%; font: 400 16px/1 var(--font-title); text-transform: uppercase; }
+.hook span { display: block; position: relative; width: max-content; white-space: nowrap; font-size: calc(100cqw / var(--w)); height: .5em; line-height: .5em; }
+.hook span + span { margin-top: 1.9cqw; }
+.hook .o { color: var(--color-orange); }
+
+// --- Buttons ------------------------------------------------------------------------------------
+// Orange is the page's one main action; everything else is ink.
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+  min-height: 52px; padding: 0 20px; border: 0;
+  background: var(--color-orange); color: var(--color-cream);
+  font: 700 17px/1.2 var(--font-body); text-decoration: none; white-space: nowrap;
+  transition: background .15s, translate .1s;
+}
+.btn svg { width: 22px; height: 14px; fill: currentColor; transition: translate .25s var(--out); }
+.btn:hover { background: var(--color-ink); }
+.btn:hover svg { translate: 5px 0; }
+.btn:active { translate: 0 2px; }
+.btn--ink { background: var(--color-ink); }
+.btn--ink:hover { background: var(--color-orange); }
+
+// --- Prints -------------------------------------------------------------------------------------
+// The black plate and the orange one, two canvases. No script or no WebGL2: no empty boxes.
+.print { position: relative; display: block; aspect-ratio: var(--ar); }
+html:not(.js) :is(.print, .edge) { display: none; }
+.print canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.print .org { opacity: 0; transform: translate(var(--fx, 26px), var(--fy, -34px)) rotate(var(--fr, 3deg)); }
+.print.on .org { opacity: 1; transform: none; transition: opacity .08s linear, transform .55s var(--land); }
+.print .shift { position: absolute; inset: 0; will-change: transform; }
+.calm * { animation-play-state: paused !important; }
+
+// Where one section ends the toner gathers and stops at a cut; the next sheet starts there.
+.edge { position: relative; height: clamp(96px, 11vw, 170px); pointer-events: none; }
+.edge canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+// --- The panel ----------------------------------------------------------------------------------
+.panel { view-transition-name: panel; display: flex; height: var(--bar); background: var(--color-ink); color: var(--color-cream); z-index: 10; font: 700 16px/1.1 var(--font-body); }
+.panel a, .panel button { display: flex; align-items: center; justify-content: center; height: 100%; padding: 0 16px; color: inherit; background: none; border: 0; font: inherit; text-decoration: none; white-space: nowrap; transition: background .15s; }
+.panel :is(a, button):hover { background: var(--color-panel-hover); }
+.panel a[aria-current] { background: var(--color-orange); }
+.panel :focus-visible { outline-color: var(--color-cream); outline-offset: -5px; }
+.panel svg { height: 18px; fill: currentColor; display: block; }
+.panel__home, .panel__grain { flex: none; width: var(--bar); padding: 0 !important; }
+#grain .move, .calm #grain .stop { display: none; }
+.calm #grain .move { display: block; }
+
+@media #{$phone} {
+  .panel { position: sticky; top: 0; }
+  .panel__home, .panel__grain { width: 46px; }
+  .panel__short { flex: 1 1 auto; padding: 0 6px !important; }
+  .panel__menu { flex: 1 1 auto; border-left: var(--line) solid var(--color-panel-line) !important; }
+  .panel__pages[popover] { position: fixed; inset: var(--bar) 0 auto; width: 100%; max-height: calc(100dvh - var(--bar)); overflow: auto; padding: 0 var(--pad) 12px; border: 0; background: var(--color-ink); color: var(--color-cream); }
+  .panel__pages a { justify-content: flex-start; height: 56px; padding: 0; font-size: 20px; }
+  .panel__pages li + li { border-top: var(--line) solid var(--color-panel-line); }
+  .panel__pages a[aria-current] { padding: 0 12px; margin: 0 -12px; }
+}
+@media #{$wide} {
+  .panel { position: fixed; left: 50%; translate: -50%; bottom: 0; }
+  .panel__short, .panel__menu { display: none !important; }
+  .panel__pages[popover] { display: flex; position: static; width: auto; height: 100%; margin: 0; padding: 0; border: 0; background: none; color: inherit; overflow: visible; }
+  .panel__grain { border-left: var(--line) solid var(--color-panel-line) !important; }
+}
+// A browser without popovers has no menu to open: the pages stand in a row to scroll through.
+@supports not selector(:popover-open) {
+  @media #{$phone} {
+    .panel { height: auto; flex-wrap: wrap; }
+    .panel :is(a, button) { height: var(--bar); }
+    .panel__short, .panel__menu { display: none !important; }
+    .panel__pages { flex: 1 1 0; display: flex; overflow-x: auto; }
+  }
+}
+
+// --- The signup form ----------------------------------------------------------------------------
+.ask { position: relative; container-type: inline-size; max-width: 620px; }
+.ask__label { display: block; font-weight: 700; margin-bottom: 6px; }
+.ask__row { display: flex; }
+.ask__input { flex: 1 1 0; min-width: 0; height: 56px; border: var(--line) solid var(--color-ink); border-right: 0; background: #fff4e066; padding: 0 14px; font-size: 17px; }
+.ask__input::placeholder { color: var(--color-ink); opacity: .75; }
+.ask__button { height: 56px; }
+@container (max-width: 319px) {
+  .ask__row { flex-direction: column; }
+  .ask__input { flex: none; border-right: var(--line) solid var(--color-ink); }
+}
+.ask__trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.ask__status { font-weight: 700; }
+.ask__status:not(:empty) { margin-top: 10px; padding: 12px 14px; background: var(--color-ink); color: var(--color-cream); }
+.ask__note { font-size: 16px; margin-top: 8px; }
+.ask__soon { font-weight: 700; }
+.ask[aria-busy] .ask__button { background: var(--color-ink); }
+
+// --- The end of a page --------------------------------------------------------------------------
+.close { display: grid; gap: 10px clamp(24px, 4vw, 64px); align-items: center; padding-bottom: clamp(34px, 4vw, 60px); }
+.close .print { height: min(74vw, 420px); justify-self: center; }
+.close .lead { margin: 22px 0; }
+.site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 40px; margin: 0 var(--pad); padding: 10px 0 24px; border-top: var(--line) solid var(--color-ink); }
+.site-footer ul { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.site-footer a { display: inline-block; padding: 10px 0; overflow-wrap: anywhere; }
+@media (min-width: 700px) {
+  .close { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .close .print { height: auto; width: 100%; max-width: 560px; }
+}
+
+// --- From page to page --------------------------------------------------------------------------
+// A hand rubs the old drawing out, on the same sheet, and the new one is printed there.
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+::view-transition-group(root) { background: var(--color-cream); }
+::view-transition-image-pair(root) { isolation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; animation: none; }
+::view-transition-new(root) { z-index: 0; }
+::view-transition-old(root) { z-index: 1; mask: url("paper/rub.webp") 0 0 / 100% 1300% no-repeat, linear-gradient(#000 0 0); mask-composite: exclude; animation: rub .46s steps(12) both; }
+@keyframes rub { to { mask-position: 0 100%, 0 0; } }
+
+// A title is scribbled in: 20 pictures of the same chalk, one under the other.
+@media (prefers-reduced-motion: no-preference) {
+  .js .hook[data-in] span { mask: url("paper/write.webp") 0 0 / 100% 2000% no-repeat; }
+  .js .hook.seen span { animation: write .85s steps(19) both; }
+  .js .hook.seen span + span { animation-delay: .38s; }
+  .js .hook[data-in] span.dry { mask: none; animation: none; }
+}
+@keyframes write { to { mask-position: 0 100%; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

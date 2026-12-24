@@ -1,0 +1,45 @@
+{# The paper look: titles in Square Sans Serif 7, printed drawings and the torn toner edge.
+   `static/js/paper.js` prints the drawings and writes the titles; without it a title is plain
+   text and a drawing takes no room. #}
+
+{# The width of a line in Square Sans Serif 7, in em: the font's own advance widths, less the
+   space after the last letter. Both lines of a title are set as wide as each other from it. #}
+{% component paper.width(line) %}
+{%- set wide = {"'": 0.2, "1": 0.2, "I": 0.2, "!": 0.25, ",": 0.25, ".": 0.25, ":": 0.25, ";": 0.25, "’": 0.25, "(": 0.45, ")": 0.45, " ": 0.6, "–": 0.6, "+": 0.7, "-": 0.7, "@": 0.9, "M": 0.9, "&": 1.05, "W": 1.1} -%}
+{%- set_global em = 0.0 -%}
+{%- for letter in line | upper -%}
+{%- set_global em = em + wide[letter] | default(value=0.8) -%}
+{%- endfor -%}
+{{ (em - 0.1) | round(precision=2) }}
+{%- endcomponent paper.width %}
+
+{# A title: two lines, equally wide, the second one orange. `level` is its heading level; 0 for one that
+   only repeats the heading next to it, which screen readers then skip. #}
+{% component paper.hook(a, b, level=2, id="") %}
+<{% if level == 0 %}div aria-hidden="true"{% else %}h{{ level }} aria-label="{{ a }} {{ b }}"{% endif %} class="hook" data-in{% if id %} id="{{ id }}"{% endif %}><span aria-hidden="true" style="--w:{{<paper.width line={a} />}}">{{ a }}</span><span aria-hidden="true" class="o" style="--w:{{<paper.width line={b} />}}">{{ b }}</span></{% if level == 0 %}div{% else %}h{{ level }}{% endif %}>
+{% endcomponent paper.hook %}
+
+{# A title of one name, however long ("LibreOffice", "Adobe Premiere Pro"): it wraps between its words
+   and --w, the width of its longest one, keeps that word inside the column. #}
+{% component paper.title(text, level=1, id="", prop="") %}
+{%- set_global widest = 1.0 -%}
+{%- for word in text | split(pat=" ") -%}
+{%- set width -%}{{<paper.width line={word} />}}{%- endset -%}{%- set width = width | trim | float -%}
+{%- if width > widest %}{% set_global widest = width %}{% endif -%}
+{%- endfor -%}
+<h{{ level }} class="name"{% if id %} id="{{ id }}"{% endif %}{% if prop %} itemprop="{{ prop }}"{% endif %} style="--w:{{ widest }}">{{ text }}</h{{ level }}>
+{% endcomponent paper.title %}
+
+{# A printed drawing from static/prints/. `label` is empty when the drawing only decorates;
+   `now` is the delay in ms of one that prints on arrival, `hold` waits for a click for its orange. #}
+{% component paper.print(name, label="", class="", fade="", now=-1, id="", hold=false) %}
+{% set sizes = {"apple": [1000, 932], "bell": [640, 760], "boat": [1064, 1100], "briefcase": [760, 680], "bull": [1028, 1100], "coupe": [644, 1000], "croissant": [1000, 988], "dandelion": [924, 1000], "ed": [1296, 1200], "fork": [220, 760], "glasses": [760, 388], "heads": [1000, 864], "joystick": [752, 760], "logo-chatgpt": [560, 560], "logo-claude": [560, 560], "loupe": [732, 800], "mask": [712, 1000], "mic": [684, 800], "mouth": [760, 712], "padlock": [412, 900], "parrot": [932, 1000], "phone": [860, 1100], "rooster": [1000, 1240], "ruler": [900, 836], "scissors": [928, 1000], "shuttle": [320, 760], "skull": [1000, 900], "snail": [1000, 536], "socrates": [680, 760], "trophy": [656, 760], "warder": [548, 1000]} %}
+{% if sizes[name] is undefined %}{{ throw(message="paper.print: there is no drawing " ~ name ~ " in static/prints/.") }}{% endif %}
+{% set w = sizes[name][0] %}{% set h = sizes[name][1] %}
+<span class="print{% if hold %} hold{% endif %}{% if class %} {{ class }}{% endif %}" data-i="{{ name }}"{% if id %} id="{{ id }}"{% endif %}{% if now >= 0 %} data-now="{{ now }}"{% endif %}{% if fade %} data-fade="{{ fade }}"{% endif %} style="--ar:{{ w }}/{{ h }};--r:{{ w / h | round(precision=4) }}"{% if label %} role="img" aria-label="{{ label }}"{% else %} aria-hidden="true"{% endif %}></span>
+{% endcomponent paper.print %}
+
+{# The torn edge between two sections. #}
+{% component paper.edge() %}
+<div class="edge" aria-hidden="true"><canvas></canvas></div>
+{% endcomponent paper.edge %}

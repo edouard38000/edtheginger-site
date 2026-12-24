@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{# A page of plain text: the privacy page. #}
+{% block title %}{{ page.title }} | {{ config.title }}{% endblock title %}
+{% block description %}{{ page.description }}{% endblock description %}
+{% block content %}
+<section class="page prose">
+  <h1>{{ page.title }}</h1>
+  {{ page.content | safe }}
+</section>
+{% endblock content %}

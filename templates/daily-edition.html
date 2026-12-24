@@ -1,32 +1,32 @@
 {% extends "base.html" %}
-{# An Edition of Ed's Daily (content/daily/editions/<date>.md, written by `eds-daily archive`): the
-   screen with its date and opening words, a bar to its parts that stays in reach, then the same
-   Items as the email in the same order, and the signup. The names of the channels are in
-   content/daily/_index.md. The bar and the buttons are finished by static/js/eds-daily.js. #}
+{# An Edition of Ed's Daily (content/daily/editions/<date>.md, written by `eds-daily archive`): its
+   date and opening words, a bar to its parts that stays in reach, then the same Items as the email
+   in the same order. The names of the channels are in content/daily/_index.md. The bar and the
+   buttons are finished by static/js/eds-daily.js. #}
 {% block title %}{{ page.title }} | Ed's Daily{% endblock title %}
 {% block description %}Ed's Daily of {{ page.date | date(format="%-d %B %Y") }}: {{ page.title }}{% endblock description %}
 {% block body_class %}page-daily{% endblock body_class %}
-{% block head %}{% include "partials/eds-daily-scripts.html" %}{% endblock head %}
 {% block content %}
 {%- set daily = get_section(path="daily/_index.md") %}
 <article class="edition" aria-labelledby="edition-title">
-  <header class="edition__glass">
-    <div class="crt" data-crt><img src="{{ get_url(path='daily/crt/rooster.webp', cachebust=true) }}" width="607" height="760" alt="" data-scale="0.95" decoding="async"></div>
-    <div class="edition__over">
-      <h1 class="edition__title" id="edition-title"><span class="edition__name">Ed’s</span> <span class="edition__name">Daily</span> <time class="edition__date" datetime="{{ page.date | date(format='%Y-%m-%d') }}">{{ page.date | date(format="%A %-d %B %Y") }}</time></h1>
+  <header class="page signup edition__head">
+    {{<paper.print name="rooster" now={0} />}}
+    <div class="signup__text">
+      {{<paper.hook a="AI news, in" b="Ed's Daily" level={1} id="edition-title" />}}
+      <p class="edition__date"><time datetime="{{ page.date | date(format='%Y-%m-%d') }}">{{ page.date | date(format="%A %-d %B %Y") }}</time></p>
       {%- if page.extra.intro %}
-      <p class="edition__intro">{{ page.extra.intro }}</p>
+      <p class="lead edition__intro">{{ page.extra.intro }}</p>
       {%- endif %}
     </div>
   </header>
   <nav class="channels channels--bar" aria-label="In this Edition">
     {%- for part in page.extra.channels %}{% for channel in daily.extra.channels %}{% if channel.id == part.id %}
-    <a class="channels__key" href="{{ page.permalink | safe }}#{{ channel.id }}"><span class="channels__name">{{ channel.name }}</span></a>
+    <a class="channels__key" href="{{ page.permalink | safe }}#{{ channel.id }}">{{ channel.name }}</a>
     {%- endif %}{% endfor %}{% endfor %}
   </nav>
   {%- for part in page.extra.channels %}{% for channel in daily.extra.channels %}{% if channel.id == part.id %}
-  <section class="part" id="{{ channel.id }}" aria-labelledby="{{ channel.id }}-title">
-    <h2 class="daily-head" id="{{ channel.id }}-title">{{ channel.heading }}</h2>
+  <section class="page part" id="{{ channel.id }}" aria-labelledby="{{ channel.id }}-title">
+    <h2 class="part__title" id="{{ channel.id }}-title">{{ channel.heading }}</h2>
     <ol class="items">
       {%- for item in part.items %}
       <li class="item">
@@ -50,7 +50,7 @@
         {%- if item.prompt %}
         <div class="get">
           <p class="get__text">{{ item.prompt }}</p>
-          <button class="get__copy" type="button" aria-live="polite" hidden><span>Copy prompt</span><span class="playbooks__sr-only"> for {{ item.title }}</span></button>
+          <button class="btn btn--ink get__copy" type="button" aria-live="polite" hidden><span>Copy prompt</span><span class="sr-only"> for {{ item.title }}</span></button>
         </div>
         {%- endif %}
       </li>
@@ -58,11 +58,11 @@
     </ol>
   </section>
   {%- endif %}{% endfor %}{% endfor %}
+  <p class="page more"><a href="{{ get_url(path='@/daily/_index.md') }}">Every Edition</a></p>
 </article>
-<aside class="edition-end" aria-label="Get Ed's Daily">
-  <p class="set__about">Get the next one by email.</p>
-  {%- set eds_daily_source = "daily-archive" %}
-  {% include "partials/eds-daily-form.html" %}
-  <p class="edition-end__all"><a href="{{ get_url(path='@/daily/_index.md') }}">Every Edition</a></p>
-</aside>
 {% endblock content %}
+{% block close %}
+{% set close_print = "parrot" %}{% set close_label = "A parrot, photocopied, with one orange wing" %}
+{% set close_a = "Get the next" %}{% set close_b = "one by email" %}
+{% include "partials/close.html" %}
+{% endblock close %}

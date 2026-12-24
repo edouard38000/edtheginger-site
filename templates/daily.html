@@ -1,24 +1,43 @@
 {% extends "base.html" %}
-{# Ed's Daily (/daily/): the screen with the signup, then the Archive, every Edition newest first.
-   The signup endpoint sends a visitor whose signup failed back here as /daily/?error=...;
-   static/js/eds-daily.js shows the matching message. #}
-{% block title %}{{ section.title }} | {{ config.title }}{% endblock title %}
-{% block description %}{{ section.extra.about }}{% endblock description %}
+{# Ed's Daily (/daily/): the signup, the four things in the email, then the Archive, every Edition
+   newest first. The signup endpoint sends a visitor whose signup failed back here as
+   /daily/?error=...; static/js/eds-daily.js shows the matching message. #}
+{% block title %}Ed's Daily, the free AI email | {{ config.title }}{% endblock title %}
+{% block description %}{{ section.extra.about }} Free, every day.{% endblock description %}
 {% block body_class %}page-daily{% endblock body_class %}
-{% block head %}{% include "partials/eds-daily-scripts.html" %}{% endblock head %}
 {% block content %}
-{%- set eds_daily_source = "daily-archive" %}
-{% include "partials/eds-daily.html" %}
-{%- set archive = get_section(path="daily/editions/_index.md") %}
-{%- set editions = archive.pages %}
-{%- if editions | length > 0 %}
-<section class="archive" aria-labelledby="archive-title">
-  <h2 class="daily-head" id="archive-title">Every Edition</h2>
+{% set archive = get_section(path="daily/editions/_index.md") %}
+{% set editions = archive.pages %}
+<section class="page signup" aria-labelledby="daily-title">
+  {{<paper.print name="rooster" label="A crowing rooster, photocopied, with an orange comb" now={0} />}}
+  <div class="signup__text">
+    {{<paper.hook a="AI news, in" b="Ed's Daily" level={1} id="daily-title" />}}
+    <p class="lead">{{ section.extra.about }}</p>
+    {% set form_id = "daily" %}{% set eds_daily_source = "daily" %}{% include "partials/eds-daily-form.html" %}
+  </div>
+</section>
+
+{{<paper.edge />}}
+<section class="page" aria-labelledby="four-title">
+  <div class="page__title">{{<paper.hook a="Four things" b="every day" id="four-title" />}}</div>
+  <ul class="four">
+    {% for channel in section.extra.channels %}
+    <li>
+      {{<paper.print name={channel.object} label={channel.object_alt} />}}
+      <div><h3>{{ channel.name }}</h3><p>{{ channel.line }}</p></div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+{% if editions | length > 0 %}
+{{<paper.edge />}}
+<section class="page archive" aria-labelledby="archive-title">
+  <div class="page__title">{{<paper.hook a="Every" b="Edition" id="archive-title" />}}</div>
   <ol class="archive__list">
     {%- for edition in editions %}
     <li>
       <a class="archive__link" href="{{ edition.permalink | safe }}">
-        <span class="archive__day" aria-hidden="true">{{ edition.date | date(format="%-d") }}</span>
         <time class="archive__date" datetime="{{ edition.date | date(format='%Y-%m-%d') }}">{{ edition.date | date(format="%A %-d %B %Y") }}</time>
         <span class="archive__title">{{ edition.title }}</span>
       </a>
@@ -26,5 +45,10 @@
     {%- endfor %}
   </ol>
 </section>
-{%- endif %}
+{% endif %}
 {% endblock content %}
+{% block close %}
+{% set close_print = "parrot" %}{% set close_label = "A parrot, photocopied, with one orange wing" %}
+{% set close_a = "One email" %}{% set close_b = "every day" %}
+{% include "partials/close.html" %}
+{% endblock close %}

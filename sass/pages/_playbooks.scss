@@ -1,178 +1,27 @@
-// Playbooks page: every Playbook, newest first, as a poster with its number, its title, what it
-// helps you do and one button. Cinema dark (docs/adr/0002-cinema-dark.md), matching the Playbook
-// rail of the home page. Phone width first: one column, more on wide screens.
+// The Playbooks as objects with their two lines: the shelf on /playbooks/ and on the home page.
+@use "../tokens" as *;
 
-.playbooks__sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
+.page__title { max-width: 1100px; margin-bottom: clamp(30px, 3.4vw, 52px); }
+.shelf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 22px; align-items: end; }
+.shelf li { min-width: 0; container-type: inline-size; }
+.book { display: flex; flex-direction: column; align-items: center; text-decoration: none; }
+.book .print { height: min(210px, calc(100cqw / var(--r))); margin-bottom: 18px; transition: translate .35s var(--out); }
+.book__text { width: 100%; max-width: 420px; }
+.book__title { display: block; margin-top: 12px; font-size: 16px; line-height: 1.35; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-wrap: pretty; }
+.book__plain { font-size: 20px; line-height: 1.2; }
+.book__cover { width: 100%; max-height: 320px; object-fit: cover; object-position: top; margin-bottom: 18px; }
+.book:hover .print { translate: 0 -6px; }
+.book:hover .book__title { text-decoration-thickness: 3px; text-decoration-color: var(--color-orange); }
+
+@media (min-width: 700px) {
+  .shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(44px, 5vw, 70px) clamp(24px, 4vw, 60px); }
+  .book .print { height: min(clamp(230px, 26vw, 400px), calc(100cqw / var(--r))); }
 }
-
-// The head of the page: the title, the tagline in small orange capitals, then a rule.
-.playbooks__header {
-  margin-block: var(--space-4) var(--space-5);
-  padding-bottom: var(--space-4);
-  border-bottom: var(--rule-width) solid var(--color-hairline);
+@media (min-width: 1180px) {
+  .shelf:not(.shelf--three) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
-
-.playbooks__title {
-  margin: 0;
-}
-
-.playbooks__tagline {
-  margin: var(--space-3) 0 0;
-  color: var(--color-orange-text);
-  font-family: var(--font-display);
-  font-weight: var(--weight-head);
-  font-size: var(--text-label);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-}
-
-.playbooks__intro {
-  max-width: 34rem;
-  margin: var(--space-2) 0 0;
-  font-size: var(--text-lede);
-}
-
-.playbooks__empty {
-  color: var(--color-muted);
-}
-
-.playbooks__list {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-6) var(--space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.playbooks__item {
-  display: flex;
-  min-width: 0;
-}
-
-.playbook-card {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  min-width: 0;
-}
-
-// The poster: a 4:5 frame showing the top of the cover (where its title is), the number in an
-// orange box on its top right corner.
-.playbook-card__cover {
-  position: relative;
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  background: var(--color-surface);
-}
-
-.playbook-card__image {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top;
-}
-
-.playbook-card__number {
-  position: absolute;
-  top: 0;
-  right: 0;
-  padding: var(--space-2) var(--space-3);
-  background: var(--color-orange);
-  color: var(--color-on-orange);
-  font-family: var(--font-display);
-  font-weight: var(--weight-display);
-  font-size: var(--text-head);
-  line-height: 1;
-  letter-spacing: var(--tracking-head);
-}
-
-// A Playbook with no cover: its title in display capitals on the accent.
-.playbook-card__cover--title {
-  display: flex;
-  align-items: flex-end;
-  padding: var(--space-4);
-  background: var(--color-orange);
-}
-
-.playbook-card__block-title {
-  max-width: 100%;
-  color: var(--color-on-orange);
-  font-family: var(--font-display);
-  font-weight: var(--weight-display);
-  font-size: var(--text-head);
-  line-height: var(--leading-head);
-  letter-spacing: var(--tracking-head);
-  text-transform: uppercase;
-  overflow-wrap: break-word;
-}
-
-.playbook-card__body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: flex-start;
-  padding-top: var(--space-3);
-}
-
-// Playbook, Online or PDF, the month: one quiet line of small capitals.
-.playbook-card__tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-2);
-  margin: 0 0 var(--space-2);
-  padding: 0;
-  list-style: none;
-  color: var(--color-muted);
-  font-family: var(--font-display);
-  font-weight: var(--weight-head);
-  font-size: var(--text-label);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-}
-
-.playbook-card__tag + .playbook-card__tag::before {
-  content: "\00b7";
-  margin-right: var(--space-2);
-}
-
-.playbook-card__title {
-  margin: 0 0 var(--space-2);
-  font-weight: var(--weight-head);
-  font-size: var(--text-card);
-  line-height: 1.25;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-.playbook-card__description {
-  margin: 0 0 var(--space-3);
-}
-
-// The one button of a Playbook (.button in the base), as wide as its card, at the card's foot.
-.playbook-card__button {
-  align-self: stretch;
-  margin-top: auto;
-}
-
-@media (min-width: 640px) {
-  .playbooks__list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 1024px) {
-  .playbooks__list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+@media (max-width: 559px) {
+  // Three newest on a phone: the first one large, the other two side by side.
+  .shelf--three li:first-child { grid-column: 1 / -1; }
+  .shelf--three li:first-child .print { height: min(84vw, 330px, calc(100cqw / var(--r))); }
 }

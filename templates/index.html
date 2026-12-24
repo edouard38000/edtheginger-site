@@ -1,301 +1,113 @@
 {% extends "base.html" %}
-{# Home page, top to bottom: the Hero, the Playbook shelf (the Playbook rail), the Wheel, Ed's
-   Daily (its CRT screen, with the signup), then My Story (the Poster beside the story). The rail, the
-   Hero's button and the Poster's count are computed from the Entries; the Hero's files and tagline,
-   the Poster's captions and tools, and My Story's text are held in content/_index.md. Every section
-   but the Hero and Ed's Daily opens with a numbered head (01, 02, ...), counted as the sections come. #}
+{# The home page, in the order of what it is for: Ed's Daily, the free tools, what is new, where to
+   follow, then the partnerships, and the signup again at the end. #}
+{% block title %}{{ config.title }}: {{ section.extra.tagline | lower }}{% endblock title %}
+{% block head %}<link rel="preload" href="{{ get_url(path='prints/ed.webp') }}" as="image" type="image/webp" fetchpriority="high">{% endblock head %}
 {% block body_class %}page-home{% endblock body_class %}
-{# The Hero owns the top of the page, so the shared header is left out here. #}
-{% block header %}{% endblock header %}
-{#- The Hero's poster is the first thing painted: fetch it before anything else. #}
-{#- Each orientation preloads only its own poster, the one its <picture> will show. #}
-{% block head %}<link rel="preload" as="image" href="{{ get_url(path=section.extra.hero.poster) }}" media="(orientation: portrait)" fetchpriority="high">
-<link rel="preload" as="image" href="{{ get_url(path=section.extra.hero.wide_poster) }}" media="(orientation: landscape)" fetchpriority="high">
-<script src="{{ get_url(path='js/hero.js', cachebust=true) }}" defer></script>
-<script src="{{ get_url(path='js/wheel.js', cachebust=true) }}" defer></script>
-{% include "partials/eds-daily-scripts.html" %}{% endblock head %}
 {% block content %}
+{# Refuse a broken Entry before this page reads the Entries. #}
 {{<validate.entries formats={config.extra.formats} />}}
-{%- set videos_section = get_section(path="videos/_index.md") -%}
-{%- set videos = videos_section.pages -%}
-{%- set playbooks_section = get_section(path="playbooks/_index.md") -%}
-{%- set playbooks = playbooks_section.pages -%}
-{%- set captions = section.extra.captions -%}
-{%- set real_or_bs_url = get_url(path="@/real-or-bs.md") -%}
-{%- set playbooks_url = get_url(path="@/playbooks/_index.md") -%}
-{%- set videos_url = get_url(path="@/videos/_index.md") -%}
-{#- The Playbooks, newest first: the Hero's button opens the first, the rail lists the first six. -#}
-{%- set shelf = playbooks | sort(attribute="date") | reverse -%}
-{#- The one crayon sticker left on the page: the CLICK HERE arrow, resized to twice its shown width. -#}
-{%- set arrow = resize_image(path="playbooks/stickers/arrow-click-left.png", width=64, op="fit_width", format="webp", quality=85) -%}
-{#- The number of the section head being written. -#}
-{%- set_global head = 0 -%}
-{#- The Hero: a video ([extra.hero] in content/_index.md) filling the first screen, behind a text
-    layer: the links to the three other pages at the top; at the foot EDOUARD THE GINGER and the
-    tagline, as real text, then the page's one primary button, to the newest Playbook (its page, or
-    its PDF), with the CLICK HERE arrow under it. No Playbook, no button. Two pairs of files: the tall one (9:16) for portrait
-    screens (phones), the wide one (16:9) for landscape screens. Each source matches one orientation
-    and "no reduce motion", so the browser downloads only the one it picks, and with "reduce
-    motion" no source is chosen and nothing plays, without any script. The tall source comes
-    first: a browser that ignores `media` on a source plays it. The poster is a <picture> under
-    the video (which has no poster of its own and is see-through until its first frame), split
-    the same way, so it shows before the video plays and with "reduce motion". The video is muted,
-    loops and plays inline. Decorative: the name is the text on top. -#}
-{%- set hero = section.extra.hero -%}
-{%- set hero_poster = get_image_metadata(path="static/" ~ hero.poster) -%}
-{%- set hero_wide_poster = get_image_metadata(path="static/" ~ hero.wide_poster) %}
+{% set daily = get_section(path="daily/_index.md") %}
+{% set library = get_section(path="alternatives/_index.md") %}
+{% set playbooks = get_section(path="playbooks/_index.md") %}
+{% set videos = get_section(path="videos/_index.md") %}
+{% set paid = load_data(path="data/paid-apps.toml") %}
+{% set priced = [app for app in paid.app if app.plan is defined] %}
 <section class="hero" aria-labelledby="hero-title">
-  <div class="hero__stage">
-    <picture class="hero__poster">
-      <source srcset="{{ get_url(path=hero.wide_poster) }}" media="(orientation: landscape)" width="{{ hero_wide_poster.width }}" height="{{ hero_wide_poster.height }}">
-      <img src="{{ get_url(path=hero.poster) }}" alt="" width="{{ hero_poster.width }}" height="{{ hero_poster.height }}" fetchpriority="high" decoding="async">
-    </picture>
-    <video class="hero__video" autoplay muted loop playsinline disablepictureinpicture preload="metadata"
-           aria-hidden="true" tabindex="-1">
-      <source src="{{ get_url(path=hero.video) }}" type="video/mp4" media="(orientation: portrait) and (prefers-reduced-motion: no-preference)">
-      <source src="{{ get_url(path=hero.wide_video) }}" type="video/mp4" media="(orientation: landscape) and (prefers-reduced-motion: no-preference)">
-    </video>
-  </div>
-  <nav class="hero__links" aria-label="Pages">
-    <svg class="hero__mark" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false"><path d="M20 0 C21.5 13 27 18.5 40 20 C27 21.5 21.5 27 20 40 C18.5 27 13 21.5 0 20 C13 18.5 18.5 13 20 0 Z"/></svg>
-    <ul>
-      <li><a href="{{ real_or_bs_url }}">Real or BS</a></li>
-      <li><a href="{{ playbooks_url }}">Playbooks</a></li>
-      <li><a href="{{ videos_url }}">Videos</a></li>
-    </ul>
-  </nav>
-  <div class="hero__layer">
-    <h1 class="hero__title" id="hero-title">
-      <span class="hero__name hero__name--first">Edouard</span>
-      <span class="hero__name hero__name--last">the Ginger</span>
-    </h1>
-    <p class="hero__tagline">{{ section.extra.tagline }}</p>
-    {%- if shelf | length > 0 %}
-    {%- set newest = shelf | first %}
-    <p class="hero__action">
-      {%- if newest.content | trim %}
-      <a class="button hero__button" href="{{ newest.permalink | safe }}">Newest Playbook<span class="playbooks__sr-only">: {{ newest.title }}</span> <span aria-hidden="true">&rarr;</span></a>
-      {%- else %}
-      <a class="button hero__button" href="{{ newest.extra.pdf | safe }}" rel="external">Newest Playbook<span class="playbooks__sr-only">: {{ newest.title }} (PDF)</span> <span aria-hidden="true">&rarr;</span></a>
-      {%- endif %}
-      <span class="hero__click" aria-hidden="true"><img class="sticker" src="{{ arrow.url }}" width="28" height="{{ (arrow.height * 28 / arrow.width) | round | int }}" alt="" decoding="async">CLICK HERE</span>
-    </p>
-    {%- endif %}
-  </div>
-</section>
-
-{#- The Playbook shelf, as the Playbook rail: the newest Playbooks (at most six), newest first, on
-    one row that scrolls sideways and snaps card by card. Each card is a 4:5 poster (the Playbook's
-    cover, or its title set in type when it has none) under a big number, then the title and one
-    link, to its page or to its PDF; the link covers the whole card. No Playbooks, no shelf. #}
-{% if shelf | length > 0 -%}
-<section class="shelf" aria-labelledby="shelf-heading">
-  {%- set_global head = head + 1 %}
-  <header class="home-head shelf__header">
-    <span class="home-head__number" aria-hidden="true">0{{ head }}</span>
-    <div class="home-head__titles">
-      <h2 class="home-head__title shelf__title" id="shelf-heading">Latest Playbooks</h2>
-      <p class="home-head__tagline shelf__tagline">Do it yourself, step by step</p>
-    </div>
-    <a class="home-head__all shelf__all" href="{{ playbooks_url }}">All<span class="playbooks__sr-only"> Playbooks</span> <span aria-hidden="true">&rarr;</span></a>
-  </header>
-  <ol class="rail">
-    {%- for playbook in shelf %}{% if loop.index <= 6 %}
-    <li class="rail__item">
-      <article class="rail__card">
-        {%- if playbook.extra.cover %}
-        {%- set rail_cover = resize_image(path=playbook.extra.cover, width=600, op="fit_width", format="webp", quality=80) %}
-        <div class="rail__poster">
-          <img class="rail__cover" src="{{ rail_cover.url }}" width="{{ rail_cover.width }}" height="{{ rail_cover.height }}" alt="Cover of the {{ playbook.title }} Playbook" loading="lazy" decoding="async">
-          <span class="rail__number" aria-hidden="true">0{{ loop.index }}</span>
-        </div>
-        {%- else %}
-        <div class="rail__poster rail__poster--type" aria-hidden="true">
-          <span class="rail__number">0{{ loop.index }}</span>
-          <span class="rail__type-label">Playbook</span>
-          <span class="rail__type-title">{{ playbook.title }}</span>
-        </div>
-        {%- endif %}
-        <h3 class="rail__title">{{ playbook.title }}</h3>
-        {%- if playbook.content | trim %}
-        <a class="rail__go" href="{{ playbook.permalink | safe }}">Grab it here<span class="playbooks__sr-only">: the {{ playbook.title }} Playbook</span> <span aria-hidden="true">&rarr;</span></a>
-        {%- else %}
-        <a class="rail__go" href="{{ playbook.extra.pdf | safe }}" rel="external">Grab it here<span class="playbooks__sr-only">: the {{ playbook.title }} Playbook (PDF)</span> <span aria-hidden="true">&rarr;</span></a>
-        {%- endif %}
-      </article>
-    </li>
-    {%- endif %}{% endfor %}
-  </ol>
-</section>
-{%- endif %}
-
-{#- The Wheel: the eight newest Videos as tilted cards round the top of a wheel whose hub sits low.
-    The rim has sixteen slots (the number is fixed in sass/pages/_home.scss); the Videos fill them
-    in order, newest first, and repeat to fill the rim. The first round is the one list a screen
-    reader gets; the repeats are hidden from it and cannot be focused. Only Videos with an Instagram
-    link are on the Wheel (the others stay on the Videos page), and each card shows the Video's still
-    and links to it on Instagram, never TikTok. The page never loads a Clip: its address waits
-    in data-src until static/js/wheel.js needs it. Without that script the Wheel holds still and
-    shows the stills, and its buttons stay hidden. The script turns it (the transform of one
-    element), by itself and by hand (drag, touchpad, the buttons, the arrow keys), lifts the card
-    under the pointer or the keyboard focus, and plays the Clips at the top of the rim, never with
-    "reduce motion". No Video with an Instagram link, no Wheel. -#}
-{#- Tera here cannot filter a list or add to one, so the Wheel keeps the places of its Videos in the
-    newest-first list, as text ("0,2,5"), and picks each one by its place. -#}
-{%- set newest_videos = videos | sort(attribute="date") | reverse -%}
-{%- set_global wheel_places = "" -%}
-{%- set_global wheel_count = 0 -%}
-{%- for video in newest_videos -%}
-{%- if video.extra.instagram and wheel_count < 8 %}{% set_global wheel_places = wheel_places ~ "," ~ loop.index0 %}{% set_global wheel_count = wheel_count + 1 %}{% endif -%}
-{%- endfor -%}
-{%- set wheel_places = wheel_places | split(pat=",") -%}
-{% if wheel_count > 0 -%}
-<section class="wheel" data-slot="wheel" aria-labelledby="wheel-heading">
-  {%- set_global head = head + 1 %}
-  <header class="home-head wheel__header">
-    <span class="home-head__number" aria-hidden="true">0{{ head }}</span>
-    <div class="home-head__titles">
-      <h2 class="home-head__title wheel__title" id="wheel-heading">Latest Videos</h2>
-      <p class="home-head__tagline wheel__tagline">Pick one to watch</p>
-    </div>
-  </header>
-  <div class="wheel__stage">
-    <div class="wheel__hub" aria-hidden="true">
-      <svg class="wheel__mark" viewBox="0 0 40 40" width="40" height="40" focusable="false"><path d="M20 0 C21.5 13 27 18.5 40 20 C27 21.5 21.5 27 20 40 C18.5 27 13 21.5 0 20 C13 18.5 18.5 13 20 0 Z"/></svg>
-    </div>
-    <div class="wheel__ring">
-      <ul class="wheel__list">
-      {%- for slot in range(end=16) %}
-      {%- set first_round = slot < wheel_count %}
-      {%- if slot == wheel_count %}
-      </ul>
-      <div class="wheel__repeats" aria-hidden="true">
-      {%- endif %}
-      {%- set video = newest_videos | nth(n=wheel_places | nth(n=1 + slot % wheel_count) | int) %}
-        <{% if first_round %}li{% else %}div{% endif %} class="wheel__slot" style="--slot: {{ slot }}">
-          <a class="wheel__card" href="{{ video.extra.instagram | safe }}" rel="noopener"{% if first_round %} aria-label="Watch {{ video.title }} on Instagram"{% else %} tabindex="-1"{% endif %}>
-            {%- set still = get_image_metadata(path="static/" ~ video.extra.still) %}
-            <img class="wheel__still" src="{{ get_url(path=video.extra.still) }}" width="{{ still.width }}" height="{{ still.height }}" alt="" loading="lazy" decoding="async">
-            <video class="wheel__clip" data-src="{{ get_url(path=video.extra.clip) }}" muted playsinline loop preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
-          </a>
-        </{% if first_round %}li{% else %}div{% endif %}>
-      {%- endfor %}
-      {%- if wheel_count < 16 %}
-      </div>
-      {%- else %}
-      </ul>
-      {%- endif %}
+  <div class="hero__face">
+    {{<paper.print name="ed" label="Edouard, photocopied in black on beige paper, with orange hair and an orange goatee" fade=".69,.77" now={0} />}}
+    <div class="halo" aria-hidden="true">
+      <span class="float a">{{<paper.print name="logo-claude" now={500} />}}</span>
+      <span class="float b">{{<paper.print name="logo-chatgpt" now={700} />}}</span>
     </div>
   </div>
-  {#- Previous, pause, next: shown by the script. The pause button only while the Wheel can turn on
-      its own (never with "reduce motion"). #}
-  <div class="wheel__controls">
-    <button class="wheel__button wheel__step" type="button" data-step="-1" hidden>
-      <span class="wheel__step-icon wheel__step-icon--previous" aria-hidden="true"></span><span class="playbooks__sr-only">Previous video</span>
-    </button>
-    <button class="wheel__button wheel__toggle" type="button" aria-pressed="false" hidden>
-      <span class="wheel__toggle-icon" aria-hidden="true"></span><span class="playbooks__sr-only">Pause the videos</span>
-    </button>
-    <button class="wheel__button wheel__step" type="button" data-step="1" hidden>
-      <span class="wheel__step-icon wheel__step-icon--next" aria-hidden="true"></span><span class="playbooks__sr-only">Next video</span>
-    </button>
+  <div class="hero__name">{{<paper.hook a="Edouard" b="the Ginger" level={1} id="hero-title" />}}</div>
+  <div class="hero__join">
+    <p class="hero__tag">{{ section.extra.tagline }}</p>
+    <p class="hero__about"><b>Ed's Daily</b> is my free email: {{ daily.extra.about }}</p>
+    {% set form_id = "hero" %}{% set eds_daily_source = "home" %}{% include "partials/eds-daily-form.html" %}
   </div>
-</section>
-{%- endif %}
-
-{#- Ed's Daily: its screen, with the signup and the stories of the newest Edition. -#}
-{%- set eds_daily_source = "home" %}
-{% include "partials/eds-daily.html" %}
-
-{#- My Story: the Poster and, beside it on wide screens (under it on phones), the story (the body
-    of content/_index.md) or, until it is written, the coming-soon line ([extra]
-    story_coming_soon). Its first paragraph is set large, as a statement. -#}
-{%- set_global head = head + 1 %}
-<section class="story" aria-labelledby="story-heading">
-<header class="home-head story__header">
-  <span class="home-head__number" aria-hidden="true">0{{ head }}</span>
-  <h2 class="home-head__title story__title" id="story-heading">My Story</h2>
-</header>
-{#- The portrait ([extra] portrait in content/_index.md) fills the Poster; its edges fade into the
-    canvas. The two white lines
-    are the top and bottom edges of the band of light across the eyes ([extra.beam]); they are
-    drawn in the image's own pixels, so they sit on the edges of the light at every width. -#}
-{%- set portrait_file = section.extra.portrait -%}
-{%- set image = get_image_metadata(path="static/" ~ portrait_file) -%}
-{%- set portrait = resize_image(path=portrait_file, width=675, op="fit_width", format="webp", quality=82) -%}
-{%- set beam = section.extra.beam -%}
-{%- set w = image.width -%}
-{%- set h = image.height -%}
-{#- The lines run across five widths of the image: two to the left, two to the right. -#}
-{%- set left = -2 * w -%}
-{%- set right = 3 * w -%}
-{%- set top_left = beam.y - beam.width / 2 + beam.slope * (left - beam.x) -%}
-{%- set top_right = beam.y - beam.width / 2 + beam.slope * (right - beam.x) -%}
-{%- set bottom_left = top_left + beam.width -%}
-{%- set bottom_right = top_right + beam.width -%}
-
-<div class="poster" style="--face-x: {{ beam.x / w }}; --eye-y: {{ beam.y / h }}; --ratio: {{ h / w }}">
-  <div class="poster__stage">
-    {#- No decoding="async" here: it lets Chromium paint the Poster first and add the portrait in a
-        later raster, which can be missed (a faceless Poster), see tests/home.rs. The 2x version is
-        the published file itself, so it is not compressed twice. The Hero's poster, not this
-        portrait, is the page's high-priority image. #}
-    <img class="poster__portrait" src="{{ portrait.url }}" srcset="{{ portrait.url }} {{ portrait.width }}w, {{ get_url(path=portrait_file) }} {{ w }}w"
-         sizes="(min-width: 44rem) 52rem, 140vw"
-         width="{{ portrait.width }}" height="{{ portrait.height }}"
-         alt="{{ section.extra.portrait_alt }}">
-    {#- Thin white lines: the top and bottom edges of the band of light. #}
-    <svg class="poster__lines" viewBox="{{ left }} 0 {{ 5 * w }} {{ h }}" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-      <defs>
-        {#- Brightest across the face. #}
-        <linearGradient id="beam-line" gradientUnits="userSpaceOnUse" x1="{{ beam.x - 1.6 * w }}" y1="0" x2="{{ beam.x + 1.6 * w }}" y2="0">
-          <stop offset="0" stop-color="#fff" stop-opacity="0.3"/>
-          <stop offset="0.5" stop-color="#fff" stop-opacity="0.75"/>
-          <stop offset="1" stop-color="#fff" stop-opacity="0.3"/>
-        </linearGradient>
-      </defs>
-      <line class="poster__line poster__line--beam" x1="{{ left }}" y1="{{ top_left }}" x2="{{ right }}" y2="{{ top_right }}"/>
-      <line class="poster__line poster__line--beam" x1="{{ left }}" y1="{{ bottom_left }}" x2="{{ right }}" y2="{{ bottom_right }}"/>
-    </svg>
-    {#- The tool tiles: one per tool of the list, placed by rank in the stylesheet. Not links. #}
-    <ul class="poster__tools" aria-label="Tools Edouard uses">
-      {%- for tool in section.extra.tools %}
-      <li class="tool">
-        <span class="tool__tile"><img src="{{ get_url(path="home/logos/" ~ tool.logo) }}" width="32" height="32" alt="" decoding="async"></span>
-        <span class="tool__name">{{ tool.name }}</span>
-      </li>
-      {%- endfor %}
+  <div class="hero__start">
+    <h2 class="hero__where">Where to start</h2>
+    <ul class="start">
+      <li><a href="{{ library.permalink | safe }}"><b>Pay for fewer apps</b><span>{{ library.pages | length }} free tools and the apps they replace</span></a></li>
+      <li><a href="{{ playbooks.permalink | safe }}"><b>Do it yourself</b><span>{{ playbooks.pages | length }} step-by-step playbooks</span></a></li>
+      <li><a href="{{ get_url(path="@/real-or-bs.md") }}"><b>Real or BS?</b><span>Viral AI claims, tested on camera</span></a></li>
+      <li><a href="{{ section.permalink | safe }}#partnerships"><b>Work with me</b><span>Partnerships, by email</span></a></li>
     </ul>
   </div>
+</section>
 
-  <div class="poster__inner">
-    <div class="poster__captions">
-      {%- for caption in captions %}
-      <p class="poster__caption">{{ caption }}</p>
-      {%- endfor %}
-    </div>
+{{<paper.edge />}}
+<section class="page save" aria-labelledby="save-title">
+  <div class="save__text">
+    {{<paper.hook a="Cancel the" b="subscription" id="save-title" />}}
+    <p class="lead">Tick the apps you pay for. You'll see what they cost you a year, and the free, open-source app to use instead.</p>
+    <ul class="bill">
+      {% for name in library.extra.first[:3] %}
+      {% set found = [app for app in priced if app.name == name] %}
+      {% set swaps = [tool for tool in library.pages if name in tool.taxonomies["alternatives-to"]] %}
+      {% if found | length > 0 and swaps | length > 0 %}
+      {% set app = found | first %}{% set swap = swaps | first %}
+      <li><s>{{ name }}</s><span class="bill__price">{{<alt.year app={app} />}} a year</span><span class="bill__free">{{ swap.title }}, free</span></li>
+      {% endif %}
+      {% endfor %}
+    </ul>
+    <a class="btn btn--ink" href="{{ library.permalink | safe }}">See what you'd save<svg aria-hidden="true"><use href="#go"/></svg></a>
+  </div>
+  {{<paper.print name="padlock" label="A padlock, photocopied. Its shackle opens and turns orange" class="save__lock" />}}
+</section>
 
-    <p class="poster__mark">
-      <span class="poster__mark-number">{% if videos | length < 10 %}0{% endif %}{{ videos | length }}</span>
-      <span class="poster__mark-label">Videos so far</span>
-    </p>
+{% set newest = playbooks.pages | sort(attribute="date") | reverse %}
+{% if newest | length > 0 %}
+{{<paper.edge />}}
+<section class="page fresh" aria-labelledby="fresh-title">
+  <div class="page__title">{{<paper.hook a="Fresh off" b="the press" id="fresh-title" />}}</div>
+  <ul class="shelf shelf--three">
+    {% for playbook in newest[:3] %}
+    <li>{{<card.playbook entry={playbook} level={3} />}}</li>
+    {% endfor %}
+  </ul>
+  <p class="more"><a href="{{ playbooks.permalink | safe }}">All {{ playbooks.pages | length }} playbooks</a></p>
+</section>
+{% endif %}
 
-    <div class="poster__foot">
-      <h2 class="poster__title"><span class="poster__name">Edouard</span> <span class="poster__name poster__name--yellow">the Ginger</span></h2>
-      <ul class="poster__words">
-        <li><a href="{{ real_or_bs_url }}">Real or BS</a></li>
-        <li><a href="{{ playbooks_url }}">Playbooks</a></li>
-        <li><a href="{{ videos_url }}">Videos</a></li>
+{{<paper.edge />}}
+<section class="page follow" aria-labelledby="follow-title">
+  <div class="shore">
+    <div class="sea">{{<paper.print name="boat" id="boat" label="A model sailing ship, photocopied, with one orange sail" />}}</div>
+    <div class="follow__text">
+      {{<paper.hook a="Follow your" b="favorite ginger" id="follow-title" />}}
+      <ul class="follow__links">
+        <li><a class="btn btn--ink" href="{{ config.extra.dock.instagram }}" rel="me noopener">Instagram</a></li>
+        <li><a class="btn btn--ink" href="{{ config.extra.dock.tiktok }}" rel="me noopener">TikTok</a></li>
+      </ul>
+      <ul class="wall" aria-label="Latest videos">
+        {% for video in videos.pages | sort(attribute="date") | reverse %}
+        {% if video.extra.object and video.extra.instagram %}
+        <li><a href="{{ video.extra.instagram | safe }}" rel="noopener" aria-label="{{ video.title }}, on Instagram">{{<paper.print name={video.extra.object} />}}</a></li>
+        {% endif %}
+        {% endfor %}
       </ul>
     </div>
   </div>
-</div>
-  <div class="story__text">
-    {%- if section.content | trim %}
-    {{ section.content | safe }}
-    {%- else %}
-    <p class="story__coming-soon">{{ section.extra.story_coming_soon }}</p>
-    {%- endif %}
+</section>
+
+{{<paper.edge />}}
+<section class="page partners" id="partnerships" aria-labelledby="partners-title" tabindex="-1">
+  <div class="partners__text">
+    {{<paper.hook a="Let's work" b="together" id="partners-title" />}}
+    <p class="lead">{{ section.extra.partnerships.text }}</p>
+    {% if section.extra.partnerships.numbers | length > 0 %}
+    <dl class="numbers">
+      {% for number in section.extra.partnerships.numbers %}
+      <div><dt>{{ number.label }}</dt><dd>{{ number.value }}</dd><dd class="numbers__date">{{ number.date }}</dd></div>
+      {% endfor %}
+    </dl>
+    {% endif %}
+    <p class="partners__mail"><a href="mailto:{{ config.extra.dock.email }}" data-event="email-open">{{ config.extra.dock.email }}</a></p>
+    <button class="btn btn--ink" type="button" data-copy-text="{{ config.extra.dock.email }}" data-event="email-copy" hidden><span aria-live="polite">Copy my email</span></button>
   </div>
+  {{<paper.print name="briefcase" label="A briefcase, photocopied, with orange folders coming out" class="partners__case" />}}
 </section>
 {% endblock content %}
