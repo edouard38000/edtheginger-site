@@ -9,6 +9,11 @@
 .stamp::before { content: attr(data-says); position: absolute; inset: 0; z-index: -1; color: var(--color-paper); -webkit-text-stroke: .16em var(--color-paper); paint-order: stroke; }
 .done .stamp { opacity: 1; scale: 1; transition: scale .22s cubic-bezier(.6, 0, 1, .6) .45s, opacity .01s linear .45s; }
 .claims { display: grid; gap: 48px; margin-top: 18px; }
+// The first paint already looks like the game: real-or-bs.js takes over with `ready`, so no answer shows first.
+.on .claims:not(.ready) {
+  .claim:not(:first-child), .claim__answer { display: none; }
+  .vote[hidden] { display: grid !important; }
+}
 .claim__n { font-weight: 700; }
 .claim__text { font-size: clamp(28px, 4vw, 62px); line-height: 1.08; letter-spacing: -.01em; margin: 6px 0 20px; text-wrap: balance; }
 .vote { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }

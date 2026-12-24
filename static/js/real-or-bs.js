@@ -37,4 +37,5 @@
     next.addEventListener("click", function () { show((at + 1) % claims.length, true); });
   });
   show(0, false);
+  document.querySelector(".claims").classList.add("ready");
 })();
