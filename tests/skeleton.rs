@@ -284,7 +284,7 @@ fn no_text_is_under_16px() {
 }
 
 /// The pixel font is for large titles and the big answers of the game. Their size follows their box:
-/// verify.sh measures it on a phone, 30px or more.
+/// verify.sh measures it on a phone, 28 px or more.
 #[test]
 fn the_pixel_font_is_for_large_titles_only() {
     let css = site().file("main.css");

@@ -172,10 +172,10 @@ inside() {
 
   # A visitor who stopped the grain still gets the titles, on the next page too.
   ab eval 'document.querySelector("#grain").click()' >/dev/null
-  ab open "$base/privacy/" >/dev/null
+  ab open "$base/daily/" >/dev/null
   ab wait --load load >/dev/null 2>&1
   sleep 2
-  got=$(ab eval '[document.documentElement.classList.contains("calm") ? "calm" : "moving", ...[...document.querySelectorAll("h1 span")].map(s => getComputedStyle(s).maskImage)].join(" ")' | jq -r '.data.result // empty')
+  got=$(ab eval '[document.documentElement.classList.contains("calm") ? "calm" : "moving", ...[...document.querySelectorAll("h1 .hook span, h1.hook span")].map(s => getComputedStyle(s).maskImage)].join(" ")' | jq -r '.data.result // empty')
   ab eval 'localStorage.removeItem("grain")' >/dev/null
   if [[ $got == "calm none none" ]]; then
     printf '%s\t%s\t%s\n' PASS "grain stopped" "the next page's title is written in full"

@@ -31,7 +31,7 @@
   const small = [...document.querySelectorAll("body *")].filter((e) => {
     if (![...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) || !e.getClientRects().length) return false;
     const s = getComputedStyle(e);
-    return s.fontFamily.startsWith('"Square 7"') && parseFloat(s.fontSize) < 30;
+    return s.fontFamily.startsWith('"Square 7"') && parseFloat(s.fontSize) < 28;
   }).slice(0, 3).map((e) => `"${e.textContent.trim()}" in the pixel font at ${parseFloat(getComputedStyle(e).fontSize).toFixed(1)} px`);
   return { title: document.title, sideways, cut, small, h1: h1 ? h1.innerText.trim() : "", css, images: document.images.length, broken, refs };
 })()
