@@ -77,6 +77,8 @@ section:focus { outline: none; }
 // The black plate and the orange one, two canvases. No script or no WebGL2: no empty boxes.
 .print { position: relative; display: block; aspect-ratio: var(--ar); }
 html:not(.js) :is(.print, .edge) { display: none; }
+html:not(.js) .page { padding-block: 48px; }
+html:not(.js) :is(.cat, .gold__tool) { display: block; }
 .print canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 .print .org { opacity: 0; transform: translate(var(--fx, 26px), var(--fy, -34px)) rotate(var(--fr, 3deg)); }
 .print.on .org { opacity: 1; transform: none; transition: opacity .08s linear, transform .55s var(--land); }

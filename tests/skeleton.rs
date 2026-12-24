@@ -1,11 +1,13 @@
-//! What every page shares: the four pages, the Dock, the footer, the cinema dark tokens and their
-//! contrast, the fonts and the base URL.
-//! Page tickets add their checks to their own file (`home.rs`, `real_or_bs.rs`, `playbooks.rs`,
-//! `videos.rs`), not here.
+//! What every page shares: the panel, the signup at its end, the footer, the paper look's tokens
+//! and their contrast, the size of its text, the title font, the drawings and the base URL.
+//! What one page holds is checked in its own file (`home.rs`, `alternatives.rs`, `eds_daily.rs`...).
 
+use std::collections::HashSet;
 use std::sync::OnceLock;
 
 use site_checks::{Page, Site, PAGES, SUB_PATH_BASE_URL};
+
+const ROOT: &str = env!("CARGO_MANIFEST_DIR");
 
 fn site() -> &'static Site {
     static SITE: OnceLock<Site> = OnceLock::new();
@@ -19,235 +21,210 @@ fn every_html_page(site: &Site) -> Vec<Page> {
         .collect()
 }
 
+/// Every page a visitor reads: not the addresses that only send them on.
+fn every_page_read(site: &Site) -> Vec<Page> {
+    let mut pages = every_html_page(site);
+    pages.retain(|page| page.count("meta[http-equiv=refresh]") == 0);
+    pages
+}
+
+fn url(path: &str) -> String {
+    format!("{SUB_PATH_BASE_URL}/{path}")
+}
+
+/// The one line of config.toml that starts with `key =`, its value without the quotes.
+fn setting(key: &str) -> String {
+    let config = std::fs::read_to_string(format!("{ROOT}/config.toml")).unwrap();
+    let start = format!("{key} = ");
+    let lines: Vec<&str> = config.lines().filter(|l| l.starts_with(&start)).collect();
+    assert_eq!(lines.len(), 1, "config.toml sets {key} once");
+    lines[0][start.len()..].trim_matches('"').to_owned()
+}
+
 #[test]
-fn the_four_pages_exist() {
-    for path in PAGES {
+fn every_page_of_the_panel_exists_and_so_do_privacy_and_my_story() {
+    for path in PAGES.iter().chain(&["privacy/", "story/"]) {
         assert!(
             site().has_file(&format!("{path}index.html")),
             "page {path:?} was not generated"
         );
     }
+    assert!(site().has_file("404.html"));
 }
 
+/// One heading of level one says what a page is.
 #[test]
-fn the_dock_is_on_every_page_with_labelled_links() {
-    let pages = every_html_page(site());
-    assert!(pages.len() >= PAGES.len());
-    for page in pages {
-        let dock = page.dock_links();
-        let expected = [
-            (
-                "https://www.instagram.com/edouardtheginger/",
-                "Edouard the Ginger on Instagram",
-            ),
-            (
-                "https://www.tiktok.com/@edouardtheginger",
-                "Edouard the Ginger on TikTok",
-            ),
-            (
-                "mailto:edouardginger@gmail.com",
-                "Email Edouard at edouardginger@gmail.com",
-            ),
-        ];
-        let found: Vec<(&str, &str)> = dock
-            .iter()
-            .map(|(href, label)| (href.as_str(), label.as_str()))
-            .collect();
-        assert_eq!(found, expected, "the Dock on {:?}", page.path());
+fn every_page_has_one_h1_and_ids_used_once() {
+    for page in every_html_page(site()) {
+        assert_eq!(page.count("h1"), 1, "h1 on {:?}", page.path());
+        let ids = page.attributes("[id]", "id");
+        let different: HashSet<&String> = ids.iter().collect();
         assert_eq!(
-            page.count("nav.dock[aria-label]"),
-            1,
-            "one labelled Dock on {:?}",
+            ids.len(),
+            different.len(),
+            "ids on {:?}: {ids:?}",
             page.path()
         );
     }
 }
 
+// --- The panel, the signup and the footer --------------------------------------------------------
+
 #[test]
-fn the_dock_values_are_held_once_in_the_site_config() {
-    let root = env!("CARGO_MANIFEST_DIR");
-    let config = std::fs::read_to_string(format!("{root}/config.toml")).unwrap();
-    for value in [
-        "https://www.instagram.com/edouardtheginger/",
-        "https://www.tiktok.com/@edouardtheginger",
-        "edouardginger@gmail.com",
-    ] {
-        assert_eq!(config.matches(value).count(), 1, "{value} in config.toml");
+fn the_panel_is_on_every_page_and_marks_the_one_shown() {
+    let pages = [
+        ("Ed's Daily", url("daily/")),
+        ("Free tools", url("alternatives/")),
+        ("Playbooks", url("playbooks/")),
+        ("Real or BS", url("real-or-bs/")),
+        ("Videos", url("videos/")),
+        ("Partnerships", url("#partnerships")),
+    ];
+    for page in every_html_page(site()) {
+        let at = page.path();
+        assert_eq!(
+            page.attributes("nav.panel", "aria-label"),
+            ["Pages"],
+            "{at}"
+        );
+        let home = "nav.panel a[aria-label=Home]";
+        assert_eq!(page.attributes(home, "href"), [url("")], "{at}");
+        assert_eq!(page.texts("#pages a"), pages.clone().map(|p| p.0), "{at}");
+        assert_eq!(
+            page.attributes("#pages a", "href"),
+            pages.clone().map(|p| p.1),
+            "{at}"
+        );
+        // On a phone the two pages people come for stand beside the button of the menu.
+        assert_eq!(
+            page.texts("nav.panel > a:not([aria-label])"),
+            ["Ed's Daily", "Free tools"]
+        );
+        assert_eq!(
+            page.attributes("nav.panel button[popovertarget=pages]", "type"),
+            ["button"]
+        );
+        assert_eq!(page.count("ul#pages[popover]"), 1, "{at}");
     }
-    let dock = std::fs::read_to_string(format!("{root}/templates/partials/dock.html")).unwrap();
-    assert!(!dock.contains("instagram.com") && !dock.contains("tiktok.com"));
-    assert!(!dock.contains("gmail.com"));
+    for path in PAGES {
+        let page = site().page(path);
+        let here: HashSet<String> = page
+            .attributes("nav.panel a[aria-current=page]", "href")
+            .into_iter()
+            .collect();
+        assert_eq!(
+            here,
+            HashSet::from([url(path)]),
+            "the page marked on {path:?}"
+        );
+    }
+}
+
+/// The first aim of the site: wherever a visitor stops reading, the signup is there.
+#[test]
+fn every_page_ends_with_the_signup() {
+    for page in every_page_read(site()) {
+        let at = page.path();
+        // Pages about the signup itself: nothing to sign up to, or a form of their own.
+        let own = match at {
+            "daily/confirmed/index.html" | "daily/check-your-inbox/index.html" => 0,
+            "daily/link-expired/index.html" => 1,
+            _ => {
+                assert_eq!(
+                    page.count("main > section.close:last-child form.ask"),
+                    1,
+                    "{at}"
+                );
+                continue;
+            }
+        };
+        assert_eq!(page.count("form.ask"), own, "{at}");
+    }
 }
 
 #[test]
-fn the_home_page_links_to_the_three_other_pages() {
-    let hrefs = site().page("").attributes("main a", "href");
-    for path in &PAGES[1..] {
-        let expected = format!("{SUB_PATH_BASE_URL}/{path}");
-        assert!(hrefs.contains(&expected), "home links to {expected}");
+fn the_footer_of_every_page_gives_the_email_and_the_accounts_held_once() {
+    let email = setting("email");
+    for page in every_html_page(site()) {
+        let at = page.path();
+        assert_eq!(
+            page.texts("footer a[href^='mailto:']"),
+            [email.as_str()],
+            "{at}"
+        );
+        assert_eq!(
+            page.attributes("footer a", "href"),
+            [
+                format!("mailto:{email}"),
+                url("story/"),
+                url("privacy/"),
+                setting("instagram"),
+                setting("tiktok"),
+                "#main".to_owned(),
+            ],
+            "{at}"
+        );
+        assert_eq!(page.count("main#main"), 1, "{at}");
     }
 }
 
+// --- The look ------------------------------------------------------------------------------------
+
 #[test]
-fn the_stylesheet_holds_the_cinema_dark_tokens() {
+fn the_stylesheet_holds_the_paper_tokens() {
     let css = site().file("main.css");
     for (name, value) in [
-        ("--color-canvas", "#161514"),
-        ("--color-hairline", "#33302d"),
-        ("--color-text", "#c9c4bd"),
-        ("--color-muted", "#969089"),
-        ("--color-display", "#fff"),
+        ("--color-paper", "#decdb1"),
+        ("--color-ink", "#120e0c"),
         ("--color-orange", "#c63b00"),
-        ("--color-yellow", "#ffb926"),
-        ("--corner-radius", "0"),
-        ("--button-height", "50px"),
     ] {
         assert_eq!(token(&css, name), value, "{name}");
     }
-    for (step, px) in [4, 8, 16, 24, 32, 48, 64, 96, 128].iter().enumerate() {
-        let name = format!("--space-{}", step + 1);
-        assert_eq!(token(&css, &name), format!("{px}px"), "{name}");
-    }
+    let body = rule(&css, "body");
+    assert!(body.contains("var(--color-paper)") && body.contains("var(--color-ink)"));
 }
 
-/// Nothing of the cream look is left: none of its colours is in the stylesheet.
-#[test]
-fn no_cream_colour_is_left() {
-    let css = site().file("main.css").to_lowercase();
-    for cream in [
-        "#faf8f5",
-        "#f3f0eb",
-        "#d6cdc3",
-        "#665f58",
-        "#191919",
-        "250,248,245",
-    ] {
-        assert!(!css.contains(cream), "{cream} is still in the stylesheet");
-    }
-}
-
-/// WCAG AA, computed from the token values the visitor's browser gets: 4.5:1 for text, 3:1 for
-/// large display text and for the outlines of controls (the secondary button, the focus ring).
 #[test]
 fn the_colour_pairs_meet_wcag_aa() {
     let css = site().file("main.css");
-    for (foreground, background, minimum, what) in [
-        ("--color-text", "--color-canvas", 4.5, "body text"),
-        (
-            "--color-text",
-            "--color-surface",
-            4.5,
-            "body text on a panel",
-        ),
-        ("--color-muted", "--color-canvas", 4.5, "muted text"),
-        (
-            "--color-muted",
-            "--color-surface",
-            4.5,
-            "muted text on a panel",
-        ),
-        (
-            "--color-display",
-            "--color-canvas",
-            4.5,
-            "display text, secondary button label and outline",
-        ),
-        ("--color-orange-text", "--color-canvas", 4.5, "links"),
-        (
-            "--color-orange-text",
-            "--color-surface",
-            4.5,
-            "links on a panel",
-        ),
-        (
-            "--color-on-orange",
-            "--color-orange",
-            4.5,
-            "primary button (13px bold)",
-        ),
-        (
-            "--color-orange",
-            "--color-canvas",
-            3.0,
-            "orange display type",
-        ),
-        (
-            "--color-on-yellow",
-            "--color-yellow",
-            4.5,
-            "text on a Verdict or the Tally",
-        ),
-        (
-            "--color-yellow",
-            "--color-orange",
-            3.0,
-            "the Tally and the Real or BS title (large text)",
-        ),
-        (
-            "--color-muted",
-            "--color-hairline",
-            3.0,
-            "the teaser number on Real or BS (large text)",
-        ),
-        (
-            "--color-focus",
-            "--color-canvas",
-            3.0,
-            "focus ring on the canvas",
-        ),
-        (
-            "--color-focus",
-            "--color-orange",
-            3.0,
-            "focus ring on a primary button",
-        ),
+    let ratio = |a: &str, b: &str| contrast(colour(&token(&css, a)), colour(&token(&css, b)));
+    for (text, ground, least) in [
+        ("--color-ink", "--color-paper", 4.5),
+        ("--color-orange-text", "--color-paper", 4.5),
+        ("--color-cream", "--color-orange", 4.5),
+        ("--color-cream", "--color-ink", 4.5),
+        ("--color-cream", "--color-panel-hover", 4.5),
+        // Large titles only.
+        ("--color-orange", "--color-paper", 3.0),
     ] {
-        let ratio = contrast(
-            colour(&token(&css, foreground)),
-            colour(&token(&css, background)),
-        );
-        assert!(
-            ratio >= minimum,
-            "{what}: {foreground} on {background} is {ratio:.2}:1, under {minimum}:1"
-        );
+        let found = ratio(text, ground);
+        assert!(found >= least, "{text} on {ground} is {found:.2}:1");
     }
 }
 
-/// The library look (docs/adr/0003) is on the pages of the Alternatives library and nowhere else, and
-/// its own colours meet WCAG AA too.
+/// Brand orange is too pale on paper for small text: there it is `--color-orange-text`.
 #[test]
-fn the_library_look_stays_on_the_library() {
-    for page in every_html_page(site()) {
-        let library = page.path().contains("alternatives");
-        assert_eq!(
-            page.count("body.library"),
-            usize::from(library),
-            "{:?}",
-            page.path()
-        );
-    }
-    let css = site().file("main.css");
-    assert!(site().has_file("fonts/Outfit.woff2"));
-    let look = rule(&css, ".library");
-    for (foreground, background, minimum) in [
-        ("--color-text", "--color-canvas", 4.5),
-        ("--color-text", "--color-surface", 4.5),
-        ("--color-muted", "--color-canvas", 4.5),
-        ("--color-muted", "--color-surface", 4.5),
-        ("--color-muted", "--color-raised", 4.5),
-        ("--color-orange-text", "--color-canvas", 4.5),
-        ("--color-orange-text", "--color-surface", 4.5),
-        ("--color-on-cream", "--color-cream", 4.5),
-        ("--color-on-cream-muted", "--color-cream", 4.5),
-    ] {
-        let ratio = contrast(
-            colour(&token(look, foreground)),
-            colour(&token(look, background)),
-        );
-        assert!(
-            ratio >= minimum,
-            "{foreground} on {background} is {ratio:.2}:1, under {minimum}:1"
-        );
+fn brand_orange_text_is_large() {
+    for (selector, declarations, _) in css_rules(&site().file("main.css")) {
+        if declarations.starts_with("color:var(--color-orange)")
+            || declarations.contains(";color:var(--color-orange)")
+        {
+            assert!(
+                [
+                    ".hook .o",
+                    ".pb-part__n",
+                    ".total__sum",
+                    ".stamp",
+                    ".bill__free",
+                    ".hero__where",
+                    ".tally__real",
+                    ".real-list__number"
+                ]
+                .contains(&selector.as_str())
+                    || declarations.contains("var(--font-title)"),
+                "{selector} is orange: is it 24px or more?"
+            );
+        }
     }
 }
 
@@ -258,67 +235,224 @@ fn the_contrast_formula_matches_known_values() {
 }
 
 /// Square buttons, and a focus ring on everything the keyboard reaches.
+/// The smallest size each `font-size` or `font` of the stylesheet can have, in px. A `clamp()`
+/// gives its least; a size that follows its box (`cqw`, `vw`, `em`) alone gives none.
 #[test]
-fn buttons_are_square_and_everything_focusable_has_a_ring() {
-    let css = site().file("main.css");
-    assert!(
-        css.contains(":focus-visible{outline:var(--focus-width) solid var(--color-focus)"),
-        "a focus ring for everything the keyboard reaches"
-    );
-    let button = rule(&css, ".button");
-    for part in [
-        "min-height:var(--button-height)",
-        "border-radius:var(--corner-radius)",
-        "background:var(--color-orange)",
-        "font-size:var(--text-button)",
-        "font-weight:var(--weight-head)",
-        "letter-spacing:var(--tracking-button)",
-        "text-transform:uppercase",
-    ] {
-        assert!(button.contains(part), "{part} in .button: {button}");
+fn no_text_is_under_16px() {
+    let mut read = 0;
+    for (selector, declarations, _) in css_rules(&site().file("main.css")) {
+        for declaration in declarations.split(';') {
+            let Some((property, value)) = declaration.split_once(':') else {
+                continue;
+            };
+            if !matches!(property.trim(), "font" | "font-size") {
+                continue;
+            }
+            // In `font: 700 17px/1.2 Arial` only the size counts, not the line height.
+            let size = value.split('/').next().unwrap();
+            let Some(at) = size.find("px") else { continue };
+            let number: String = size[..at]
+                .chars()
+                .rev()
+                .take_while(|c| c.is_ascii_digit() || *c == '.')
+                .collect();
+            let px: f64 = number.chars().rev().collect::<String>().parse().unwrap();
+            assert!(px >= 16.0, "{selector} has text of {px}px");
+            read += 1;
+        }
     }
-    assert_eq!(token(&css, "--text-button"), "13px");
-    assert_eq!(token(&css, "--weight-head"), "700");
-    assert_eq!(token(&css, "--tracking-button"), "0.1em");
-    // Only the round things stay round: the Wheel's hub, the tool tiles, a crayon number. The
-    // library look's own corners exist only under `.library` (the_library_look_stays_on_the_library).
-    for found in css.split("border-radius:").skip(1) {
-        let value: String = found
-            .chars()
-            .take_while(|c| *c != ';' && *c != '}')
-            .collect();
+    assert!(read > 30, "the sizes were read: {read}");
+}
+
+/// The pixel font is for large titles and the big answers of the game: 44px or more.
+#[test]
+fn the_pixel_font_is_for_large_titles_only() {
+    let css = site().file("main.css");
+    let mut users: Vec<String> = css_rules(&css)
+        .into_iter()
+        .filter(|(_, declarations, _)| declarations.contains("var(--font-title)"))
+        .map(|(selector, _, _)| selector)
+        .collect();
+    users.sort();
+    assert_eq!(
+        users,
+        [
+            ".hook",
+            ".name",
+            ".numbers dd",
+            ".pb-part__n",
+            ".stamp",
+            ".tally",
+            ".vote button",
+        ]
+    );
+    assert!(
+        site().has_file("paper/square-7.woff2"),
+        "the font is on the site"
+    );
+    assert!(css.contains("url(\"paper/square-7.woff2\")"));
+    assert!(
+        !css.contains("http://") && !css.contains("https://") && !css.contains("url(\"//"),
+        "the stylesheet loads nothing from another host"
+    );
+}
+
+#[test]
+fn everything_focusable_has_a_ring_seen_on_its_ground() {
+    let css = site().file("main.css");
+    assert!(rule(&css, ":focus-visible").contains("outline:3px solid var(--color-ink)"));
+    assert!(rule(&css, ".panel :focus-visible").contains("outline-color:var(--color-cream)"));
+}
+
+// --- The drawings and the scripts ----------------------------------------------------------------
+
+/// A drawing either says what it shows or is left out for a screen reader.
+#[test]
+fn every_drawing_has_a_label_or_is_decoration() {
+    let mut drawings = 0;
+    for page in every_html_page(site()) {
+        let all = page.count(".print");
+        let labels = page.attributes(".print[role=img]", "aria-label");
         assert!(
-            [
-                "var(--corner-radius)",
-                "50%",
-                "27%",
-                "inherit",
-                "var(--corner-card)",
-                "var(--corner-control)",
-                "var(--corner-check)",
-                // An open category on a phone: its title and its list are one card.
-                "var(--corner-card) var(--corner-card) 0 0",
-                "0 0 var(--corner-card) var(--corner-card)"
-            ]
-            .contains(&value.as_str())
-                || value.starts_with("46% "),
-            "a rounded corner: border-radius:{value}"
+            labels.iter().all(|label| !label.is_empty()),
+            "{:?}",
+            page.path()
+        );
+        assert_eq!(
+            labels.len() + page.count(".print[aria-hidden=true]"),
+            all,
+            "{:?}",
+            page.path()
+        );
+        for name in page.attributes(".print", "data-i") {
+            assert!(
+                site().has_file(&format!("prints/{name}.webp")),
+                "the drawing {name}"
+            );
+        }
+        drawings += all;
+    }
+    assert!(drawings > 20);
+}
+
+/// Without the script, or with reduced motion, the page is whole and still.
+#[test]
+fn the_look_needs_no_script_and_no_motion() {
+    let css = site().file("main.css");
+    assert!(rule(&css, "html:not(.js) :is(.print,.edge)").contains("display:none"));
+    let script = site().file("js/paper.js");
+    assert!(script.contains("matchMedia(\"(prefers-reduced-motion:reduce)\").matches"));
+    for page in every_html_page(site()) {
+        for file in ["js/on.js", "js/paper.js", "js/eds-daily.js", "js/count.js"] {
+            assert_eq!(
+                page.count(&format!("script[src*='{file}']")),
+                1,
+                "{file} on {}",
+                page.path()
+            );
+        }
+        assert_eq!(
+            page.count("script:not([defer])"),
+            1,
+            "only on.js runs before the page"
         );
     }
 }
 
 #[test]
-fn the_footer_is_on_every_page() {
+fn pages_load_no_inline_script_and_nothing_from_other_hosts() {
     for page in every_html_page(site()) {
-        assert_eq!(page.count("footer.site-footer"), 1, "{:?}", page.path());
+        // A script is allowed only as a file served by the site itself: never inline.
+        let mut loaded = page.attributes("script", "src");
         assert_eq!(
-            page.attributes(".site-footer__mail", "href"),
-            ["mailto:edouardginger@gmail.com"],
-            "{:?}",
+            page.count("script"),
+            loaded.len(),
+            "no inline script on {:?}",
             page.path()
         );
+        assert_eq!(page.count("iframe"), 0, "no iframe on {:?}", page.path());
+        loaded.extend(page.attributes("link[rel=stylesheet], link[rel=preload]", "href"));
+        loaded.extend(page.attributes("img, source, video, audio", "src"));
+        for address in loaded {
+            assert!(
+                address.starts_with(&format!("{SUB_PATH_BASE_URL}/")),
+                "{address} on {:?} is not served by the site itself",
+                page.path()
+            );
+        }
     }
 }
+
+/// Internal links and assets follow the one base URL setting: under a sub-path and at the root.
+#[test]
+fn internal_links_follow_the_base_url() {
+    let root_site = Site::build_at("https://example.com");
+    for built in [site(), &root_site] {
+        let base = format!("{}/", built.base_url());
+        for page in every_html_page(built) {
+            let mut addresses = page.attributes("a", "href");
+            addresses.extend(page.attributes("link[href]", "href"));
+            addresses.extend(page.attributes("img", "src"));
+            assert!(!addresses.is_empty());
+            // The site's own host: the base URL up to its path.
+            let origin: String = base.splitn(4, '/').take(3).collect::<Vec<_>>().join("/");
+            // A place on the same page and an email address are not addresses of the site.
+            addresses.retain(|a| !a.starts_with('#') && !a.starts_with("mailto:"));
+            for address in addresses {
+                // Links out (Playbook PDFs, TikTok, Instagram) live on other hosts and are
+                // used exactly as the Entry gives them. Everything else must follow the base URL.
+                let links_out = address.starts_with("https://")
+                    && address != origin
+                    && !address.starts_with(&format!("{origin}/"));
+                assert!(
+                    address.starts_with(&base) || links_out,
+                    "{address} on {:?} does not start with {base}",
+                    page.path()
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn every_fixture_entry_is_built_and_sends_the_visitor_to_its_page() {
+    for (folder, listing) in [("videos", "videos/"), ("playbooks", "playbooks/")] {
+        let fixtures = format!("{}/tests/fixtures/{folder}", env!("CARGO_MANIFEST_DIR"));
+        let mut entries = 0;
+        for file in std::fs::read_dir(fixtures).unwrap() {
+            let name = file.unwrap().file_name().into_string().unwrap();
+            let slug = name.strip_suffix(".md").expect("an Entry is a .md file");
+            let page = site().page(&format!("{folder}/{slug}/"));
+            let target = format!("{SUB_PATH_BASE_URL}/{listing}");
+            assert_eq!(
+                page.attributes("link[rel=canonical]", "href"),
+                std::slice::from_ref(&target),
+                "Entry {name}"
+            );
+            assert_eq!(
+                page.attributes("meta[http-equiv=refresh]", "content"),
+                [format!("0; url={target}")],
+                "Entry {name}"
+            );
+            entries += 1;
+        }
+        assert!(entries >= 2, "fixture {folder} Entries");
+    }
+}
+
+#[test]
+fn the_real_entries_are_not_in_the_fixture_site() {
+    for real in [
+        "videos/real-or-bs-02-phone-use/index.html",
+        "videos/real-or-bs-01-higgsfield/index.html",
+        "playbooks/phone-use/index.html",
+        "covers/placeholder-cover.png",
+    ] {
+        assert!(!site().has_file(real), "{real} is real content");
+    }
+}
+
+// --- Reading the stylesheet ----------------------------------------------------------------------
 
 /// The value a custom property is declared with in the stylesheet, `var()` references followed.
 fn token(css: &str, name: &str) -> String {
@@ -379,235 +513,6 @@ fn contrast(a: [u8; 3], b: [u8; 3]) -> f64 {
     (a.max(b) + 0.05) / (a.min(b) + 0.05)
 }
 
-#[test]
-fn montserrat_is_self_hosted() {
-    let css = site().file("main.css");
-    for font in ["fonts/Montserrat-Bold.ttf", "fonts/Montserrat-Black.ttf"] {
-        assert!(site().has_file(font), "{font} is in the built site");
-        assert!(
-            css.contains(&format!("url(\"{font}\")")),
-            "{font} is loaded relative to main.css"
-        );
-    }
-    assert!(
-        !css.contains("http://") && !css.contains("https://") && !css.contains("url(\"//"),
-        "the stylesheet loads nothing from another host"
-    );
-}
-
-#[test]
-fn pages_load_no_inline_script_and_nothing_from_other_hosts() {
-    for page in every_html_page(site()) {
-        // A script is allowed only as a file served by the site itself: never inline.
-        let mut loaded = page.attributes("script", "src");
-        assert_eq!(
-            page.count("script"),
-            loaded.len(),
-            "no inline script on {:?}",
-            page.path()
-        );
-        assert_eq!(page.count("iframe"), 0, "no iframe on {:?}", page.path());
-        loaded.extend(page.attributes("link[rel=stylesheet], link[rel=preload]", "href"));
-        loaded.extend(page.attributes("img, source, video, audio", "src"));
-        for address in loaded {
-            assert!(
-                address.starts_with(&format!("{SUB_PATH_BASE_URL}/")),
-                "{address} on {:?} is not served by the site itself",
-                page.path()
-            );
-        }
-    }
-}
-
-/// The motion layer's script is on every page: one file served by the site, deferred.
-#[test]
-fn every_page_loads_the_motion_script() {
-    for page in every_html_page(site()) {
-        let scripts: Vec<String> = page
-            .attributes("head script[defer]", "src")
-            .into_iter()
-            .filter(|src| src.contains("/js/motion.js"))
-            .collect();
-        assert_eq!(scripts.len(), 1, "motion.js on {:?}", page.path());
-        assert!(
-            scripts[0].starts_with(&format!("{SUB_PATH_BASE_URL}/js/motion.js")),
-            "{} on {:?} is not served by the site itself",
-            scripts[0],
-            page.path()
-        );
-    }
-}
-
-/// With JavaScript off, or with "reduce motion", the motion layer hides and moves nothing: every
-/// one of its rules needs the class the script puts on `<html>` and sits inside the "no reduce
-/// motion" query, on a screen (never on paper).
-#[test]
-fn the_motion_styles_need_the_script_and_no_reduce_motion() {
-    let css = site().file("main.css");
-    let mut hiding = 0;
-    let mut moving = 0;
-    for (selector, declarations, inside) in css_rules(&css) {
-        let keyframes = selector.starts_with("@keyframes motion-");
-        if !keyframes && !selector.contains(".motion-") && !selector.contains(".js-motion") {
-            continue;
-        }
-        assert!(
-            inside
-                .iter()
-                .any(|at| at.starts_with("@media screen and ") && at.contains(MOTION_ALLOWED)),
-            "{selector} is outside the \"no reduce motion\" query"
-        );
-        if keyframes {
-            continue;
-        }
-        for part in selector.split(',') {
-            assert!(
-                part.trim().starts_with(".js-motion "),
-                "{part} applies without the motion script"
-            );
-        }
-        hiding += usize::from(declarations.contains("opacity:0"));
-        moving += usize::from(
-            declarations.contains("animation:") || declarations.contains("transition:"),
-        );
-    }
-    assert!(
-        hiding > 0,
-        "the reveal's hidden start state is in the stylesheet"
-    );
-    assert!(moving >= 2, "the letters and the reveals move");
-    // The hidden start state of a letter is the first frame of its animation, declared with it.
-    let (_, _, inside) = css_rules(&css)
-        .into_iter()
-        .find(|(selector, _, inside)| {
-            selector == "from" && inside.iter().any(|at| at == "@keyframes motion-letter-in")
-        })
-        .expect("the letters' animation");
-    assert!(inside.iter().any(|at| at.contains(MOTION_ALLOWED)));
-    // Durations and easings are custom properties, declared once.
-    for name in [
-        "--motion-ease-out",
-        "--motion-spring",
-        "--motion-tap",
-        "--motion-move",
-        "--motion-letter-duration",
-        "--motion-letter-stagger",
-        "--motion-reveal-duration",
-        "--motion-reveal-stagger",
-    ] {
-        assert_eq!(css.matches(&format!("{name}:")).count(), 1, "{name}");
-    }
-}
-
-/// The script stands down with "reduce motion" before it changes anything, stays small and
-/// loads nothing.
-#[test]
-fn the_motion_script_is_small_and_does_nothing_with_reduce_motion() {
-    let script = site().file("js/motion.js");
-    let stands_down = script
-        .find("(prefers-reduced-motion: reduce)\").matches) return;")
-        .expect("the script returns at once with \"reduce motion\"");
-    for change in ["classList", "setAttribute", "createElement", "style."] {
-        let first = script.find(change).unwrap_or(usize::MAX);
-        assert!(
-            stands_down < first,
-            "{change} before the reduce-motion check"
-        );
-    }
-    // The Hero (its video) and the Wheel are never hidden: the script leaves them alone.
-    assert!(script.contains("var KEEP = \".hero, .wheel\";"));
-    assert!(script.contains("!kept(el)"));
-    assert!(script.contains("IntersectionObserver") && script.contains("focusin"));
-    assert!(script.contains("classList.add(\"js-motion\")"));
-    assert!(script.contains("aria-label") && script.contains("\"aria-hidden\", \"true\""));
-    assert!(
-        script.lines().count() <= 210,
-        "motion.js is {} lines long",
-        script.lines().count()
-    );
-    for loading in ["import", "require(", "fetch(", "http", "<script", "eval("] {
-        assert!(!script.contains(loading), "{loading} in motion.js");
-    }
-}
-
-/// The moves a page's script asks for (docs/adr/0004) exist only without "reduce motion", so each
-/// script that uses them checks first and makes its change either way.
-#[test]
-fn the_pages_scripts_work_without_the_moves() {
-    let script = site().file("js/motion.js");
-    let stands_down = script.find(".matches) return;").unwrap();
-    let moves = script.find("window.motion = {").expect("the moves");
-    assert!(
-        stands_down < moves,
-        "the moves exist with \"reduce motion\""
-    );
-    for (name, guard) in [
-        ("js/alternatives.js", "motion = window.motion || null;"),
-        ("js/videos.js", "if (window.motion && "),
-    ] {
-        let page = site().file(name);
-        assert!(page.contains(guard), "{name} takes the moves for granted");
-        for (at, _) in page.match_indices(" motion.") {
-            let line = page[..at].rsplit('\n').next().unwrap();
-            assert!(line.contains("if (motion)"), "{name}: {line}");
-        }
-    }
-}
-
-/// The effects of the motion demo that were left out for good: the intro curtain, the custom
-/// cursor, the marquee, the grain, the page wipe, the magnetic buttons, the tilting cards and
-/// its progress bar.
-#[test]
-fn none_of_the_dropped_effects_is_present() {
-    let css = site().file("main.css");
-    let script = site().file("js/motion.js");
-    let selectors: Vec<String> = css_rules(&css).into_iter().map(|rule| rule.0).collect();
-    for dropped in [
-        "intro",
-        "cursor",
-        "has-cursor",
-        "marquee",
-        "grain",
-        "is-magnetic",
-        "is-tilting",
-    ] {
-        // The class itself or one of its parts (`.intro--out`, `.cursor__dot`), not a class that
-        // only starts the same way.
-        let class = format!(".{dropped}");
-        let found = selectors.iter().any(|selector| {
-            selector.match_indices(&class).any(|(at, _)| {
-                let rest = &selector[at + class.len()..];
-                rest.starts_with("__")
-                    || rest.starts_with("--")
-                    || !rest
-                        .starts_with(|c: char| c.is_ascii_alphanumeric() || c == '-' || c == '_')
-            })
-        });
-        assert!(!found, "{class} is in the stylesheet");
-    }
-    for dropped in ["@keyframes grain", "view-transition", "page-out"] {
-        assert!(!css.contains(dropped), "{dropped} is in the stylesheet");
-    }
-    // The script's own comments name none of them either, so the whole file is searched.
-    for dropped in [
-        "intro",
-        "cursor",
-        "marquee",
-        "grain",
-        "magnetic",
-        "tilt",
-        "scroll-progress",
-        "sessionStorage",
-        "pointermove",
-        "scroll\"",
-    ] {
-        assert!(!script.contains(dropped), "{dropped} is in motion.js");
-    }
-}
-
-/// The media query every motion rule sits in, as the built stylesheet spells it.
-const MOTION_ALLOWED: &str = "(prefers-reduced-motion: no-preference)";
-
 /// Every rule of the stylesheet: its selector (or at-rule), its declarations when it holds any
 /// directly, and the at-rules and rules it sits inside, outermost first.
 fn css_rules(css: &str) -> Vec<(String, String, Vec<String>)> {
@@ -637,71 +542,4 @@ fn css_rules(css: &str) -> Vec<(String, String, Vec<String>)> {
         }
     }
     rules
-}
-
-/// Internal links and assets follow the one base URL setting: under a sub-path and at the root.
-#[test]
-fn internal_links_follow_the_base_url() {
-    let root_site = Site::build_at("https://example.com");
-    for built in [site(), &root_site] {
-        let base = format!("{}/", built.base_url());
-        for page in every_html_page(built) {
-            let mut addresses = page.attributes("header a, main a", "href");
-            addresses.extend(page.attributes("link[href]", "href"));
-            addresses.extend(page.attributes("img", "src"));
-            assert!(!addresses.is_empty());
-            // The site's own host: the base URL up to its path.
-            let origin: String = base.splitn(4, '/').take(3).collect::<Vec<_>>().join("/");
-            for address in addresses {
-                // Links out (Playbook PDFs, TikTok, Instagram) live on other hosts and are
-                // used exactly as the Entry gives them. Everything else must follow the base URL.
-                let links_out = address.starts_with("https://")
-                    && address != origin
-                    && !address.starts_with(&format!("{origin}/"));
-                assert!(
-                    address.starts_with(&base) || links_out,
-                    "{address} on {:?} does not start with {base}",
-                    page.path()
-                );
-            }
-        }
-    }
-}
-
-#[test]
-fn every_fixture_entry_is_built_and_sends_the_visitor_to_its_page() {
-    for (folder, listing) in [("videos", "videos/"), ("playbooks", "playbooks/")] {
-        let fixtures = format!("{}/tests/fixtures/{folder}", env!("CARGO_MANIFEST_DIR"));
-        let mut entries = 0;
-        for file in std::fs::read_dir(fixtures).unwrap() {
-            let name = file.unwrap().file_name().into_string().unwrap();
-            let slug = name.strip_suffix(".md").expect("an Entry is a .md file");
-            let page = site().page(&format!("{folder}/{slug}/"));
-            let target = format!("{SUB_PATH_BASE_URL}/{listing}");
-            assert_eq!(
-                page.attributes("link[rel=canonical]", "href"),
-                std::slice::from_ref(&target),
-                "Entry {name}"
-            );
-            assert_eq!(
-                page.attributes("meta[http-equiv=refresh]", "content"),
-                [format!("0; url={target}")],
-                "Entry {name}"
-            );
-            entries += 1;
-        }
-        assert!(entries >= 2, "fixture {folder} Entries");
-    }
-}
-
-#[test]
-fn the_real_entries_are_not_in_the_fixture_site() {
-    for real in [
-        "videos/real-or-bs-02-phone-use/index.html",
-        "videos/real-or-bs-01-higgsfield/index.html",
-        "playbooks/phone-use/index.html",
-        "covers/placeholder-cover.png",
-    ] {
-        assert!(!site().has_file(real), "{real} is real content");
-    }
 }
