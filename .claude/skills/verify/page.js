@@ -18,5 +18,6 @@
   const css = [...document.styleSheets].reduce((n, s) => { try { return n + s.cssRules.length; } catch { return n; } }, 0);
   const broken = [...document.images].filter((i) => i.complete && i.currentSrc && i.naturalWidth === 0).map((i) => i.currentSrc);
   const h1 = document.querySelector("h1");
-  return { title: document.title, h1: h1 ? h1.innerText.trim() : "", css, images: document.images.length, broken, refs };
+  const sideways = document.documentElement.scrollWidth - innerWidth;
+  return { title: document.title, sideways, h1: h1 ? h1.innerText.trim() : "", css, images: document.images.length, broken, refs };
 })()

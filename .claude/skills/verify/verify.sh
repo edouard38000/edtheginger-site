@@ -82,6 +82,7 @@ inside() {
     printf 'FAIL\tpages\tthe build has no home page (index.html)\n'
     return
   fi
+  ab set viewport 390 844 >/dev/null # most visitors come from a phone
   for path in $pages; do
     ab network requests --clear >/dev/null
     ab errors --clear >/dev/null
@@ -101,6 +102,7 @@ inside() {
       jq -r '(if .title == "" then "no title" else empty end),
              (if .h1 == "" then "no h1" else empty end),
              (if .css == 0 then "no stylesheet applied" else empty end),
+             (if .sideways > 0 then "scrolls sideways by \(.sideways) px on a phone" else empty end),
              (.broken[] | "broken image \(.)"),
              (.refs[] | select(.kind == "asset" and (.local | not)) | "external asset \(.url)")' <<<"$data"
       ab network requests | jq -r --arg b "$base/" '(.data.requests // error("no request log"))[]
@@ -112,21 +114,65 @@ inside() {
     if [[ -n $bad ]]; then printf '%s\t%s\t%s\n' FAIL "page $path" "$(paste -sd ';' - <<<"$bad")"; else printf '%s\t%s\t%s\n' PASS "page $path" "$info"; fi
   done
 
-  # Drive the nav: from the home page, click each section link and land on its page.
-  local link snap ref url
-  for link in "REAL OR BS:/real-or-bs/" "PLAYBOOKS:/playbooks/" "VIDEOS:/videos/"; do
+  # What a visitor comes to do, on a phone: sign up, see a year's bill, take the email for a
+  # partnership. The network is cut off, so this signup is the one whose server does not answer.
+  local want got
+  ab open "$base/" >/dev/null
+  ab wait --load load >/dev/null 2>&1
+  ab fill ".hero .ask__input" "someone@example.com" >/dev/null
+  ab click ".hero .ask__button" >/dev/null
+  ab wait ".hero .ask[data-answer]" >/dev/null 2>&1
+  want="unavailable | someone@example.com | The signup isn't answering right now."
+  got=$(ab eval '(f => [f.dataset.answer, f.email.value, f.querySelector(".ask__status").innerText].join(" | "))(document.querySelector(".hero .ask"))' |
+    jq -r '.data.result // empty')
+  if [[ $got == "$want"* ]]; then
+    printf '%s\t%s\t%s\n' PASS "signup, server off" "$got"
+  else
+    printf '%s\t%s\t%s\n' FAIL "signup, server off" "showed '$got'"
+  fi
+
+  want=$(sed -nE '/^\[extra\.dock\]/,/^\[/s/^email = "(.*)"/\1/p' config.toml)
+  ab click "#partnerships [data-copy-text]" >/dev/null
+  sleep 0.3
+  got=$(ab eval '(s => [s.querySelector("a[href^=\"mailto:\"]").innerText, s.querySelector("[data-copy-text]").dataset.copyText, s.querySelector("[data-copy-text]").innerText].join(" | "))(document.querySelector("#partnerships"))' |
+    jq -r '.data.result // empty')
+  if [[ -n $want && $got == "$want | $want | Copied" ]]; then
+    printf '%s\t%s\t%s\n' PASS "partnership email" "$got"
+  else
+    printf '%s\t%s\t%s\n' FAIL "partnership email" "showed '$got', config.toml says '$want'"
+  fi
+
+  # The bill of the first priced app in each currency, added up here from data/paid-apps.toml.
+  data=$(python3 "$here/bill.py" data/paid-apps.toml) || data='{}'
+  ab open "$base/alternatives/" >/dev/null
+  ab wait --load load >/dev/null 2>&1
+  got=$(ab eval "(names => { for (const n of names) [...document.querySelectorAll('.sub__box')].find(b => b.closest('[data-app]').querySelector('.sub__name').innerText.trim() === n).click(); return document.querySelector('[data-savings-total]').innerText })($(jq -c '.names' <<<"$data"))" |
+    jq -r '.data.result // empty')
+  want=$(jq -r '.total // empty' <<<"$data")
+  if [[ -n $want && $got == "$want" ]]; then
+    printf '%s\t%s\t%s\n' PASS "savings total" "$(jq -r '.names | join(" + ")' <<<"$data") = $got a year"
+  else
+    printf '%s\t%s\t%s\n' FAIL "savings total" "showed '$got', data/paid-apps.toml adds up to '$want'"
+  fi
+
+  # Drive the panel on a computer: from the home page, click each link and land on its page.
+  ab set viewport 1440 900 >/dev/null
+  local link name heading snap ref url
+  for link in "Ed's Daily:/daily/:Ed's Daily" "Free tools:/alternatives/:Cancel the subscription" \
+    "Playbooks:/playbooks/:playbooks" "Real or BS:/real-or-bs/:Real or BS" "Videos:/videos/:videos"; do
+    IFS=: read -r name path heading <<<"$link"
     ab open "$base/" >/dev/null
     snap=$(ab snapshot -i | jq -r '.data.snapshot // empty')
-    ref=$(grep -m1 -i -F "link \"${link%%:*}\"" <<<"$snap" | grep -oE 'ref=e[0-9]+' | cut -d= -f2)
-    if [[ -z $ref ]]; then printf '%s\t%s\t%s\n' FAIL "nav ${link%%:*}" "no such link on the home page"; continue; fi
+    ref=$(grep -m1 -F "link \"$name\"" <<<"$snap" | grep -oE 'ref=e[0-9]+' | cut -d= -f2)
+    if [[ -z $ref ]]; then printf '%s\t%s\t%s\n' FAIL "nav $name" "no such link on the home page"; continue; fi
     ab click "@$ref" >/dev/null
     ab wait --load load >/dev/null 2>&1
     url=$(ab get url | jq -r '.data.url // empty')
-    snap=$(ab snapshot | jq -r '.data.snapshot // empty')
-    if [[ $url == "$base${link#*:}" ]] && grep -qiF "heading \"${link%%:*}\"" <<<"$snap"; then
-      printf '%s\t%s\t%s\n' PASS "nav ${link%%:*}" "home -> click -> $url, $(grep -m1 -oE 'heading "[^"]*"' <<<"$snap")"
+    got=$(ab eval 'document.querySelector("h1").innerText.replace(/\s+/g, " ").trim()' | jq -r '.data.result // empty')
+    if [[ $url == "$base$path" ]] && grep -qiF "$heading" <<<"$got"; then
+      printf '%s\t%s\t%s\n' PASS "nav $name" "home -> click -> $path, \"$got\""
     else
-      printf '%s\t%s\t%s\n' FAIL "nav ${link%%:*}" "landed on '$url'"
+      printf '%s\t%s\t%s\n' FAIL "nav $name" "landed on '$url', \"$got\""
     fi
   done
 

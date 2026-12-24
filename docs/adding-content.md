@@ -34,8 +34,8 @@ A free tool of the Alternatives library is an Entry too, with no cover: see
 
 ## Add the Clip
 
-Every Video has a Clip: a silent five-second loop of its hook, hosted on the site and shown on the
-home page's Wheel. The Clip command makes it, and its still, from the Video's file (the exported
+Every Video has a Clip: a silent five-second loop of its hook, hosted on the site. No page plays it
+since the paper look (ADR 0006); its still shows for a Video with no `object` and no real cover. The Clip command makes it, and its still, from the Video's file (the exported
 video, or the posted iteration with the most TikTok views). Run it from the repo root with the
 Entry's file name without `.md`:
 
@@ -44,8 +44,7 @@ cargo run --release --manifest-path scripts/clip/Cargo.toml -- ~/Movies/my-video
 ```
 
 It needs ffmpeg (`brew install ffmpeg`). It takes the first five seconds, crops them to 360 x 640,
-plays them at 60 fps (Chrome draws the page at the frame rate of its videos, so the Wheel turns at
-60 fps), drops the sound and writes `static/clips/real-or-bs-02-phone-use.mp4` (H.264, fast-start,
+plays them at 60 fps, drops the sound and writes `static/clips/real-or-bs-02-phone-use.mp4` (H.264, fast-start,
 well under the 400 KB budget) and its still `static/clips/real-or-bs-02-phone-use.webp`, then prints the
 two lines to put under `[extra]`:
 
