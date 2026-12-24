@@ -6,6 +6,8 @@
 .cancel { display: grid; gap: 20px clamp(28px, 4vw, 72px); }
 .cancel__top { display: grid; align-content: center; gap: 16px; }
 .cancel__lock { height: 150px; justify-self: center; }
+// Its room is kept from the first paint, so the list doesn't jump when alternatives.js shows it.
+.on .find[hidden] { display: block; }
 .find label { display: block; font-weight: 700; margin-bottom: 6px; }
 .find__box { width: 100%; height: 56px; border: var(--line) solid var(--color-ink); background: #fff4e066; padding: 0 14px; font-size: 18px; appearance: none; }
 .find__box::placeholder { color: var(--color-ink); opacity: .75; }

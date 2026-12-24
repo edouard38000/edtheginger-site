@@ -134,7 +134,7 @@ still = "clips/real-or-bs-02-phone-use.webp"
 
 Under `[extra]`, both optional, for a Playbook page or a PDF-only Playbook:
 
-```toml
+```
 object = "fork"
 hook = ["HelloFresh,", "open sourced"]
 ```
