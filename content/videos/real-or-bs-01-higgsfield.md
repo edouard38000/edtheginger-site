@@ -5,7 +5,7 @@ description = "I tested the viral Fable 5.2 and Higgsfield MCP video editor."
 
 [extra]
 format = "Real or BS"
-cover = "covers/placeholder-cover.png"
+cover = "covers/real-or-bs-01-higgsfield.jpg"
 tiktok = "https://www.tiktok.com/@edouardtheginger/video/7708050755898313997"
 instagram = "https://www.instagram.com/reel/DfxvP3CtHTo/"
 episode = 1
