@@ -1,5 +1,7 @@
 # The site and Ed's Daily share one look, and its signature is the CRT screen
 
+> Status: for the site, replaced by [ADR 0006](0006-paper.md) on 24 Dec 2026; it still holds for the email.
+
 Edouard asked on 23 Dec 2026 for the newsletter and the site to look like one product in their colours. The site keeps cinema dark (ADR 0002) and gains one signature, the CRT screen of Edouard's videos. The email takes the same rules in light and dark: eds-daily's ADR 0004 holds them for the Edition.
 
 **The CRT screen**: no border, slightly incurved, dark glass, the picture in brand orange, its edges fading into the page. It never switches on or off. It is for Ed's Daily and nothing else on the site. It is drawn once and again only when the visitor changes the picture, in at most 300 ms (ADR 0004), and at once with "reduce motion".

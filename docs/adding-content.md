@@ -34,8 +34,8 @@ A free tool of the Alternatives library is an Entry too, with no cover: see
 
 ## Add the Clip
 
-Every Video has a Clip: a silent five-second loop of its hook, hosted on the site and shown on the
-home page's Wheel. The Clip command makes it, and its still, from the Video's file (the exported
+Every Video has a Clip: a silent five-second loop of its hook, hosted on the site. No page plays it
+since the paper look (ADR 0006); its still shows for a Video with no `object` and no real cover. The Clip command makes it, and its still, from the Video's file (the exported
 video, or the posted iteration with the most TikTok views). Run it from the repo root with the
 Entry's file name without `.md`:
 
@@ -44,8 +44,7 @@ cargo run --release --manifest-path scripts/clip/Cargo.toml -- ~/Movies/my-video
 ```
 
 It needs ffmpeg (`brew install ffmpeg`). It takes the first five seconds, crops them to 360 x 640,
-plays them at 60 fps (Chrome draws the page at the frame rate of its videos, so the Wheel turns at
-60 fps), drops the sound and writes `static/clips/real-or-bs-02-phone-use.mp4` (H.264, fast-start,
+plays them at 60 fps, drops the sound and writes `static/clips/real-or-bs-02-phone-use.mp4` (H.264, fast-start,
 well under the 400 KB budget) and its still `static/clips/real-or-bs-02-phone-use.webp`, then prints the
 two lines to put under `[extra]`:
 
@@ -94,8 +93,9 @@ still = "clips/github-tools-repo-radar.webp"
 - `tiktok` and `instagram` are the full https addresses of the posted Video. When the Video was
   posted as several iterations, link the iteration with the most views. Leave out the line of
   a link you do not have yet and add it later. Never write an empty or made-up link.
-  Only Videos with an `instagram` link are on the home page's Wheel, and its cards open them on
-  Instagram; a Video without one is still on the Videos page.
+  The home page shows the Videos that have an `instagram` link and an `object`.
+- `object` is optional: the drawing that stands for the Video, one of the names in
+  `static/prints/`. Without it the Videos page shows the cover.
 - Do not add `verdict`, `episode` or `tested`: they are only for Real or BS.
 
 ## Template 2: a Real or BS Video with a Verdict and a Playbook
@@ -123,10 +123,26 @@ still = "clips/real-or-bs-02-phone-use.webp"
 ```
 
 - `episode` is the episode number, a whole number without quotes.
-- `tested` is one line saying what was tested.
+- `tested` is one line saying what was tested. The game on the Real or BS page asks it.
+- `finding` is optional: one line, in Edouard's words, saying what happened in the test. The game
+  shows it after the answer; without it, it shows the description.
 - `verdict` is `"real"` or `"bs"`, lowercase. A Real or BS Video must have one.
 - `playbook` is the file of the Playbook Entry, as a path under `content/`. Leave the line out when
   the Video has no Playbook. Add the Playbook Entry (template 3) in the same commit, or before.
+
+## The object and the two lines of a Playbook
+
+Under `[extra]`, both optional, for a Playbook page or a PDF-only Playbook:
+
+```
+object = "fork"
+hook = ["HelloFresh,", "open sourced"]
+```
+
+- `object` is a drawing of `static/prints/`, without `.webp`. An unknown name stops the build.
+- `hook` is the title of its card: two short lines, the second one in orange. Keep each to about 11
+  characters. The font has no accents and no `€`.
+- Without both, the card shows the cover and the title.
 
 ## Template 3: a PDF-only Playbook
 
@@ -219,8 +235,8 @@ single quotes around text that holds double quotes: `title='Say "Hey Claude" thr
 | `step` | A numbered step, as a ruled row: "01", the step in bold, then what to do (the body, Markdown). Without a title, the "01" sits beside the text, like a numbered line of the PDF. | `n`; `title` (optional). |
 | `row` | A ruled row: a key in capitals and its explanation (the body), like the "What you need" list. | `key`. |
 | `label` | A small orange label on its own line, like "THIS ERASES THE WHOLE PC". | `text`. |
-| `note` | A small grey note (the body). | none. |
-| `prompt` | A prompt in a white block with an orange left edge: the label, where to paste it, the exact text (the body, raw text: never Markdown) and a Copy button. Placeholders in square brackets, like `[YOUR CITY]`, are shown in orange. | `label` (default `PROMPT`), `dest` (default `paste in ChatGPT or Claude`), `logos` (`"chatgpt,claude"` by default, `"claude"`, `"chatgpt"` or `""`), `example_label` and `example` for an example under the text (not copied). |
+| `note` | A small note (the body). | none. |
+| `prompt` | A prompt in a cream block: the label, where to paste it, the exact text (the body, raw text: never Markdown) and a Copy button. Placeholders in square brackets, like `[YOUR CITY]`, are shown in orange. | `label` (default `PROMPT`), `dest` (default `paste in ChatGPT or Claude`), `logos` (`"chatgpt,claude"` by default, `"claude"`, `"chatgpt"` or `""`), `example_label` and `example` for an example under the text (not copied). |
 | `skill` | Under a prompt that uses a skill: a plus, SKILL, and a box with the skill's name and GRAB IT HERE. | `name`; `url` only when the skill has a real public address. |
 | `step_image` | One screenshot: as wide as the text on phones; on wide screens centred and capped by its shape (a phone screenshot stays narrow, a slide wider). | `src` (a path under `static/`), `alt` (what the image shows), `label`, `caption`. |
 | `shots` | Phone screenshots, each under its label: one per row on phones, side by side from 600px. | `srcs`, `alts`, `labels`: lists of the same length. |

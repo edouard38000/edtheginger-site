@@ -1,5 +1,7 @@
 # The Alternatives library has its own look: the bill
 
+> Status: replaced by [ADR 0006](0006-paper.md) on 24 Dec 2026.
+
 The pages of the Alternatives library (the list, a tool, a paid app, a category) leave cinema dark (ADR 0002) for a look of their own. It comes from what the library is about, the bill for your subscriptions:
 
 - Edouard's relit portrait is the one bright thing on the list.

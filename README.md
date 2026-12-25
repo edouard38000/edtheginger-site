@@ -5,16 +5,19 @@ signup and every Edition) and the Alternatives library (free tools to use instea
 Served at <https://edtheginger.com/>.
 
 Static site, generated with [Zola](https://www.getzola.org/). Templates and CSS, plus small self-hosted
-scripts: one on the Videos page (`static/js/videos.js`, showing one Format at a time; the page works without
-it), one on the Alternatives page (`static/js/alternatives.js`, the search box, the categories in place and
-the savings calculator; without it the whole list still reads), one on the Playbook pages (`static/js/playbook.js`, for the Copy buttons; hidden without it),
-one on Ed's Daily's Install page (`static/js/install.js`, putting the repo of the address in the prompt; without it the prompt keeps its blank),
-two for Ed's Daily (`static/js/crt.js`, drawing the CRT screen, and `static/js/eds-daily.js`, the signup form, the
-channels and the Copy buttons; without them the picture is a plain photo, every channel shows and the form still posts) and
-two on the home page (`static/js/hero.js`, pausing the Hero video out of view, and `static/js/wheel.js`,
-turning the Wheel by itself and by hand, lifting a card on hover or focus and playing its Clips;
-without them the Hero still plays and the Wheel holds still, its buttons hidden):
-no third-party scripts, fonts self-hosted. The words used here are defined in [`GLOSSARY.md`](GLOSSARY.md).
+scripts, one per job. The pages read and work without any of them, unless noted:
+
+| Script (`static/js/`) | What it does |
+| --- | --- |
+| `on.js`, `paper.js` | The Drawings and the moving grain (WebGL2). Without it the titles are plain text and the Drawings take no room |
+| `eds-daily.js` | The signup form's answers on the page, and the Copy buttons. Without it the form still posts |
+| `count.js` | The cookie-free counts, by Source. Sends nothing while `goatcounter` is empty in `config.toml` |
+| `alternatives.js` | The search box and the Savings calculator, both hidden without it |
+| `real-or-bs.js` | The vote. Without it every Verdict shows |
+| `playbook.js` | The Copy buttons of a Playbook page, hidden without it |
+| `install.js` | The repo of the address in the Install page's prompt. Without it the prompt keeps its blank |
+
+No third-party scripts, fonts self-hosted. The words used here are defined in [`GLOSSARY.md`](GLOSSARY.md).
 
 ## Build and check
 
@@ -36,30 +39,31 @@ itself is a Rust tool.
 
 | Path | What it holds |
 | --- | --- |
-| `config.toml` | Site settings: the one `base_url`, the Formats, the categories and licences of the Alternatives library, the Dock links (`[extra.dock]`) |
+| `config.toml` | Site settings: the one `base_url`, the Formats, the categories and licences of the Alternatives library, the Dock links (`[extra.dock]`), where the signup posts (`eds_daily_subscribe`) and where the counts go (`goatcounter`) |
 | `content/videos/*.md`, `content/playbooks/*.md`, `content/alternatives/*.md` | The real Entries |
 | `data/paid-apps.toml` | The paid apps the free tools replace, each with its price once |
 | `content/_index.md`, `content/real-or-bs.md`, `content/*/_index.md` | The pages (not Entries) |
 | `static/covers/` | Cover images of the real Entries |
-| `static/fonts/` | Montserrat, copied from `brand-assets/fonts/`; Outfit (SIL OFL 1.1), for the Alternatives library only |
-| `templates/base.html`, `templates/partials/dock.html` | Base layout and the Dock, shared by every page |
-| `templates/{index,real-or-bs,playbooks,videos}.html` | One template per page |
+| `static/paper/`, `static/prints/` | The paper, the title font and the icon; the Drawings (sources and licences in ADR 0006) |
+| `templates/base.html`, `templates/partials/{close,eds-daily-form}.html` | Base layout with the Panel and the footer; the signup that ends every page; the signup form |
+| `templates/components/paper.html` | A Drawing, a two-line title and the torn edge between two sections |
+| `templates/{index,real-or-bs,playbooks,videos,story,text}.html` | One template per page; `text.html` is for plain pages such as `content/privacy.md` |
 | `templates/playbook.html`, `templates/components/playbook-page.html` | A Playbook page, and the components its Markdown is written with |
 | `templates/{alternatives,alternative,taxonomy_single,taxonomy_list}.html`, `templates/components/alternatives.html` | The Alternatives library: the list, a tool, a paid app or category, and the index of each |
-| `content/daily/_index.md`, `templates/daily.html`, `templates/partials/eds-daily.html` | Ed's Daily: the signup, the four channels of the newest Edition and the list of every Edition. The home page shows the same screen |
+| `content/daily/_index.md`, `templates/daily.html` | Ed's Daily: the signup, the four Channels and the list of every Edition |
 | `content/daily/editions/<date>.md`, `templates/daily-edition.html` | One Edition each, at `/daily/<date>/`. eds-daily writes them (`eds-daily archive`), nobody by hand; `tests/fixtures/editions/` shows the format |
 | `content/daily/{check-your-inbox,confirmed,link-expired}.md`, `templates/daily-page.html` | The pages the signup and its emails lead to |
-| `static/js/{crt,eds-daily}.js`, `static/daily/crt/` | The CRT screen and its pictures (credits in ADR 0005) |
 | `templates/daily-install.html`, `static/js/install.js` | Ed's Daily's Install page, where the email's "Copy prompt" buttons lead |
 | `static/daily/assets/` | The pictures of Ed's Daily's emails. Emails already sent load them from here, so none is ever renamed or deleted |
 | `static/playbooks/<name>/`, `static/playbooks/stickers/` | Screenshots of a Playbook page; the stickers the Playbook pages share |
-| `sass/_tokens.scss`, `_fonts.scss`, `_base.scss`, `_dock.scss` | Shared styles; brand tokens are CSS custom properties |
-| `sass/pages/_{home,real-or-bs,playbooks,videos,daily}.scss` | One stylesheet partial per page |
+| `sass/_tokens.scss`, `_paper.scss` | Brand tokens as CSS custom properties; the styles every page shares |
+| `sass/pages/_{home,real-or-bs,playbooks,videos,daily,text}.scss` | One stylesheet partial per page |
 | `sass/pages/_playbook.scss`, `sass/pages/_alternatives.scss` | The Playbook pages; the pages of the Alternatives library |
 | `src/lib.rs` | The check harness: fixture Entries in, built pages out |
 | `src/alternatives.rs`, `src/bin/check-alternatives.rs` | `just check-alternatives`: asks GitHub whether each tool's repo is public, alive and under its stated licence. By hand, with `GITHUB_TOKEN=$(gh auth token)`: it needs the network |
 | `tests/skeleton.rs` | Checks on what every page shares |
 | `tests/{home,real_or_bs,playbooks,videos,alternatives,eds_daily,daily}.rs` | One test file per page (`daily.rs` is the Install page) |
+| `tests/counting.rs` | What is counted, and by which Source |
 | `tests/fixtures/` | Fixture Entries and covers; the checks on the pages never build the real Entries. The fixture Playbook page (`tests/fixtures/playbook-pages/`) is added only by the checks that use it |
 | `tests/adding_content.rs`, `tests/bad-entries/` | Checks that a broken Entry is refused, with one bad Entry per refusal; one check reads the real Entries for a missing date |
 | `templates/components/validate.html` | The refusals; `templates/entry.html` and every page that lists Entries use them |

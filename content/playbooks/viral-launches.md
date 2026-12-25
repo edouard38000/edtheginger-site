@@ -4,6 +4,8 @@ date = 2026-10-02
 description = "Take a viral product launch apart and reuse what made it work."
 
 [extra]
+object = "shuttle"
+hook = ["Copy viral", "launches"]
 pdf = "https://edouard38000.github.io/edtheginger-playbook/playbook.pdf"
 cover = "covers/viral-launches-playbook.jpg"
 +++

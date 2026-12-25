@@ -1,4 +1,4 @@
-//! The Real or BS page: the Tally and the REAL list, computed from the Verdicts of the fixture
+//! The Real or BS page: the claims to vote on, the Tally and the REAL list, computed from the Verdicts of the fixture
 //! Video Entries (episode 1 bs, episode 2 real with a Playbook, episode 3 real without).
 
 use std::sync::OnceLock;
@@ -29,9 +29,44 @@ fn fixture_verdicts(verdict: &str) -> usize {
 const ITEMS: &str = ".real-list__item:not(.real-list__item--teaser)";
 
 #[test]
-fn the_real_or_bs_page_has_its_heading() {
-    assert_eq!(page().texts("main h1"), ["Real or BS"]);
-    assert_eq!(page().texts("main h2"), ["The REAL list"]);
+fn the_page_has_its_headings_and_says_what_the_series_is() {
+    let page = page();
+    assert_eq!(
+        page.attributes("main h1", "aria-label"),
+        ["Real or BS? your call"]
+    );
+    assert!(page.texts("main h2").contains(&"The REAL list".to_owned()));
+    assert!(page.texts(".bs .lead")[0].starts_with("I test viral AI claims on camera."));
+    assert!(page.texts(".score__invite")[0].contains("@edouardtheginger"));
+}
+
+/// Every tested Video is a claim, oldest first. Without the script the claims are a list with the
+/// answers in the open: the votes are hidden, nothing else is.
+#[test]
+fn every_tested_video_is_a_claim_with_its_answer() {
+    let page = page();
+    assert_eq!(
+        page.texts(".claim__text"),
+        [
+            "A robot that makes a flat white by itself",
+            "An agent that clears an inbox by itself",
+            "Cloning a voice from ten seconds of sound",
+        ]
+    );
+    assert_eq!(
+        page.attributes(".claim", "data-claim"),
+        ["bs", "real", "real"]
+    );
+    assert_eq!(
+        page.texts(".claim__answer strong"),
+        ["It's BS.", "It's real.", "It's real."]
+    );
+    assert_eq!(page.count("[data-vote][hidden]"), 3);
+    assert_eq!(page.count(".claim[hidden], [data-answer][hidden]"), 0);
+    assert_eq!(
+        page.texts("[data-vote] button"),
+        ["Real", "BS", "Real", "BS", "Real", "BS"]
+    );
 }
 
 #[test]
@@ -40,36 +75,12 @@ fn the_tally_equals_the_verdict_counts() {
     assert_eq!((real, bs), (2, 1), "the fixtures hold both Verdicts");
     let page = page();
     assert_eq!(
-        page.texts(".tally span"),
-        [format!("REAL: {real}"), format!("BS: {bs}")]
+        page.texts(".tally > span"),
+        [format!("Real {real}"), format!("BS {bs}")]
     );
     assert_eq!(
         page.attributes(".tally", "aria-label"),
         [format!("Tally: {real} real, {bs} BS")]
-    );
-}
-
-/// A Verdict is said in words, never by colour alone: the Tally names both, and every item of the
-/// REAL list carries its Verdict as text.
-#[test]
-fn verdicts_carry_a_text_label() {
-    let page = page();
-    let tally = page.texts(".tally span");
-    assert!(tally[0].starts_with("REAL"), "{tally:?}");
-    assert!(tally[1].starts_with("BS"), "{tally:?}");
-    assert_eq!(page.count(".tally .tally__real"), 1);
-    assert_eq!(page.count(".tally .tally__bs"), 1);
-    let labels = page.texts(&format!("{ITEMS} .real-list__verdict"));
-    assert_eq!(labels.len(), fixture_verdicts("real"), "one per item");
-    for label in labels {
-        assert_eq!(
-            label.split_whitespace().collect::<Vec<_>>(),
-            ["Verdict:", "Real"]
-        );
-    }
-    assert_eq!(
-        page.count(".real-list__item--teaser .real-list__verdict"),
-        0
     );
 }
 
@@ -142,26 +153,10 @@ fn an_item_links_to_its_playbook_pdf_only_when_it_references_one() {
     );
     assert_eq!(page.count("ol.real-list > li:nth-child(2) a"), 0);
     assert_eq!(page.count("ol.real-list a"), 1);
-    let label = page.texts("ol.real-list a").join("");
-    assert!(label.starts_with("Grab the Playbook"), "{label}");
-}
-
-#[test]
-fn the_page_explains_the_series_and_invites_viewers_to_tag_edouard() {
-    let page = page();
-    let intro = page.texts(".real-or-bs__intro").join("");
-    assert!(intro.contains("I test viral AI claims"), "{intro}");
-    let invite = page.texts(".real-or-bs__invite").join("");
-    assert!(invite.contains("Tag @edouardtheginger"), "{invite}");
-}
-
-#[test]
-fn stickers_are_decoration_and_served_resized() {
-    let page = page();
-    assert_eq!(page.attributes("main img", "alt"), ["", ""]);
-    for src in page.attributes("main img", "src") {
-        assert!(src.contains("/processed_images/"), "{src} is not resized");
-    }
+    assert_eq!(
+        page.texts("ol.real-list a"),
+        ["Get the playbook: Inbox Zero (PDF)"]
+    );
 }
 
 #[test]
@@ -191,19 +186,17 @@ fn an_item_links_to_the_page_of_its_playbook_when_the_playbook_is_a_page() {
         )]
     );
     let label = page.texts("ol.real-list a").join("");
-    assert!(label.starts_with("Grab the Playbook"), "{label}");
+    assert!(label.starts_with("Get the playbook"), "{label}");
     assert!(!label.contains("PDF"), "{label}");
 }
 
 #[test]
-fn the_404_page_has_one_button_and_it_goes_to_the_home_page() {
+fn the_404_page_sends_the_visitor_home() {
     let page = Page::from_file(site(), "404.html");
-    assert_eq!(page.texts("main h1"), ["Page not found"]);
+    assert_eq!(page.attributes("main h1", "aria-label"), ["Page not found"]);
     assert_eq!(
-        page.attributes("main a", "href"),
+        page.attributes("main > section:first-child a", "href"),
         [format!("{}/", site_checks::SUB_PATH_BASE_URL)],
-        "the only link of the page goes to the home page"
+        "its one link goes to the home page"
     );
-    assert_eq!(page.count("main a.button"), 1);
-    assert_eq!(page.count("main .button"), 1);
 }

@@ -129,36 +129,38 @@ fn site() -> &'static Site {
     })
 }
 
+/// The titles on the Playbooks page, without the "(PDF)" of a PDF-only one.
 fn titles() -> Vec<String> {
-    site().page("playbooks/").texts(".playbooks__list > li h2")
+    site()
+        .page("playbooks/")
+        .texts(".shelf > li :is(.book__title, .book__plain)")
+        .iter()
+        .map(|title| title.trim_end_matches(" (PDF)").to_owned())
+        .collect()
 }
 
-/// The selector of the nth card on the Playbooks page, counting from 1.
+/// The selector of the nth Playbook on the Playbooks page, counting from 1.
 fn card(position: usize) -> String {
-    format!(".playbooks__list > li:nth-child({position})")
+    format!(".shelf > li:nth-child({position})")
 }
 
 #[test]
-fn the_newest_playbook_button_opens_the_playbook_with_the_latest_date() {
+fn the_playbook_with_the_latest_date_leads_the_home_page() {
     let latest = &real_playbooks()[0].date;
     let newest: Vec<String> = real_playbooks()
         .iter()
         .filter(|playbook| &playbook.date == latest)
         .map(Playbook::target)
         .collect();
-    let home = site().page("");
-    let button = home.attributes(".hero a.button", "href");
-    let [button] = button.as_slice() else {
-        panic!("one Newest Playbook button: {button:?}");
+    let first = site()
+        .page("")
+        .attributes(".fresh .shelf li:first-child a", "href");
+    let [first] = first.as_slice() else {
+        panic!("one link: {first:?}");
     };
     assert!(
-        newest.contains(button),
-        "the Newest Playbook button opens {button}, not a Playbook dated {latest}: {newest:?}"
-    );
-    assert_eq!(
-        home.attributes(".rail__item:first-child a.rail__go", "href"),
-        std::slice::from_ref(button),
-        "the same Playbook leads the rail"
+        newest.contains(first),
+        "{first} is not a Playbook dated {latest}: {newest:?}"
     );
 }
 
@@ -173,14 +175,12 @@ fn the_playbooks_page_lists_every_real_playbook_newest_first() {
     );
 }
 
-/// Every PDF-only Playbook card has one button, to its PDF, and its cover when it has one.
+/// Every Playbook is one link, to its page or its PDF. It shows its drawing, or its cover when the
+/// Entry names no drawing.
 #[test]
-fn every_pdf_only_playbook_card_has_its_pdf_button_and_cover() {
+fn every_playbook_is_one_link_with_its_picture() {
     let page = site().page("playbooks/");
     for (index, playbook) in real_playbooks().iter().enumerate() {
-        if playbook.has_body {
-            continue;
-        }
         let card = card(index + 1);
         assert_eq!(
             page.attributes(&format!("{card} a"), "href"),
@@ -188,10 +188,11 @@ fn every_pdf_only_playbook_card_has_its_pdf_button_and_cover() {
             "the Playbook {:?}",
             playbook.title
         );
+        let covers = page.count(&format!("{card} img.book__cover"));
         assert_eq!(
-            page.count(&format!("{card} img.playbook-card__image")),
-            usize::from(playbook.cover.is_some()),
-            "the cover of {:?}",
+            page.count(&format!("{card} .print")) + covers,
+            1,
+            "one picture for {:?}",
             playbook.title
         );
     }

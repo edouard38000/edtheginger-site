@@ -1,12 +1,14 @@
 {% extends "base.html" %}
-{# The 404 page: the number in display type, one line, and one button back to the home page. #}
+{# The 404 page: one line, and one button back to the home page. #}
 {% block title %}Page not found | {{ config.title }}{% endblock title %}
 {% block body_class %}page-not-found{% endblock body_class %}
 {% block content %}
-<section class="not-found">
-  <p class="not-found__number" aria-hidden="true">404</p>
-  <h1>Page not found</h1>
-  <p class="not-found__note">This address leads nowhere. The home page has the Playbooks and the Videos.</p>
-  <a class="button" href="{{ get_url(path='@/_index.md') }}">Back to the home page</a>
+<section class="page signup">
+  {{<paper.print name="snail" label="A snail, photocopied, with an orange loading wheel on its shell" now={0} />}}
+  <div class="signup__text">
+    {{<paper.hook a="Page not" b="found" level={1} />}}
+    <p class="lead">This address leads nowhere.</p>
+    <a class="btn btn--ink" href="{{ get_url(path='@/_index.md') }}">Back to the home page</a>
+  </div>
 </section>
 {% endblock content %}

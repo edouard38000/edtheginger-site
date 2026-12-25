@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{# My story: the body of content/story.md, or its "coming soon" line until there is one. #}
+{% block title %}{{ page.title }} | {{ config.title }}{% endblock title %}
+{% block description %}{{ page.description }}{% endblock description %}
+{% block content %}
+<section class="page tale">
+  {{<paper.print name="croissant" label="A croissant, photocopied, under the number 996 crossed out in orange" now={0} />}}
+  <div class="prose">
+    {{<paper.hook a="Escaping" b="my 996" level={1} />}}
+    {% if page.content | trim %}{{ page.content | safe }}{% else %}<p class="lead">{{ page.extra.coming_soon }}</p>{% endif %}
+  </div>
+</section>
+{% endblock content %}

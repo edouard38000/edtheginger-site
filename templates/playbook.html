@@ -1,6 +1,5 @@
 {% extends "base.html" %}
-{# A Playbook Entry. With a body it is a Playbook page: the Reading bar, the by-line, the title in
-   orange boxes, the list of parts (beside the body from 900px), then the body, written in Markdown with the components of templates/components/playbook-page.html.
+{# A Playbook Entry. With a body it is a Playbook page: the Reading bar, the two lines and object, the title, the list of parts (beside the body from 900px), then the body, written in Markdown with the components of templates/components/playbook-page.html.
    With no body (a PDF-only Playbook) it has no page of its own: like every other Entry, its address
    sends the visitor to the Playbooks page, where its card links to the PDF. #}
 {% block title %}{{ page.title }} | {{ config.title }}{% endblock title %}
@@ -13,7 +12,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="{{ config.title }}">
 <meta property="og:title" content="{{ page.title }}">
-<meta property="og:description" content="{{ page.description }}">
+<meta property="og:description" content="{{ page.description | default(value=config.description) }}">
 <meta property="og:url" content="{{ page.permalink | safe }}">
 {% if page.extra.cover %}<meta property="og:image" content="{{ get_url(path=page.extra.cover) }}">
 <meta name="twitter:card" content="summary_large_image">{% endif %}
@@ -34,8 +33,12 @@
 <div class="pb-bar" data-reading-bar aria-hidden="true"><span class="pb-bar__fill"></span></div>
 <article class="pb{% if chunks | length > 1 %} pb--parts{% endif %}" aria-labelledby="pb-title">
   <header class="pb__header">
-    <p class="pb__top"><a class="pb__back" href="{{ get_url(path='@/playbooks/_index.md') }}"><span aria-hidden="true">&larr;</span> All Playbooks</a><span class="pb__by">by edouardtheginger</span></p>
-    <h1 class="pb__title" id="pb-title"><span class="pb-box">{{ page.title }}</span></h1>
+    <div class="pb__name">
+      <p class="crumbs"><a href="{{ get_url(path='@/playbooks/_index.md') }}">All playbooks</a></p>
+      {% if page.extra.hook %}{{<paper.hook a={page.extra.hook[0]} b={page.extra.hook[1]} level={0} />}}{% endif %}
+      <h1 class="pb__title" id="pb-title">{{ page.title }}</h1>
+    </div>
+    {% if page.extra.object %}{{<paper.print name={page.extra.object} class="pb__object" now={0} />}}{% endif %}
   </header>
   {%- if chunks | length > 1 %}
   <nav class="pb__parts" aria-label="Parts">
@@ -53,7 +56,7 @@
   </div>
 </article>
 {% else %}
-<section class="entry-redirect">
+<section class="page entry-redirect">
   <h1>{{ page.title }}</h1>
   <p><a href="{{ get_url(path='@/playbooks/_index.md') | safe }}">See it on the Playbooks page</a></p>
 </section>

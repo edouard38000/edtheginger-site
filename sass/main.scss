@@ -1,15 +1,11 @@
-// The one stylesheet. Shared partials first, then one partial per page.
-// Every page partial is already listed here, so a page ticket only edits its own partial.
+// The one stylesheet: the values, the paper look every page shares, then one partial per page.
 @use "tokens";
-@use "fonts";
-@use "base";
-@use "dock";
-@use "motion";
+@use "paper";
 @use "pages/home";
 @use "pages/daily";
-@use "pages/real-or-bs";
+@use "pages/alternatives";
 @use "pages/playbooks";
 @use "pages/playbook";
+@use "pages/real-or-bs";
 @use "pages/videos";
-@use "pages/alternatives";
-@use "pages/not-found";
+@use "pages/text";
