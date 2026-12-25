@@ -27,6 +27,11 @@ env:
   ZOLA_SHA256: "7d77a4220a4f699cba2fc0e0c7859f780e887e269159ad4fab90e11ea16c906f"
   JUST_VERSION: "1.59.0"
   JUST_SHA256: "409044617b6f06517c1035e55ca38c8c856ff8b650e41bc2aa1ef82d5903a23e"
+  # ffmpeg and ffprobe, for the Clip command's test: the static build (7.0.2) that the npm package ffmpeg-static uses.
+  # Not Ubuntu's package, whose server took over 8 minutes in one run out of ten in November.
+  FFMPEG_RELEASE: "b6.1.1"
+  FFMPEG_SHA256: "bfe8a8fc511530457b528c48d77b5737527b504a3797a9bc4866aeca69c2dffa"
+  FFPROBE_SHA256: "25d9b6ccb05e3d9de9e04e31e2506d8dd7f9f0418981965ac6df12e8d3afd067"
   # No debug info: quicker builds and half the cache. A panic still names its file and line.
   CARGO_PROFILE_DEV_DEBUG: "0"
 
@@ -42,7 +47,7 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
 
-      - name: Install Zola and just (pinned)
+      - name: Install Zola, just and ffmpeg (pinned)
         run: |
           set -euo pipefail
           bin="$RUNNER_TEMP/bin"
@@ -56,6 +61,15 @@ jobs:
           echo "${JUST_SHA256}  ${just}" | sha256sum --check
           tar -xzf "${zola}" -C "$bin" zola
           tar -xzf "${just}" -C "$bin" just
+          for tool in ffmpeg ffprobe; do
+            curl -sSfLO "https://github.com/eugeneware/ffmpeg-static/releases/download/${FFMPEG_RELEASE}/${tool}-linux-x64.gz"
+          done
+          echo "${FFMPEG_SHA256}  ffmpeg-linux-x64.gz" | sha256sum --check
+          echo "${FFPROBE_SHA256}  ffprobe-linux-x64.gz" | sha256sum --check
+          for tool in ffmpeg ffprobe; do
+            gunzip -c "${tool}-linux-x64.gz" > "$bin/${tool}"
+            chmod +x "$bin/${tool}"
+          done
           echo "$bin" >> "$GITHUB_PATH"
 
       # The dependencies an earlier run built: compiling them was two thirds of this job.
@@ -65,10 +79,6 @@ jobs:
           workspaces: |
             .
             scripts/clip
-
-      # ffmpeg and ffprobe, for the Clip command's test.
-      - name: Install ffmpeg
-        run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends ffmpeg
 
       - name: Show tool versions
         run: |
