@@ -1,0 +1,106 @@
+// HelloFork's download page (templates/hellofork.html). Its own stylesheet, loaded only by that page, on top of
+// main.css; the shared brand tokens come from main.css. HelloFork's green is the app's own colour.
+$hellofork-green: #067a46;
+
+.hellofork {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 48px 0 32px;
+  text-align: center;
+}
+
+.hellofork__logo {
+  display: block;
+  width: 96px;
+  margin: 0 auto 16px;
+}
+
+.hellofork__name {
+  margin-bottom: 16px;
+  color: var(--color-charcoal);
+  text-transform: none;
+
+  span {
+    color: $hellofork-green;
+  }
+}
+
+.hellofork__line {
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+
+.hellofork__price {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.25rem;
+  color: $hellofork-green;
+}
+
+.hellofork__downloads {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 32px 0 24px;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
+.hellofork__button {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  padding: 16px 24px;
+  border-radius: 8px;
+  background: $hellofork-green;
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.125rem;
+  line-height: 1.3;
+  text-decoration: none;
+
+  &:hover {
+    background: #05613a;
+  }
+}
+
+.hellofork__note,
+.hellofork__warning,
+.hellofork__needs {
+  color: var(--color-muted);
+  font-size: 0.9375rem;
+}
+
+.hellofork__warning {
+  padding: 12px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-pale-fill);
+  text-align: left;
+}
+
+.hellofork__repo a {
+  font-weight: 700;
+}
+
+@media (min-width: 640px) {
+  .hellofork {
+    padding-top: 72px;
+  }
+
+  .hellofork__downloads {
+    flex-direction: row;
+
+    li {
+      flex: 1;
+    }
+  }
+}
