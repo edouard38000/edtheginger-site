@@ -36,6 +36,7 @@ jobs:
     # On GitHub's machines: the repo is public, so they cost nothing, and a merge publishes with
     # victus off (the Playbook sync still runs on it). Rust and Node come with the image.
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
         with:
@@ -93,6 +94,7 @@ jobs:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: check
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       pages: write
       id-token: write
