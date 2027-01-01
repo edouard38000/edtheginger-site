@@ -4,7 +4,7 @@
 base_url = "https://edtheginger.com"
 
 title = "Edouard the Ginger"
-description = "Edouard the Ginger: the Real or BS list, the Playbooks and the Videos."
+description = "Ed's Daily, the free AI email by Edouard the Ginger, free open-source apps to use instead of the ones you pay for, playbooks and Real or BS."
 default_language = "en"
 
 compile_sass = true
@@ -22,9 +22,13 @@ taxonomies = [
 internal_level = "error"
 
 [extra]
-# Where the Ed's Daily form posts. Empty until the signup service answers there (eds-daily issue 16):
-# the pages then say the signup opens soon. Its address: https://daily.edtheginger.com/subscribe
-eds_daily_subscribe = ""
+# Where the Ed's Daily form posts: the signup service (eds-daily, `eds-daily serve`). Empty takes the
+# form away and the pages say the signup opens soon.
+eds_daily_subscribe = "https://daily.edtheginger.com/subscribe"
+
+# Where visits, signups, free-app clicks and email copies are counted, without cookies: a GoatCounter
+# address like "https://<code>.goatcounter.com/count". Empty counts nothing and calls nobody.
+goatcounter = ""
 
 # The fixed set of Formats a Video can belong to.
 formats = [
@@ -74,7 +78,23 @@ licences = [
   "ISC",
 ]
 
-# The Dock: the one place its three links are held.
+# The drawing (static/prints/) each category goes with on the Free tools page.
+[extra.alternatives.objects]
+"Design" = "ruler"
+"Photo" = "loupe"
+"Video" = "scissors"
+"Audio and dictation" = "mic"
+"Notes and study" = "socrates"
+"Office and writing" = "glasses"
+"Passwords and files" = "padlock"
+"Automation" = "joystick"
+"Tasks and projects" = "bell"
+"Running a business" = "briefcase"
+"Home and money" = "fork"
+"Web and social" = "mouth"
+"AI" = "logo-claude"
+
+# Edouard's links: the one place they are held.
 [extra.dock]
 instagram = "https://www.instagram.com/edouardtheginger/"
 # TODO: confirm TikTok handle

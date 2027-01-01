@@ -7,6 +7,7 @@ alternatives-to = ["HelloFresh"]
 alternatives-for = ["Home and money"]
 
 [extra]
+object = "fork"
 setup = "app"
 licence = "MIT"
 repo = "https://github.com/edouard38000/hellofork"

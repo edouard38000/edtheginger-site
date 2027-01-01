@@ -1,30 +1,30 @@
 {% extends "base.html" %}
 {# A page the signup endpoint or the confirmation email sends the visitor to (content/daily/*.md):
-   Edouard on the CRT screen, the page's title and text, then the form again ([extra] form) or a
-   link to the newest Edition, or home while there is none. Kept out of search results. #}
+   its title and text, then the form again ([extra] form) or a link to the newest Edition, or to the
+   free tools while there is none. Kept out of search results. #}
 {% block title %}{{ page.title }} | Ed's Daily | {{ config.title }}{% endblock title %}
+{% block description %}{{ page.description | default(value=page.title) }}{% endblock description %}
 {% block body_class %}page-daily{% endblock body_class %}
-{% block head %}<meta name="robots" content="noindex">
-{% include "partials/eds-daily-scripts.html" %}{% endblock head %}
+{% block head %}<meta name="robots" content="noindex">{% endblock head %}
 {% block content %}
-<section class="answer" aria-labelledby="answer-title">
-  <div class="crt" data-crt><img src="{{ get_url(path='daily/crt/portrait.webp', cachebust=true) }}" width="900" height="834" alt="" decoding="async"></div>
-  <div class="answer__over">
-    <h1 class="answer__title" id="answer-title">{{ page.title }}</h1>
-    <div class="answer__text">{{ page.content | safe }}</div>
-    {%- if page.extra.form %}
-    {%- set eds_daily_source = "daily-archive" %}
-    {% include "partials/eds-daily-form.html" %}
-    {%- else %}
-    {%- set archive = get_section(path="daily/editions/_index.md") %}
-{%- set editions = archive.pages %}
-    {%- if editions | length > 0 %}
-    {%- set newest = editions | first %}
-    <a class="button" href="{{ newest.permalink | safe }}">Read the newest Edition</a>
-    {%- else %}
-    <a class="button" href="{{ get_url(path='@/_index.md') }}">Back to the home page</a>
-    {%- endif %}
-    {%- endif %}
+<section class="page signup" aria-labelledby="answer-title">
+  {{<paper.print name={page.extra.object} label={page.extra.object_alt} now={0} />}}
+  <div class="signup__text">
+    {{<paper.hook a={page.extra.hook[0]} b={page.extra.hook[1]} level={1} id="answer-title" />}}
+    <div class="lead signup__answer">{{ page.content | safe }}</div>
+    {% if page.extra.form %}
+    {% set form_id = "daily" %}{% set eds_daily_source = "daily" %}{% include "partials/eds-daily-form.html" %}
+    {% else %}
+    {% set archive = get_section(path="daily/editions/_index.md") %}
+    {% if archive.pages | length > 0 %}
+    {% set newest = archive.pages | first %}
+    <a class="btn btn--ink" href="{{ newest.permalink | safe }}">Read the newest Edition<svg aria-hidden="true"><use href="#go"/></svg></a>
+    {% else %}
+    <a class="btn btn--ink" href="{{ get_url(path="@/alternatives/_index.md") }}">Find free apps meanwhile<svg aria-hidden="true"><use href="#go"/></svg></a>
+    {% endif %}
+    {% endif %}
   </div>
 </section>
 {% endblock content %}
+{# The signup is what this page answers: it doesn't ask again. #}
+{% block close %}{% endblock close %}

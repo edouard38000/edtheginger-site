@@ -7,36 +7,42 @@
 {% block head %}
 {{<alt.head title={page.title ~ ": free alternative to " ~ page.taxonomies["alternatives-to"] | join(sep=" and ")} description={page.description} url={page.permalink} />}}
 {% endblock head %}
-{% block body_class %}page-alternative library{% endblock body_class %}
+{% block body_class %}page-alternative{% endblock body_class %}
 {% block content %}
 {% set paid = load_data(path="data/paid-apps.toml") %}
 {% set listing = get_section(path="alternatives/_index.md") %}
 {% set replaces = page.taxonomies["alternatives-to"] %}
 {% set category = page.taxonomies["alternatives-for"] | first %}
-<article class="alternative" itemscope itemtype="https://schema.org/SoftwareApplication">
-  <header class="alt-header lib-hero lib-hero--tool">
-    <div class="lib-hero__text">
-    <p class="alt-crumbs"><a href="{{ listing.permalink | safe }}">Free alternatives</a> <span aria-hidden="true">/</span> <a href="{{ get_taxonomy_url(kind="alternatives-for", term=category) | safe }}"><span itemprop="applicationCategory">{{ category }}</span></a></p>
-    <h1 class="alt-header__title" itemprop="name">{{ page.title }}</h1>
-    {{<alt.instead tool={page} paid={paid} />}}
-    <p class="alt-header__intro" itemprop="description">{{ page.description }}</p>
-    {% if page.extra.mine %}
-    <p class="alt-credit">Made by Edouard the Ginger.</p>
-    {% elif page.extra.fork_of is defined %}
-    <p class="alt-credit">This is Edouard's fork. The project itself is the work of <a href="{{ page.extra.fork_of | safe }}" rel="noopener">{{ page.extra.fork_of | replace(from="https://github.com/", to="") }}</a>.</p>
-    {% endif %}
-    <p class="alt-header__jumps">
-      {% if page.extra.playbook is defined %}
-      {% set playbook = get_page(path=page.extra.playbook) %}
-      <a class="button" href="{% if playbook.content | trim %}{{ playbook.permalink | safe }}{% else %}{{ playbook.extra.pdf | safe }}{% endif %}">Read the Playbook</a>
+<article class="page tool" itemscope itemtype="https://schema.org/SoftwareApplication">
+  <header class="tool__head">
+    <div class="tool__text">
+      <p class="crumbs"><a href="{{ listing.permalink | safe }}">Free tools</a> <span aria-hidden="true">/</span> <a href="{{ get_taxonomy_url(kind="alternatives-for", term=category) | safe }}"><span itemprop="applicationCategory">{{ category }}</span></a></p>
+      {{<paper.title text={page.title} prop="name" />}}
+      {{<alt.instead tool={page} paid={paid} />}}
+      <p class="lead" itemprop="description">{{ page.description }}</p>
+      {% if page.extra.mine %}
+      <p class="alt-credit">Made by Edouard the Ginger.</p>
+      {% elif page.extra.fork_of is defined %}
+      <p class="alt-credit">This is Edouard's fork. The project itself is the work of <a href="{{ page.extra.fork_of | safe }}" rel="noopener">{{ page.extra.fork_of | replace(from="https://github.com/", to="") }}</a>.</p>
       {% endif %}
-      {% if page.extra.site != page.extra.repo %}
-      <a class="button{% if page.extra.playbook is defined %} button--secondary{% endif %}" href="{{ page.extra.site | safe }}" rel="noopener" itemprop="url">Go to its site</a>
-      {% endif %}
-      <a class="button button--secondary" href="{{ page.extra.repo | safe }}" rel="noopener">See the code</a>
-    </p>
+      {# One main action: the Playbook when there is one, else the tool's own site, else its code. #}
+      <p class="tool__go">
+        {% if page.extra.playbook is defined %}
+        {% set playbook = get_page(path=page.extra.playbook) %}
+        <a class="btn" href="{% if playbook.content | trim %}{{ playbook.permalink | safe }}{% else %}{{ playbook.extra.pdf | safe }}{% endif %}">Read the Playbook</a>
+        {% endif %}
+        {% if page.extra.site != page.extra.repo %}
+        <a class="btn{% if page.extra.playbook is defined %} btn--ink{% endif %}" href="{{ page.extra.site | safe }}" rel="noopener" itemprop="url" data-event="free-app">Get {{ page.title }}</a>
+        <a class="btn btn--ink" href="{{ page.extra.repo | safe }}" rel="noopener" data-event="free-app">See the code</a>
+        {% else %}
+        <a class="btn{% if page.extra.playbook is defined %} btn--ink{% endif %}" href="{{ page.extra.repo | safe }}" rel="noopener" itemprop="url" data-event="free-app">Get it on GitHub</a>
+        {% endif %}
+      </p>
     </div>
-    {{<alt.bill tool={page} paid={paid} />}}
+    <div class="tool__side">
+      {{<paper.print name={page.extra.object | default(value=config.extra.alternatives.objects[category])} now={0} />}}
+      {{<alt.bill tool={page} paid={paid} />}}
+    </div>
   </header>
 
   <dl class="alt-facts">
@@ -76,7 +82,7 @@
   {% set others = [tool for tool in listing.pages if tool.relative_path != page.relative_path and tool.taxonomies["alternatives-for"] | first == category] %}
   {% if others | length > 0 %}
   <section class="alt-group" aria-labelledby="also-title">
-    <h2 class="alt-group__title" id="also-title">More in {{ category }}</h2>
+    <h2 class="sub-head" id="also-title">More in {{ category }}</h2>
     <ul class="alt-tools">
       {% for tool in others %}
       {{<alt.tool tool={tool} paid={paid} />}}

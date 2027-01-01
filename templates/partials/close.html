@@ -1,0 +1,11 @@
+{# The signup that ends a page. The page sets `close_print`, `close_label`, `close_a` and `close_b`
+   to say it another way than the page above it did. #}
+{{<paper.edge />}}
+<section class="page close" aria-label="Get Ed's Daily">
+  {{<paper.print name={close_print | default(value="rooster")} label={close_label | default(value="A crowing rooster, photocopied, with an orange comb")} />}}
+  <div class="close__join">
+    {{<paper.hook a={close_a | default(value="AI news, in")} b={close_b | default(value="Ed's Daily")} />}}
+    <p class="lead">{% set daily = get_section(path="daily/_index.md") %}{{ daily.extra.about }}</p>
+    {% set form_id = "close" %}{% set eds_daily_source = "page-end" %}{% include "partials/eds-daily-form.html" %}
+  </div>
+</section>

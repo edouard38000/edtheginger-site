@@ -7,6 +7,7 @@ alternatives-to = ["Manychat"]
 alternatives-for = ["Web and social"]
 
 [extra]
+object = "mouth"
 setup = "self-host"
 licence = "MIT"
 repo = "https://github.com/edouard38000/openreply"

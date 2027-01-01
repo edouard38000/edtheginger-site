@@ -1,695 +1,144 @@
 // A Playbook page (templates/playbook.html), and the components its Markdown body is written with
-// (templates/components/playbook-page.html). Cinema dark (docs/adr/0002-cinema-dark.md): the title
-// in orange boxes, big orange part numbers, ruled step rows, prompts in a white block with an
-// orange left edge, and the Reading bar at the top.
-// Phone width first (360px): one column, reading text at least 16px, nothing wider than the
-// screen, tap targets at least 44px tall. From 900px the list of parts sits beside the body.
+// (templates/components/playbook-page.html): its object and two lines, big orange part numbers,
+// ruled step rows, prompts in a cream block with an orange left edge, and the Reading bar.
+// Phone width first (360px): one column, nothing wider than the screen, tap targets at least 44px
+// tall. From 1024px the list of parts sits beside the body. The Install page uses the same blocks.
 // tests/playbooks.rs checks the phone rules on the built stylesheet.
+@use "../tokens" as *;
 
-.pb-sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
-}
+.pb-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-// --- The Reading bar ----------------------------------------------------------------------------
-
-// A 4px bar fixed to the top of the screen. playbook.js sets --pb-read (0 to 1) as the reader
-// scrolls; without the script, and under reduced motion, the fill stays at 0 and only the rule
-// shows.
-.pb-bar {
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: 15;
-  height: var(--space-1);
-  background: var(--color-hairline);
-  pointer-events: none;
-}
-
-.pb-bar__fill {
-  display: block;
-  height: 100%;
-  background: var(--color-orange);
-  transform: scaleX(var(--pb-read, 0));
-  transform-origin: left;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pb-bar__fill {
-    transform: scaleX(0);
-  }
-}
+// The Reading bar. playbook.js sets --pb-read (0 to 1) as the reader scrolls.
+.pb-bar { position: fixed; inset: 0 0 auto; z-index: 9; height: 5px; background: var(--color-bar-ground); pointer-events: none; }
+.pb-bar__fill { display: block; height: 100%; background: var(--color-orange); transform: scaleX(var(--pb-read, 0)); transform-origin: left; }
+@media #{$phone} { .pb-bar { top: var(--bar); } }
+@media (prefers-reduced-motion: reduce) { .pb-bar__fill { transform: scaleX(0); } }
 
 // --- The page -----------------------------------------------------------------------------------
-
-.pb {
-  font-size: var(--text-body);
-  line-height: 1.55;
+.pb { font-size: 17px; line-height: 1.55; }
+article.pb { overflow-x: clip; padding: clamp(28px, 3.4vw, 54px) var(--pad) clamp(30px, 4vw, 60px); }
+.pb__header { display: grid; gap: 20px clamp(28px, 4vw, 72px); margin-bottom: 34px; }
+.pb__name { min-width: 0; }
+.pb__title { margin-top: 20px; font-size: clamp(24px, 2.7vw, 40px); line-height: 1.15; max-width: 22em; text-wrap: balance; }
+.pb__object { width: min(100%, 34svh * var(--ar)); justify-self: center; }
+@media (min-width: 700px) {
+  .pb__header { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; margin-bottom: 56px; }
+  .pb__object { width: min(100%, 54svh * var(--ar)); }
 }
-
-.pb__header {
-  margin-bottom: var(--space-5);
-}
-
-.pb__top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0 var(--space-3);
-  margin: 0 0 var(--space-3);
-  color: var(--color-muted);
-  font-family: var(--font-display);
-  font-weight: var(--weight-head);
-  font-size: var(--text-label);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-}
-
-.pb__back {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--dock-key);
-  color: var(--color-muted);
-  text-decoration: none;
-}
-
-.pb__back:hover {
-  color: var(--color-orange-text);
-}
-
-// The title: white capitals, each line in its own orange box.
-.pb__title {
-  margin: 0;
-  line-height: 1.12;
-}
-
-.pb-box {
-  padding: 0 0.12em;
-  background: var(--color-orange);
-  color: var(--color-on-orange);
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-}
-
-// The list of parts beside the body: wide screens only (see the end of this file). On a phone the
-// Playbook's own list of parts, in its body, does the job.
-.pb__parts {
-  display: none;
-}
-
-.pb__body {
-  min-width: 0;
-  max-width: 46rem;
-}
-
-.pb__body > p {
-  margin: 0 0 1em;
-}
-
-// The opening lines of the Playbook, a little larger.
-.pb__body > p:first-child {
-  font-size: var(--text-lede);
-}
-
-.pb__body a {
-  font-weight: var(--weight-head);
-}
+// The list of parts beside the body, on a wide screen. On a phone the Playbook's own list does it.
+.pb__parts { display: none; }
+.pb__body { min-width: 0; max-width: 46rem; }
+.pb__body > p { margin: 0 0 1em; }
+.pb__body > p:first-child { font-size: clamp(18px, 1.5vw, 21px); }
+.pb__body a { font-weight: 700; overflow-wrap: anywhere; }
+.pb__body > ul { list-style: square; padding-left: 1.2em; margin-bottom: 1em; }
 
 // --- Headings -----------------------------------------------------------------------------------
-
-.pb-part {
-  margin: var(--space-7) 0 var(--space-3);
-  scroll-margin-top: var(--space-4);
-  // A part is where a link of the parts list lands. The motion layer fades it in like any block,
-  // but it must not rise: a jump would stop on the place it rises from, and cut its number off.
-  translate: none !important;
-}
-
-// The part's number, big and orange, then its title in white capitals.
-.pb-part__title {
-  display: flex;
-  align-items: flex-end;
-  gap: var(--space-3);
-  margin: 0 0 var(--space-3);
-  font-size: var(--text-head);
-}
-
-.pb-part__n {
-  flex: none;
-  color: var(--color-orange);
-  font-size: var(--text-number);
-  line-height: 0.8;
-  letter-spacing: var(--tracking-display);
-}
-
-.pb-part__text {
-  min-width: 0;
-}
-
-.pb-part__intro p {
-  margin: 0;
-}
-
-.pb-subhead {
-  margin: var(--space-5) 0 var(--space-2);
-  font-weight: var(--weight-head);
-  font-size: var(--text-lede);
-  line-height: 1.25;
-  text-transform: none;
-}
-
-// A heading at the top of the page ("What you need", "The four parts"): display capitals.
-.pb-subhead--2 {
-  margin-top: var(--space-6);
-  font-weight: var(--weight-display);
-  font-size: var(--text-head);
-  line-height: var(--leading-head);
-  text-transform: uppercase;
-}
+.pb-part { margin: 64px 0 var(--space-3); padding-top: 22px; border-top: var(--line) solid var(--color-ink); scroll-margin-top: 12px; }
+.pb-part__title { display: flex; align-items: flex-end; gap: 18px; margin: 0 0 var(--space-3); font-size: clamp(26px, 3vw, 40px); line-height: 1.05; }
+.pb-part__n { flex: none; color: var(--color-orange); font: 400 clamp(76px, 9vw, 124px)/.55 var(--font-title); padding-bottom: .04em; }
+.pb-part__text { min-width: 0; }
+.pb-part__intro p { margin: 0; }
+.pb-subhead { margin: var(--space-5) 0 var(--space-2); font-size: 21px; line-height: 1.25; }
+.pb-subhead--2 { margin-top: var(--space-6); font-size: clamp(26px, 3vw, 40px); line-height: 1.05; }
 
 // --- Labels, steps, rows ------------------------------------------------------------------------
+.pb-label { display: inline-block; padding: 5px 10px; background: var(--color-orange); color: var(--color-cream); font-weight: 700; font-size: 16px; line-height: 1.3; }
+.pb-label--block { display: table; margin: 0 0 var(--space-2); }
+.pb-step { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); gap: var(--space-3); padding: var(--space-3) 0; border-top: var(--line) solid var(--color-ink); }
+.pb-step__n { font-weight: 700; font-size: 26px; line-height: 1; }
+.pb-step__head { margin: 0 0 var(--space-1); font-weight: 700; }
+.pb-step__body { min-width: 0; }
+.pb-step__body p { margin: 0 0 .5em; }
+.pb-step__body p:last-child { margin-bottom: 0; }
+// A key and its explanation ("What you need").
+.pb-row { display: grid; grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr); gap: var(--space-3); margin: 0; padding: var(--space-3) 0; border-top: var(--line) solid var(--color-ink); }
+.pb-row__key { font-weight: 700; overflow-wrap: break-word; hyphens: auto; }
+.pb-row__value { margin: 0; }
+.pb-note { margin: var(--space-3) 0; }
+.pb-note p:last-child { margin-bottom: 0; }
 
-// The small orange label, like "PROMPT 1" or "THIS ERASES THE WHOLE PC".
-.pb-label {
-  display: inline-block;
-  padding: var(--space-1) var(--space-2);
-  background: var(--color-orange);
-  color: var(--color-on-orange);
-  font-family: var(--font-display);
-  font-weight: var(--weight-head);
-  font-size: var(--text-button);
-  line-height: 1.4;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-}
-
-.pb-label--block {
-  display: table;
-  margin: 0 0 var(--space-2);
-}
-
-// A step: one ruled row, the number in its own column.
-.pb-step {
-  display: grid;
-  grid-template-columns: 2.75rem minmax(0, 1fr);
-  gap: var(--space-3);
-  padding: var(--space-3) 0;
-  border-top: var(--rule-width) solid var(--color-hairline);
-}
-
-.pb-step__n {
-  color: var(--color-display);
-  font-family: var(--font-display);
-  font-weight: var(--weight-display);
-  font-size: 1.5rem;
-  line-height: 1;
-}
-
-.pb-step__head {
-  margin: 0 0 var(--space-1);
-  color: var(--color-display);
-  font-family: var(--font-display);
-  font-weight: var(--weight-head);
-}
-
-.pb-step__head strong {
-  font-weight: inherit;
-}
-
-.pb-step__body {
-  min-width: 0;
-}
-
-.pb-step__body p {
-  margin: 0 0 0.5em;
-}
-
-.pb-step__body p:last-child {
-  margin-bottom: 0;
-}
-
-// A key and its explanation ("What you need"): a ruled row, the key in white capitals.
-.pb-row {
-  display: grid;
-  grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr);
-  gap: var(--space-3);
-  margin: 0;
-  padding: var(--space-3) 0;
-  border-top: var(--rule-width) solid var(--color-hairline);
-}
-
-.pb-row__key {
-  color: var(--color-display);
-  font-family: var(--font-display);
-  font-weight: var(--weight-head);
-  font-size: var(--text-button);
-  line-height: 1.4;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-}
-
-.pb-row__value {
-  margin: 0;
-}
-
-.pb-note {
-  margin: var(--space-3) 0;
-  color: var(--color-muted);
-}
-
-.pb-note p:last-child {
-  margin-bottom: 0;
-}
-
-// Plain numbered lists of the body (the parts, what happens): ruled rows, the numbers in orange.
-.pb__body > ol {
-  margin: 0 0 1em;
-  padding: 0;
-  list-style: none;
-  counter-reset: pb-list;
-}
-
-.pb__body > ol > li {
-  position: relative;
-  padding: var(--space-3) 0 var(--space-3) 3.75rem;
-  border-top: var(--rule-width) solid var(--color-hairline);
-  counter-increment: pb-list;
-}
-
-.pb__body > ol > li::before {
-  content: counter(pb-list, decimal-leading-zero);
-  position: absolute;
-  top: var(--space-3);
-  left: 0;
-  color: var(--color-orange-text);
-  font-family: var(--font-display);
-  font-weight: var(--weight-display);
-  font-size: 1.5rem;
-  line-height: 1;
-}
-
+// Plain numbered lists of the body (the parts, what happens): ruled rows, big numbers.
+.pb__body > ol { margin: 0 0 1em; counter-reset: pb-list; border-bottom: var(--line) solid var(--color-ink); }
+.pb__body > ol > li { position: relative; padding: var(--space-3) 0 var(--space-3) 3.25rem; border-top: var(--line) solid var(--color-ink); counter-increment: pb-list; }
+.pb__body > ol > li::before { content: counter(pb-list); position: absolute; top: 14px; left: 0; font-weight: 700; font-size: 26px; line-height: 1.1; }
 // The links of the list (to the parts): 44px tall to tap, without moving the lines.
-.pb__body > ol a {
-  display: inline-block;
-  margin-block: -13px;
-  padding-block: 13px;
-  color: var(--color-display);
-}
-
-.pb__body > ol a:hover {
-  color: var(--color-orange-text);
-}
+.pb__body > ol a { display: inline-block; margin-block: -13px; padding-block: 13px; }
 
 // --- Prompt and skill boxes ---------------------------------------------------------------------
+.pb-prompt { margin: var(--space-4) 0; padding: var(--space-4) var(--space-3); background: var(--color-cream); border-left: 8px solid var(--color-orange); }
+.pb-prompt__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-3); margin-bottom: var(--space-3); font-weight: 700; font-size: 16px; }
+// Inside the cream block the label is plain text, with no box of its own.
+.pb-prompt .pb-label { padding: 0; background: none; color: var(--color-orange-text); }
+.pb-prompt__dest { display: inline-flex; align-items: center; gap: var(--space-2); }
+.pb-prompt__logos { display: inline-flex; gap: var(--space-1); }
+.pb-prompt__logo { width: 18px; height: 18px; }
+// The text, then (on its own line) the example, then the Copy button: beside a short prompt, under
+// a long one.
+.pb-prompt__box { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); }
+.pb-prompt__text { flex: 1 1 16rem; min-width: 0; margin: 0; font: 16px/1.55 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+// A placeholder, like [YOUR CITY].
+.pb-hot { color: var(--color-orange-text); font-weight: 700; }
+.pb-prompt__example { flex: 1 1 100%; margin: 0; padding-top: var(--space-3); border-top: var(--line) solid var(--color-ink); }
+.pb-prompt__copy { display: flex; align-items: center; min-height: 48px; margin: 0 0 0 auto; padding: 0 var(--space-4); background: var(--color-ink); color: var(--color-cream); border: 0; font-weight: 700; font-size: 16px; cursor: pointer; }
+.pb-prompt__copy[hidden] { display: none; }
+.pb-prompt__copy:hover, .pb-prompt__copy.is-copied { background: var(--color-orange); }
 
-// A prompt: a white block with an orange left edge, unlike anything else on the page.
-.pb-prompt {
-  margin: var(--space-4) 0;
-  padding: var(--space-4) var(--space-3);
-  background: var(--color-display);
-  color: var(--color-canvas);
-  border-left: 6px solid var(--color-orange);
-}
-
-.pb-prompt__bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-1) var(--space-3);
-  margin-bottom: var(--space-3);
-  font-family: var(--font-display);
-  font-weight: var(--weight-head);
-  font-size: var(--text-button);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-}
-
-// Inside the white block the label is plain orange capitals, with no box of its own.
-.pb-prompt .pb-label {
-  padding: 0;
-  background: none;
-  color: var(--color-orange);
-  font-weight: var(--weight-display);
-}
-
-.pb-prompt__dest {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.pb-prompt__logos {
-  display: inline-flex;
-  gap: var(--space-1);
-}
-
-.pb-prompt__logo {
-  width: 16px;
-  height: 16px;
-}
-
-// The text, then (on its own line) the example, then the Copy button on the right: beside a short
-// prompt, under a long one.
-.pb-prompt__box {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--space-3);
-}
-
-.pb-prompt__text {
-  flex: 1 1 16rem;
-  min-width: 0;
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: var(--text-body);
-  line-height: 1.55;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-// A placeholder, like [YOUR CITY], in orange: the text tint on the canvas, the accent itself on
-// the white block of a prompt.
-.pb-hot {
-  color: var(--color-orange-text);
-  font-weight: var(--weight-head);
-}
-
-.pb-prompt .pb-hot {
-  color: var(--color-orange);
-}
-
-.pb-prompt__example {
-  flex: 1 1 100%;
-  margin: 0;
-  padding-top: var(--space-3);
-  border-top: var(--rule-width) solid var(--color-muted);
-}
-
-.pb-prompt__copy {
-  display: flex;
-  align-items: center;
-  min-height: var(--dock-key);
-  margin: 0 0 0 auto;
-  padding: 0 var(--space-4);
-  background: var(--color-canvas);
-  color: var(--color-display);
-  border: 0;
-  border-radius: var(--corner-radius);
-  font-family: var(--font-display);
-  font-weight: var(--weight-head);
-  font-size: var(--text-button);
-  letter-spacing: var(--tracking-button);
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.pb-prompt__copy[hidden] {
-  display: none;
-}
-
-.pb-prompt__copy:hover,
-.pb-prompt__copy.is-copied {
-  background: var(--color-orange);
-  color: var(--color-on-orange);
-}
-
-// On the white block the ring is dark.
-.pb-prompt__copy:focus-visible {
-  outline-color: var(--color-canvas);
-}
-
-.pb-skill {
-  margin: calc(var(--space-3) * -1) 0 var(--space-4);
-}
-
-.pb-skill__plus {
-  margin: 0;
-  color: var(--color-orange-text);
-  font-family: var(--font-display);
-  font-weight: var(--weight-display);
-  font-size: 2rem;
-  line-height: 1;
-  text-align: center;
-}
-
-.pb-skill__label {
-  margin: 0 0 var(--space-2);
-  color: var(--color-muted);
-  font-family: var(--font-display);
-  font-weight: var(--weight-head);
-  font-size: var(--text-button);
-  letter-spacing: var(--tracking-label);
-}
-
-.pb-skill__box {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0 var(--space-2);
-  margin: 0;
-  padding: var(--space-1) var(--space-3);
-  background: var(--color-surface);
-  border: var(--rule-width) solid var(--color-hairline);
-  color: var(--color-display);
-  text-align: center;
-}
-
-.pb-skill__name {
-  padding-block: var(--space-2);
-  overflow-wrap: anywhere;
-}
-
-.pb-skill__dot {
-  color: var(--color-muted);
-}
-
-.pb-skill__grab {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--dock-key);
-  font-family: var(--font-display);
-  letter-spacing: var(--tracking-label);
-}
+.pb-skill { margin: calc(var(--space-3) * -1) 0 var(--space-4); }
+.pb-skill__plus { margin: 0; font-weight: 700; font-size: 2rem; line-height: 1; text-align: center; }
+.pb-skill__label { margin: 0 0 var(--space-2); font-weight: 700; font-size: 16px; }
+.pb-skill__box { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 var(--space-2); margin: 0; padding: var(--space-1) var(--space-3); border: var(--line) solid var(--color-ink); text-align: center; }
+.pb-skill__name { padding-block: var(--space-2); overflow-wrap: anywhere; }
+.pb-skill__grab { display: inline-flex; align-items: center; min-height: 44px; }
 
 // --- Screenshots --------------------------------------------------------------------------------
-
-.pb-figure {
-  margin: var(--space-4) auto;
-}
-
-.pb-figure .pb-label {
-  margin: 0 0 var(--space-2);
-}
-
-.pb-figure__image {
-  display: block;
-  width: 100%;
-  background: var(--color-surface);
-  border: var(--rule-width) solid var(--color-hairline);
-}
-
-.pb-figure__caption {
-  margin-top: var(--space-2);
-  color: var(--color-muted);
-}
-
-// Phone screenshots: one per row on a phone, wide enough to read what is on them. Side by side
-// from 600px.
-.pb-shots {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-4) var(--space-3);
-  max-width: 44rem;
-  margin: var(--space-4) auto;
-}
-
-.pb-shot {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-  margin: 0;
-}
-
-.pb-shot .pb-label {
-  max-width: 100%;
-  text-align: center;
-}
-
-.pb-shot__image {
-  display: block;
-  width: 100%;
-  max-width: 280px;
-  border: var(--rule-width) solid var(--color-hairline);
-}
-
-// Screenshots beside their steps (wide screens only; see the media query at the end).
-.pb-beside {
-  margin: var(--space-4) 0;
-}
-
-.pb-beside__shots {
-  margin-block: 0 var(--space-4);
-}
+.pb-figure { margin: var(--space-4) auto; }
+.pb-figure .pb-label { margin: 0 0 var(--space-2); }
+.pb-figure__image { display: block; width: 100%; border: var(--line) solid var(--color-ink); }
+.pb-figure__caption { margin-top: var(--space-2); }
+// Phone screenshots: one per row on a phone, wide enough to read. Side by side from 600px.
+.pb-shots { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4) var(--space-3); max-width: 44rem; margin: var(--space-4) auto; }
+.pb-shot { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); min-width: 0; margin: 0; }
+.pb-shot .pb-label { max-width: 100%; text-align: center; }
+.pb-shot__image { display: block; width: 100%; max-width: 280px; border: var(--line) solid var(--color-ink); }
+.pb-beside { margin: var(--space-4) 0; }
+.pb-beside__shots { margin-block: 0 var(--space-4); }
 
 // --- Link buttons -------------------------------------------------------------------------------
-
-// The buttons (.button in the base), then CLICK HERE on its own line under them.
-.pb-buttons {
-  margin: var(--space-4) 0 var(--space-5);
-}
-
-.pb-buttons__list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.pb-buttons__list li {
-  max-width: 100%;
-}
-
-.pb-button {
-  padding-inline: var(--space-4);
-}
-
+.pb-buttons { margin: var(--space-4) 0 var(--space-5); }
+.pb-buttons__list { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.pb-buttons__list li { max-width: 100%; }
+.pb-button { max-width: 100%; white-space: normal; padding-block: 10px; }
 // CLICK HERE always sits on its own line under the buttons, its orange crayon arrow (drawn
-// pointing left) turned a quarter so it points up at them.
-// Beside the buttons it only worked when they all fit on one row (Edouard, 19 Nov 2026).
-.pb-buttons__click {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: var(--space-2) 0 0 var(--space-3);
-  color: var(--color-display);
-  font-family: var(--font-display);
-  font-weight: var(--weight-head);
-  font-size: var(--text-button);
-  letter-spacing: var(--tracking-label);
-}
-
-.pb-buttons__click img {
-  width: 28px;
-  transform: rotate(90deg);
-}
+// pointing left) turned a quarter so it points up at them (Edouard, 19 Nov 2026).
+.pb-buttons__click { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-2) 0 0 var(--space-3); font-weight: 700; }
+.pb-buttons__click img { width: 28px; transform: rotate(90deg); }
 
 // --- Wider screens ------------------------------------------------------------------------------
-
 @media (min-width: 37.5rem) {
-  .pb-prompt {
-    padding-inline: var(--space-4);
-  }
-
-  .pb-row {
-    grid-template-columns: 13rem minmax(0, 1fr);
-  }
-
-  .pb-shots {
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  }
-
-  .pb-shot__image {
-    max-width: 220px;
-  }
+  .pb-prompt { padding-inline: var(--space-4); }
+  .pb-row { grid-template-columns: 13rem minmax(0, 1fr); }
+  .pb-shots { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+  .pb-shot__image { max-width: 220px; }
 }
-
-// A single screenshot no longer fills the text width: its width follows its shape (--pb-ratio is
-// width / height, set by the step_image component) so every image covers about the same area,
-// about 32rem wide for a 16:9 slide and 16rem for a phone screenshot. Centred. Browsers without
-// CSS sqrt() keep the full width.
+// A single screenshot's width follows its shape (--pb-ratio is width / height, set by the
+// step_image component) so every image covers about the same area. Without CSS sqrt(): full width.
 @media (min-width: 48rem) {
-  .pb-figure {
-    max-width: min(100%, calc(sqrt(var(--pb-ratio, 1.778)) * 24rem));
-  }
+  .pb-figure { max-width: min(100%, calc(sqrt(var(--pb-ratio, 1.778)) * 24rem)); }
 }
-
-// The list of parts in its own column, beside the body, staying in view while the body scrolls.
-@media (min-width: 900px) {
-  .pb--parts {
-    display: grid;
-    grid-template-columns: 220px minmax(0, 1fr);
-    column-gap: var(--space-6);
-    align-items: start;
-  }
-
-  .pb--parts .pb__header {
-    grid-column: 1 / -1;
-  }
-
-  .pb__parts {
-    display: block;
-    position: sticky;
-    top: var(--space-4);
-    max-height: calc(100vh - var(--space-6));
-    overflow-y: auto;
-    font-family: var(--font-display);
-    font-weight: var(--weight-head);
-    font-size: var(--text-label);
-    line-height: 1.3;
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-  }
-
-  .pb__parts-list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .pb__parts-list li {
-    border-top: var(--rule-width) solid var(--color-hairline);
-  }
-
-  // The list scrolls inside itself when it is taller than the screen, which would cut a ring
-  // drawn outside its links: theirs is drawn inside.
-  .pb__parts-list a {
-    display: flex;
-    gap: var(--space-2);
-    padding: var(--space-3) var(--space-1);
-    color: var(--color-muted);
-    text-decoration: none;
-    outline-offset: calc(var(--focus-width) * -1);
-  }
-
-  .pb__parts-list a:hover,
-  .pb__parts-list a[aria-current="true"] {
-    color: var(--color-display);
-  }
-
-  .pb__parts-n {
-    color: var(--color-orange-text);
-  }
+// The list of parts in its own column, staying in view while the body scrolls.
+@media (min-width: 1024px) and (min-height: 501px) {
+  .pb--parts { display: grid; grid-template-columns: minmax(220px, 3fr) minmax(0, 9fr); column-gap: clamp(40px, 6vw, 110px); align-items: start; }
+  .pb--parts .pb__header { grid-column: 1 / -1; }
+  .pb__parts { display: block; position: sticky; top: var(--space-4); max-height: calc(100svh - var(--bar) - 48px); overflow-y: auto; font-weight: 700; line-height: 1.3; }
+  .pb__parts-list li { border-top: var(--line) solid var(--color-ink); }
+  // The ring is drawn inside the links: the list scrolls inside itself, which would cut it.
+  .pb__parts-list a { display: flex; gap: 12px; padding: 13px 4px; text-decoration: none; outline-offset: -3px; }
+  .pb__parts-list a:hover { text-decoration: underline; }
+  .pb__parts-list a[aria-current="true"] { background: var(--color-ink); color: var(--color-cream); padding-inline: 12px; outline-color: var(--color-orange); }
 }
-
 @media (min-width: 60rem) {
-  .pb-beside {
-    display: grid;
-    grid-template-columns: calc(var(--pb-count, 1) * 10.5rem + (var(--pb-count, 1) - 1) * 16px) minmax(0, 1fr);
-    gap: var(--space-5);
-    align-items: start;
-  }
-
-  .pb-beside__shots {
-    grid-template-columns: repeat(var(--pb-count, 1), minmax(0, 1fr));
-    margin: 0;
-  }
-
-  .pb-beside__text > :first-child {
-    margin-top: 0;
-  }
+  .pb-beside { display: grid; grid-template-columns: calc(var(--pb-count, 1) * 10.5rem + (var(--pb-count, 1) - 1) * 16px) minmax(0, 1fr); gap: var(--space-5); align-items: start; }
+  .pb-beside__shots { grid-template-columns: repeat(var(--pb-count, 1), minmax(0, 1fr)); margin: 0; }
+  .pb-beside__text > :first-child { margin-top: 0; }
 }

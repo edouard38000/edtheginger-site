@@ -5,6 +5,8 @@ description = "Fixture: a Playbook page that uses every component."
 
 [extra]
 cover = "covers/fixture-cover.png"
+object = "padlock"
+hook = ["Fixture", "guide"]
 +++
 Fixture intro: what the reader gets.
 

@@ -10,12 +10,9 @@
 <script src="{{ get_url(path='js/playbook.js', cachebust=true) }}" defer></script>{% endblock head %}
 {% block body_class %}page-playbook{% endblock body_class %}
 {% block content %}
-<article class="pb" aria-labelledby="pb-title">
-  <header class="pb__header">
-    <p class="pb__top"><span>Ed's Daily</span></p>
-    <h1 class="pb__title" id="pb-title"><span class="pb-box">{{ page.title }}</span></h1>
-  </header>
-  <div class="pb__body">
+<article class="page install" aria-labelledby="install-title">
+  <div class="install__title">{{<paper.hook a="Install" b="this repo" level={1} id="install-title" />}}</div>
+  <div class="pb pb__body">
     <p data-install-repo hidden><a rel="external noopener"></a> on GitHub</p>
 {{ page.content | safe }}
   </div>

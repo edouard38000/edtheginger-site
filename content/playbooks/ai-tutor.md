@@ -4,6 +4,8 @@ date = 2026-11-19
 description = "Install Jane Street's free tutor in Claude, then learn any subject by answering its questions."
 
 [extra]
+object = "socrates"
+hook = ["Learn like", "Socrates"]
 cover = "covers/ai-tutor-playbook.jpg"
 +++
 Jane Street is a big Wall Street trading firm. It put an AI tutor online for free: a small add-on for Claude, called socratic-tutor. You tell it what you want to learn. It splits the subject into parts, asks you a few questions to find your level, then teaches you part by part, by asking you questions instead of giving answers. In the video I used it for 15 minutes to learn how AI chatbots work. Here is every step I followed, in order.

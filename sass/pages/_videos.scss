@@ -1,165 +1,26 @@
-// Videos page.
-// A plain grid of covers on every screen, one group per Format under a ruled head.
-// static/js/videos.js only makes the Format links show one Format at a time.
+// The videos: the object on each cover, with its links.
+@use "../tokens" as *;
 
-.videos__bar {
-  padding-top: var(--space-4);
+.videos { display: grid; grid-template-columns: 1fr 1fr; gap: 36px clamp(16px, 3vw, 48px); }
+.video { display: grid; grid-template-rows: 46vw auto auto auto; align-content: start; justify-items: start; }
+.video__picture { display: grid; place-items: end center; width: 100%; height: 100%; padding-bottom: 12px; min-height: 0; }
+.video__picture .print { width: min(100%, (46vw - 12px) * var(--ar)); }
+.video__picture img { height: 100%; width: auto; min-height: 0; }
+.video__title { font-size: clamp(19px, 1.8vw, 25px); line-height: 1.15; text-wrap: balance; }
+.video__format { margin-top: 4px; }
+.video__links { display: flex; flex-wrap: wrap; gap: 0 18px; font-weight: 700; }
+.video__links a { display: inline-block; padding: 10px 0; }
+@media (max-width: 559px) {
+  // On a phone the newest one takes the first row, the others stand two by two.
+  .video:first-child { grid-column: 1 / -1; grid-template-rows: 70vw auto auto auto; }
+  .video:first-child .print { width: min(100%, (70vw - 12px) * var(--ar)); }
 }
-
-.videos__bar h1 {
-  margin-bottom: var(--space-4);
+@media (min-width: 560px) {
+  .videos { grid-template-columns: repeat(3, 1fr); }
+  .video { grid-template-rows: 28vw auto auto auto; }
+  .video__picture .print { width: min(100%, (28vw - 12px) * var(--ar)); }
 }
-
-// The Format links: show one Format at a time.
-.videos__formats ul {
-  // The sliding fill of the current Format stays under every name of the list.
-  isolation: isolate;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.videos__format-link {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--space-6);
-  padding: 0 var(--space-3);
-  border: var(--rule-width) solid var(--color-hairline);
-  border-radius: var(--corner-radius);
-  color: var(--color-display);
-  font-family: var(--font-display);
-  font-weight: var(--weight-head);
-  font-size: var(--text-label);
-  line-height: 1.2;
-  letter-spacing: var(--tracking-label);
-  text-decoration: none;
-  text-transform: uppercase;
-}
-
-.videos__format-link:hover {
-  border-color: var(--color-display);
-  color: var(--color-display);
-}
-
-// JavaScript off: "All" is the current link as long as no Format is targeted.
-.videos__format-link[aria-current],
-.videos:not(.videos--enhanced):not(:has(.videos__group:target)) .videos__format-link[data-format-group=""] {
-  border-color: transparent;
-  color: var(--color-on-orange);
-
-  // The fill is a layer of its own: the script slides it from the last link to this one.
-  &::before {
-    content: "";
-    position: absolute;
-    top: calc(var(--rule-width) * -1);
-    left: calc(var(--rule-width) * -1);
-    z-index: -1;
-    width: calc(100% + var(--rule-width) * 2);
-    height: calc(100% + var(--rule-width) * 2);
-    background: var(--color-orange);
-  }
-}
-
-.videos__group {
-  scroll-margin-top: var(--space-3);
-}
-
-.videos__group[hidden] {
-  display: none;
-}
-
-// JavaScript off: a Format link jumps to its group and, where :has() is known, hides the others.
-.videos:not(.videos--enhanced):has(.videos__group:target) .videos__group:not(:target) {
-  display: none;
-}
-
-.videos__group-title {
-  margin: var(--space-6) 0 var(--space-4);
-  padding-bottom: var(--space-3);
-  border-bottom: var(--rule-width) solid var(--color-hairline);
-}
-
-.videos__grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-5) var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-@media (min-width: 600px) {
-  .videos__grid {
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: var(--space-6) var(--space-4);
-  }
-}
-
-@media (min-width: 1000px) {
-  .videos__grid {
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  }
-}
-
-.video {
-  min-width: 0;
-}
-
-.video__cover {
-  display: block;
-  overflow: hidden;
-  border: var(--rule-width) solid var(--color-hairline);
-}
-
-.video__cover img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 9 / 16;
-  object-fit: cover;
-  background: var(--color-surface);
-}
-
-.video__title {
-  margin: var(--space-3) 0 var(--space-1);
-  font-size: var(--text-card);
-  line-height: 1.2;
-}
-
-.video__format {
-  margin: 0 0 var(--space-3);
-  color: var(--color-muted);
-  font-family: var(--font-display);
-  font-weight: var(--weight-head);
-  font-size: var(--text-label);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-}
-
-.video__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.video__links li {
-  flex: 1 1 auto;
-}
-
-// A platform link is a .button as wide as its place.
-.video__link {
-  display: flex;
-  padding-inline: var(--space-2);
-}
-
-.video__no-link {
-  margin: 0;
-  color: var(--color-muted);
-  font-size: var(--text-small);
+@media (min-width: 1200px) {
+  .video { grid-template-rows: 24vw auto auto auto; }
+  .video__picture .print { width: min(100%, (24vw - 12px) * var(--ar)); }
 }

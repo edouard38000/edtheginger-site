@@ -1,0 +1,19 @@
+{# A Playbook as a card: its object, its two lines, its title. The object and the lines are `object` and
+   `hook` in the Entry; one without them shows its cover and its title. A Playbook with a body opens
+   its page, a PDF-only one its PDF, at the address the Entry gives. `first` is the card at the top of a
+   page: its cover is the largest thing there, so it loads before the paper. #}
+{% component card.playbook(entry, level=2, first=false) %}
+{% set online = entry.content | trim != "" %}
+<a class="book" href="{% if online %}{{ entry.permalink | safe }}{% else %}{{ entry.extra.pdf | safe }}{% endif %}"{% if not online %} rel="external"{% endif %}>
+  {% if entry.extra.object and entry.extra.hook %}
+  {{<paper.print name={entry.extra.object} />}}
+  <div class="book__text">
+  {{<paper.hook a={entry.extra.hook[0]} b={entry.extra.hook[1]} level={level} />}}
+  <span class="book__title">{{ entry.title }}{% if not online %} (PDF){% endif %}</span>
+  </div>
+  {% else %}
+  {% if entry.extra.cover %}{% set cover = resize_image(path=entry.extra.cover, width=640, op="fit_width", format="webp", quality=80) %}<img class="book__cover" style="--r:{{ cover.width / cover.height | round(precision=4) }}" src="{{ cover.url | safe }}" width="{{ cover.width }}" height="{{ cover.height }}" alt="" {% if first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">{% endif %}
+  <div class="book__text"><h{{ level }} class="book__plain">{{ entry.title }}{% if not online %} (PDF){% endif %}</h{{ level }}></div>
+  {% endif %}
+</a>
+{% endcomponent card.playbook %}

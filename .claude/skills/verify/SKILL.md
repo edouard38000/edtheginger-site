@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Verify a change to edtheginger-site before opening a pull request. Runs `just check` (fmt, clippy, the tests, the Clip test and the real site build, as CI does), then builds the real site with the network cut off, serves it on 127.0.0.1 and drives every page in a browser with agent-browser, checking that each renders with its own assets, that the nav works, and that every internal link and asset answers. Prints a block to paste as the pull request's Evidence. Use it whenever you are about to open or update a pull request here, or are asked to verify, check or try out a change.
+description: Verify a change to edtheginger-site before opening a pull request. Runs `just check` (fmt, clippy, the tests, the Clip test and the real site build, as CI does), then builds the real site with the network cut off, serves it on 127.0.0.1 and drives every page in a browser with agent-browser, checking that each renders with its own assets and fits a phone, that a visitor can sign up, add up a bill and copy the partnership email, that the nav works, and that every internal link and asset answers. Prints a block to paste as the pull request's Evidence. Use it whenever you are about to open or update a pull request here, or are asked to verify, check or try out a change.
 ---
 
 # verify (edtheginger-site)
@@ -25,8 +25,11 @@ Needs `just`, `zola`, `ffmpeg`/`ffprobe` (the Clip test), `jq`, `curl`, `python3
 The `site` stage:
 
 - builds the site with `zola build` inside the network sandbox, into a temporary directory, with `--base-url http://127.0.0.1:<port>` so every internal link and asset points at the local copy;
-- inside the same sandbox, checks that `curl` cannot reach 1.1.1.1 or example.com, serves the build with `python3 -m http.server` on 127.0.0.1, and opens every page (every `index.html`) in agent-browser's Chrome. A page passes when it has a title and an `h1`, its stylesheet applied, no broken image, no asset from another host, no request that left 127.0.0.1, no 4xx or 5xx, and no JavaScript error;
-- from the home page, clicks REAL OR BS, PLAYBOOKS and VIDEOS in the nav (snapshot, click, snapshot) and checks each lands on its page with its heading;
+- inside the same sandbox, checks that `curl` cannot reach 1.1.1.1 or example.com, serves the build with `python3 -m http.server` on 127.0.0.1, and opens every page (every `index.html`) in agent-browser's Chrome at 390 x 844. A page passes when it has a title and an `h1`, its stylesheet applied, no sideways scroll, no broken image, no asset from another host, no request that left 127.0.0.1, no 4xx or 5xx, and no JavaScript error;
+- signs up from the home page. The network is cut off, so the server never answers: the page must say so and keep the address;
+- copies the partnership email from the home page and checks it is the one in `config.toml`;
+- ticks an app in dollars and one in euros on the Free tools page, and checks the total against `data/paid-apps.toml`, added up apart by `bill.py`. It can't tell whether a price in that file is still the app's price: its pricing page says that;
+- from the home page at 1440 px, clicks Ed's Daily, Free tools, Playbooks, Real or BS and Videos in the panel and checks each lands on its page with its heading;
 - opens the page behind the email's "Copy prompt" button with a repo in its address, and checks the repo is in the prompt and the Copy button answers;
 - fetches every distinct internal link and asset the pages name (images, clips, posters, fonts, scripts, styles, page links) and expects 200.
 

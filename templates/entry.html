@@ -13,7 +13,7 @@
 {% endblock head %}
 {% block content %}
 {% set listing = get_section(path=page.ancestors | last) %}
-<section class="entry-redirect">
+<section class="page entry-redirect">
   <h1>{{ page.title }}</h1>
   <p><a href="{{ listing.permalink | safe }}">See it on the {{ listing.title }} page</a></p>
 </section>

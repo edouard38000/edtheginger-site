@@ -7,6 +7,7 @@ alternatives-to = ["Synthetic Users"]
 alternatives-for = ["Running a business"]
 
 [extra]
+object = "heads"
 setup = "app"
 licence = "Apache-2.0"
 repo = "https://github.com/edouard38000/synthetic-customers"

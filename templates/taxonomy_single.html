@@ -11,31 +11,33 @@
 {{<alt.head title={term.name ~ ": free, open-source tools"} description={"Free, open-source tools for " ~ term.name ~ "."} url={term.permalink} />}}
 {% endif %}
 {% endblock head %}
-{% block body_class %}page-alternatives-term library{% endblock body_class %}
+{% block body_class %}page-alternatives-term{% endblock body_class %}
 {% block content %}
 {% set paid = load_data(path="data/paid-apps.toml") %}
-{% set listing_url = get_url(path="@/alternatives/_index.md") %}
 {% set whole = get_taxonomy(kind=taxonomy.name) %}
 {% set for_app = taxonomy.name == "alternatives-to" %}
-<section class="alternatives" aria-labelledby="alternatives-title" itemscope itemtype="https://schema.org/CollectionPage">
-  <header class="alt-header lib-hero">
-    <p class="alt-crumbs"><a href="{{ listing_url | safe }}">Free alternatives</a> <span aria-hidden="true">/</span> <a href="{{ whole.permalink | safe }}">{% if for_app %}Paid apps{% else %}Categories{% endif %}</a></p>
-    <h1 class="alt-header__title" id="alternatives-title" itemprop="name">{% if for_app %}Free alternatives to {{ term.name }}{% else %}{{ term.name }}{% endif %}</h1>
-    {% if for_app %}
-    <p class="alt-header__intro">{{<alt.price app={[app for app in paid.app if app.name == term.name] | first} />}}</p>
-    {% else %}
-    <p class="alt-header__intro">Free and open source, with what each one replaces and what you lose by switching.</p>
-    {% endif %}
+{% set category = term.pages[0].taxonomies["alternatives-for"] | first %}
+<section class="page term" aria-labelledby="alternatives-title" itemscope itemtype="https://schema.org/CollectionPage">
+  <header class="term__head">
+    <div>
+      <p class="crumbs"><a href="{{ get_url(path="@/alternatives/_index.md") | safe }}">Free tools</a> <span aria-hidden="true">/</span> <a href="{{ whole.permalink | safe }}">{% if for_app %}Paid apps{% else %}Categories{% endif %}</a></p>
+      {% if for_app %}<p class="term__kicker">Free alternatives to</p>{% endif %}
+      {{<paper.title text={term.name} id="alternatives-title" prop="name" />}}
+      {% if for_app %}
+      <p class="lead">{{<alt.price app={[app for app in paid.app if app.name == term.name] | first} />}}</p>
+      {% else %}
+      <p class="lead">Free and open source, with what each one replaces and what you lose by switching.</p>
+      {% endif %}
+    </div>
+    {{<paper.print name={config.extra.alternatives.objects[category]} now={0} />}}
   </header>
-  <h2 class="alt-group__title">{{ term.pages | length }} free tool{{ term.pages | length | pluralize }}</h2>
-  <ul class="alt-tools alt-tools--detail" itemscope itemtype="https://schema.org/ItemList">
+  <h2 class="sub-head">{{ term.pages | length }} free tool{{ term.pages | length | pluralize }}</h2>
+  <ul class="alt-tools" itemscope itemtype="https://schema.org/ItemList">
     {% for tool in term.pages | sort(attribute="title") %}
     {{<alt.tool tool={tool} paid={paid} detail={true} />}}
     {% endfor %}
   </ul>
-  <section class="alt-group" aria-labelledby="browse-title">
-    <h2 class="alt-group__title" id="browse-title">Browse the rest</h2>
-    {{<alt.categories categories={config.extra.alternatives.categories} current={term.name} />}}
-  </section>
+  <h2 class="sub-head">Browse the rest</h2>
+  {{<alt.categories categories={config.extra.alternatives.categories} current={term.name} />}}
 </section>
 {% endblock content %}

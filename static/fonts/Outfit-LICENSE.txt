@@ -1,2 +1,0 @@
-Outfit (variable, 100-900, Latin subset) - Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fonts).
-Licensed under the SIL Open Font License 1.1 (https://openfontlicense.org). Used by the pages of the Alternatives library.

@@ -1,5 +1,5 @@
-//! The Alternatives library: the list, the page of each paid app, category and tool, what is left
-//! without JavaScript, the calculator's sums (static/js/alternatives.js, run in Node), and the
+//! The Alternatives library: the paid apps with their free tools and the calculator, the page of
+//! each paid app, category and tool, what is left without JavaScript, the calculator's sums (static/js/alternatives.js, run in Node), and the
 //! hand-run check of the repos (src/alternatives.rs) against a fake GitHub.
 
 use std::collections::BTreeMap;
@@ -26,39 +26,62 @@ fn flat_texts(path: &str, selector: &str) -> Vec<String> {
     page.texts(selector).iter().map(|t| flat(t)).collect()
 }
 
+/// Each paid app with its price and what to use instead: tools that need no server first. The best
+/// known apps, `first` in the section's front matter, would lead; the fixtures are none of them.
 #[test]
-fn the_list_shows_every_tool_with_what_it_replaces_and_what_that_costs() {
+fn the_page_lists_every_paid_app_with_its_price_and_its_free_tools() {
     assert_eq!(
-        flat_texts("alternatives/", ".alt-tool__name"),
+        flat_texts("alternatives/", "#apps > .sub .sub__pick"),
         [
-            "Eds Planner instead of Paper Notes $12.50 a month",
-            "Eds Fork instead of Slow Mail €6.66 a month",
-            "Sketch Pad instead of Mystery Suite",
-            "Quick Notes instead of Paper Notes $12.50 a month or Box & Co $8 a month",
-            "Home Server instead of Slow Mail €6.66 a month",
-        ],
-        "Edouard's own first, then his forks, then the categories in the order of config.toml"
+            "Paper Notes $12.50 a month",
+            "Slow Mail \u{20ac}6.66 a month",
+            "Box & Co $8 a month",
+            "Mystery Suite price not confirmed",
+        ]
     );
-    let struck = site().page("alternatives/").texts(".alt-instead s");
-    assert_eq!(struck.len(), 6, "every paid app is struck through");
+    assert_eq!(
+        flat_texts("alternatives/", "#apps > .sub .sub__free"),
+        [
+            "Free: Eds Planner, Quick Notes",
+            "Free: Eds Fork, Home Server (needs a server)",
+            "Free: Quick Notes",
+            "Free: Sketch Pad",
+        ]
+    );
+}
+
+#[test]
+fn every_tool_is_on_the_page_under_its_category() {
+    assert_eq!(
+        flat_texts("alternatives/", "#tools .cat__tools a"),
+        [
+            "Sketch Pad",
+            "Quick Notes",
+            "Home Server",
+            "Eds Planner",
+            "Eds Fork"
+        ],
+        "the categories in the order of config.toml"
+    );
+    assert_eq!(site().page("alternatives/").count("#tools .cat__name a"), 5);
 }
 
 #[test]
 fn a_fork_credits_its_upstream_and_is_never_called_his() {
-    let labels = flat_texts("alternatives/", ".alt-group--own .alt-tool__setup");
-    assert_eq!(
-        labels,
-        [
-            "Install an appMade by Ed",
-            "Install an appEd's fork of upstream/project"
-        ]
+    let page = site().page("alternatives/");
+    assert_eq!(page.texts(".gold__name"), ["Eds Fork", "Eds Planner"]);
+    let own = flat_texts("alternatives/", ".gold__tool");
+    assert!(!own[1].contains("My version of"), "{own:?}");
+    assert!(
+        own[0].ends_with("My version of upstream/project."),
+        "{own:?}"
     );
-    let page = site().page("alternatives/eds-fork/");
+    let fork = site().page("alternatives/eds-fork/");
     assert_eq!(
-        page.attributes(".alt-credit a", "href"),
+        fork.attributes(".alt-credit a", "href"),
         ["https://github.com/upstream/project"]
     );
-    assert!(!page.texts("main").concat().contains("Made by"));
+    assert!(!fork.texts("main").concat().contains("Made by"));
 }
 
 #[test]
@@ -80,7 +103,7 @@ fn a_tool_page_says_what_it_takes_and_what_it_lacks() {
     }
     let page = site().page("alternatives/quick-notes/");
     assert_eq!(
-        page.attributes(".alt-header__jumps a", "href"),
+        page.attributes(".tool__go a", "href"),
         [
             "https://example.com/tool",
             "https://github.com/fixture/tool"
@@ -88,13 +111,16 @@ fn a_tool_page_says_what_it_takes_and_what_it_lacks() {
     );
     let own = site().page("alternatives/eds-planner/");
     assert_eq!(
-        own.attributes(".alt-header__jumps a", "href"),
+        own.attributes(".tool__go a", "href"),
         [
             "https://example.com/playbooks/inbox-zero-playbook.pdf",
             "https://github.com/edouard38000/eds-planner"
         ],
         "his own links to its Playbook first; a site that is the repo is not linked twice"
     );
+    // The clicks that are counted: to a free app or its code, not to a Playbook.
+    assert_eq!(page.count(".tool__go a[data-event=free-app]"), 2);
+    assert_eq!(own.count(".tool__go a[data-event=free-app]"), 1);
 }
 
 #[test]
@@ -104,26 +130,27 @@ fn each_paid_app_has_a_page_with_its_tools_and_its_price() {
         page.texts("title"),
         ["Free alternatives to Paper Notes | Edouard the Ginger"]
     );
-    assert_eq!(page.texts("h1"), ["Free alternatives to Paper Notes"]);
+    assert_eq!(page.texts(".term__kicker"), ["Free alternatives to"]);
+    assert_eq!(page.texts("h1"), ["Paper Notes"]);
     assert_eq!(
         page.texts(".alt-tool__title"),
         ["Eds Planner", "Quick Notes"]
     );
     assert_eq!(
-        flat_texts("alternatives-to/paper-notes/", ".alt-header__intro"),
+        flat_texts("alternatives-to/paper-notes/", ".term__head .lead"),
         ["Paper Notes costs $12.50 a month (Plus). That is $150 a year. Price from its own page, checked on 15 January 2026."]
     );
     assert_eq!(
-        page.attributes(".alt-header__intro a", "href"),
+        page.attributes(".term__head .lead a", "href"),
         ["https://example.com/paper-notes/pricing"]
     );
     assert_eq!(
-        flat_texts("alternatives-to/mystery-suite/", ".alt-header__intro"),
+        flat_texts("alternatives-to/mystery-suite/", ".term__head .lead"),
         ["No price here: Mystery Suite's own pricing page did not give one that could be confirmed."]
     );
     assert_eq!(
         site().page("alternatives-to/box-co/").texts("h1"),
-        ["Free alternatives to Box & Co"]
+        ["Box & Co"]
     );
 }
 
@@ -136,68 +163,28 @@ fn each_category_has_a_page_with_its_tools() {
     assert_eq!(site().page("alternatives-to/").count(".alt-index a"), 4);
 }
 
-/// Without the script the page is what Zola wrote: every tool shows, every category is a link to
-/// its own page, and only what needs the script is hidden.
+/// Without the script the page is what Zola wrote: every paid app and every tool shows, and only
+/// what needs the script is hidden.
 #[test]
 fn without_javascript_the_whole_list_reads_and_every_link_works() {
     let page = site().page("alternatives/");
-    assert_eq!(page.count("[data-tool]"), 5);
+    assert_eq!(page.count("#apps > .sub"), 4);
+    assert_eq!(page.count("#apps [hidden]"), 0);
+    let needs_script =
+        "[data-needs-js][hidden], [data-needs-js] [hidden], [data-savings-more][hidden]";
     assert_eq!(
-        page.count("[data-tool][hidden], [data-group][hidden], [hidden] [data-tool]"),
-        0
+        page.count("main [hidden]"),
+        page.count(needs_script),
+        "only the search box, the bill and \"Show all\" are hidden"
     );
-    assert_eq!(
-        page.count("[hidden]"),
-        page.count("[data-needs-js][hidden]")
-            + page.count("#savings [hidden], [data-find-none][hidden]"),
-        "only the calculator, the search box and the empty message are hidden"
-    );
-    let links = page.attributes(".alt-categories a:not([data-filter=''])", "href");
-    assert_eq!(links.len(), 5);
     let base = format!("{SUB_PATH_BASE_URL}/");
-    for link in links
-        .iter()
-        .chain(&page.attributes(".alt-tool a", "href"))
-        .chain(&page.attributes(".savings__swap a", "href"))
-    {
+    let links = page.attributes("main :is(#apps, #tools, .gold) a", "href");
+    assert!(links.len() >= 5 + 5 + 2 + 5, "{links:?}");
+    for link in links {
         let path = link
             .strip_prefix(&base)
             .unwrap_or_else(|| panic!("{link} is a page of the site"));
         assert!(site().has_file(&format!("{path}index.html")), "{link}");
-    }
-}
-
-/// On a phone nothing lies over the list before the first tick: no Dock, and the bar with the total
-/// starts hidden and leads to the bill.
-#[test]
-fn nothing_covers_the_list_on_a_phone() {
-    let page = site().page("alternatives/");
-    assert_eq!(page.count("[data-savings-bar][hidden]"), 1);
-    assert_eq!(page.count("#bill"), 1);
-    let links = page.attributes("[data-savings-bar]", "href");
-    assert!(links[0].ends_with("/alternatives/#bill"), "{links:?}");
-    let css = site().file("main.css");
-    assert!(
-        css.contains(".library .dock{display:none}"),
-        "the Dock is off the library on a phone"
-    );
-}
-
-#[test]
-fn every_page_links_to_the_library_in_its_header_and_footer() {
-    let address = format!("{SUB_PATH_BASE_URL}/alternatives/");
-    for file in ["", "videos/", "alternatives/", "alternatives/sketch-pad/"] {
-        let page = site().page(file);
-        for part in [".site-header a", ".site-footer a"] {
-            // The home page has no header.
-            if file.is_empty() && part == ".site-header a" {
-                continue;
-            }
-            assert!(
-                page.attributes(part, "href").contains(&address),
-                "{part} of /{file}"
-            );
-        }
     }
 }
 
@@ -238,10 +225,10 @@ fn search_engines_find_the_pages() {
 fn the_calculator_leaves_out_a_paid_app_with_no_price() {
     let page = site().page("alternatives/");
     let apps: Vec<_> = page
-        .attributes(".savings__app input", "value")
+        .attributes("#apps input", "value")
         .into_iter()
-        .zip(page.attributes(".savings__app input", "data-year-cents"))
-        .zip(page.attributes(".savings__app input", "data-currency"))
+        .zip(page.attributes("#apps input", "data-year-cents"))
+        .zip(page.attributes("#apps input", "data-currency"))
         .map(|((app, cents), currency)| format!("{app} {cents} {currency}"))
         .collect();
     assert_eq!(
@@ -252,12 +239,7 @@ fn the_calculator_leaves_out_a_paid_app_with_no_price() {
             "box-co 9600 USD"
         ]
     );
-    assert_eq!(page.texts(".savings__unpriced"), ["Mystery Suite"]);
-    assert_eq!(
-        page.attributes(".savings__swap", "data-swap"),
-        page.attributes(".savings__app input", "value"),
-        "every app of the calculator has its free tools ready to show"
-    );
+    assert_eq!(page.count("#apps label"), 3, "nothing to tick without one");
 }
 
 /// Runs an expression in Node with the functions of static/js/alternatives.js in scope.

@@ -1,1115 +1,135 @@
-// The Alternatives library, in its own look (docs/adr/0003): the bill. Edouard's portrait is the one
-// bright thing, a cream receipt adds up what the visitor pays, an orange line strikes every paid app,
-// and the rest is quiet. The list, one paid app or category, and one tool. Everything here sits on a
-// page whose body has `.library`; its values are in the tokens. Phone width first.
-
-.alt-sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
-}
-
-// What a script hides stays hidden, whatever display its own rule gives it, once it has folded away.
-.alternatives [hidden]:not(.is-moving) {
-  display: none;
-}
-
-.savings__swap.is-moving {
-  display: list-item;
-}
-
-// --- The page, its header, footer and Dock -------------------------------------------------------
-.library main {
-  padding-block: 0 var(--space-7);
-}
-
-.library .site-header {
-  border-bottom: 0;
-  font-size: var(--text-body);
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-.library .site-footer :is(.site-footer__kicker, .site-footer__mail, .site-footer__links, .site-footer__wordmark) {
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-.library .site-header__title {
-  font-size: var(--text-lede);
-}
-
-.library .site-header__nav a {
-  color: var(--color-text);
-
-  &:hover,
-  &[aria-current="page"] {
-    color: var(--color-display);
-  }
-}
-
-// A phone has no room for a row of buttons over the list, and the footer has the same links.
-@media (max-width: 899px) {
-  .library .dock {
-    display: none;
-  }
-
-  .library .site-footer {
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-  }
-}
-
-.library .dock__list {
-  border-radius: var(--corner-card);
-}
-
-.library .dock__link {
-  border-radius: var(--corner-control);
-}
-
-.library .button {
-  padding: 0 20px;
-  border-color: var(--color-cream);
-  border-radius: var(--corner-control);
-  background: var(--color-cream);
-  color: var(--color-on-cream);
-  text-transform: none;
-
-  &:hover {
-    border-color: var(--color-cream-lit);
-    background: var(--color-cream-lit);
-  }
-}
-
-.library .button--secondary {
-  border-color: var(--color-raised);
-  background: var(--color-surface);
-  color: var(--color-display);
-
-  &:hover {
-    border-color: var(--color-raised);
-    background: var(--color-raised);
-  }
-}
-
-// --- The hero ------------------------------------------------------------------------------------
-.lib-hero {
-  display: grid;
-  gap: var(--space-4);
-  padding-block: var(--space-6) var(--space-7);
-}
-
-.lib-hero__text {
-  display: grid;
-  align-content: center;
-  gap: var(--space-4);
-}
-
-.lib-hero .alt-header__title {
-  max-width: 18ch;
-  margin: 0;
-  font-weight: var(--weight-display);
-  text-transform: none;
-  text-wrap: balance;
-}
-
-.alt-header__intro {
-  max-width: 34rem;
-  margin: 0;
-  font-size: 20px;
-  text-wrap: pretty;
-
-  a {
-    color: var(--color-display);
-  }
-}
-
-.alt-header__jumps {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin: var(--space-2) 0 0;
-}
-
-.alt-crumbs,
-.alt-credit {
-  margin: 0;
-
-  a {
-    color: inherit;
-    text-underline-offset: var(--underline-offset);
-  }
-}
-
-.alt-crumbs a {
-  display: inline-block;
-  padding-block: var(--space-2);
-  text-decoration: none;
-
-  &:hover {
-    color: var(--color-display);
-  }
-}
-
-// The portrait keeps its own light and fades into the page on the sides that meet it.
-.lib-hero--portrait {
-  padding-top: 0;
-}
-
-.lib-hero__portrait {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 8 / 7;
-  object-fit: cover;
-  object-position: 50% 12%;
-  mask-image: linear-gradient(180deg, #000 70%, transparent);
-}
-
-@media (min-width: 900px) {
-  .library .site-header {
-    padding-block: var(--space-4);
-  }
-
-  .lib-hero--portrait {
-    grid-template-columns: minmax(0, 11fr) minmax(0, 10fr);
-    align-items: stretch;
-    min-height: min(42rem, calc(100vh - 6rem));
-    padding-bottom: 0;
-  }
-
-  .lib-hero--portrait .lib-hero__text {
-    order: -1;
-    padding-bottom: var(--space-6);
-  }
-
-  .lib-hero__portrait {
-    height: 100%;
-    aspect-ratio: auto;
-    mask-image: linear-gradient(90deg, transparent, #000 30%, #000 74%, transparent 98%), linear-gradient(180deg, #000 74%, transparent);
-    mask-composite: intersect;
-  }
-
-  .lib-hero--tool {
-    grid-template-columns: minmax(0, 1fr) 24rem;
-    align-items: center;
-    gap: var(--space-7);
-    padding-block: var(--space-7);
-  }
-}
-
-// --- Heads ---------------------------------------------------------------------------------------
-.lib-head,
-.alt-group__title {
-  margin: 0;
-  color: var(--color-display);
-  font-weight: var(--weight-display);
-  text-transform: none;
-  text-wrap: balance;
-}
-
-.lib-head {
-  font-size: var(--text-section);
-  line-height: 1.12;
-  letter-spacing: var(--tracking-head);
-}
-
-.alt-group__title {
-  font-size: var(--text-group);
-  line-height: 1.25;
-  letter-spacing: 0;
-
-  // Straight above its panel, outside a category's grid.
-  + .alt-tools--detail {
-    margin-top: var(--space-3);
-  }
-}
-
-// --- The bill ------------------------------------------------------------------------------------
-// Printed on cream paper, torn off at the bottom.
-.receipt {
-  margin: 0;
-  padding: 0 var(--space-4);
-  background: var(--color-cream);
-  color: var(--color-on-cream);
-  font-family: var(--font-mono);
-  font-size: var(--text-small);
-  font-variant-numeric: tabular-nums;
-  list-style: none;
-
-  > li {
-    padding-block: 12px;
-  }
-
-  &:not(.receipt--end):has(> li:not([hidden])) {
-    padding-top: 12px;
-  }
-
-  a {
-    color: inherit;
-    text-decoration-color: currentcolor;
-    text-decoration-thickness: var(--rule-width);
-  }
-}
-
-.receipt__line {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-3);
-
-  > :last-child {
-    flex: none;
-    text-align: right;
-  }
-}
-
-.receipt__free {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 12px;
-  margin-top: var(--space-1);
-  color: var(--color-on-cream-muted);
-}
-
-.receipt--end {
-  position: relative;
-  padding-block: 20px 32px;
-  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / 16px calc(100% - 1px) repeat-x;
-}
-
-// The line above the total.
-.receipt--end::before {
-  content: "";
-  position: absolute;
-  inset: 0 var(--space-4) auto;
-  border-top: var(--rule-width) dashed var(--color-on-cream-muted);
-}
-
-// No line over the total of an empty bill.
-.receipt:not(:has(> li:not([hidden]))) + .savings__result::before {
-  display: none;
-}
-
-.receipt__line--free {
-  font-weight: 600;
-}
-
-.library s {
-  text-decoration-color: var(--color-orange-text);
-  text-decoration-thickness: var(--underline-width);
-}
-
-.receipt s {
-  text-decoration-color: var(--color-orange);
-}
-
-// On the calculator's bill the strike is drawn, so that it can cross the name as the line prints.
-.savings__swap s {
-  position: relative;
-  text-decoration: none;
-
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 50% 0 auto;
-    // A border, not a background: it still shows in high contrast and on paper.
-    border-top: var(--underline-width) solid var(--color-orange);
-    transform-origin: left;
-  }
-}
-
-.alt-bill {
-  align-self: center;
-}
-
-// --- One tool, one row of its category's panel ------------------------------------------------------
-.alt-group {
-  display: grid;
-  gap: var(--space-3);
-  margin-top: var(--space-7);
-}
-
-.alt-tools {
-  min-width: 0;
-  margin: 0;
-  padding: var(--space-2);
-  border-radius: var(--corner-card);
-  background: var(--color-surface);
-  list-style: none;
-}
-
-.alt-tool {
-  position: relative;
-  display: grid;
-  gap: var(--space-1) var(--space-4);
-  padding: var(--space-3);
-  border-radius: var(--corner-control);
-  transition: background-color var(--motion-tap);
-
-  &:hover {
-    background: var(--color-raised);
-  }
-}
-
-.alt-tool__title {
-  margin: 0;
-  font-weight: var(--weight-head);
-  font-size: var(--text-tool);
-  line-height: 1.3;
-  letter-spacing: 0;
-  text-transform: none;
-
-  a {
-    color: var(--color-display);
-    text-decoration: none;
-  }
-
-  // The whole row opens the tool; the links to the paid apps stay above it.
-  a::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-  }
-}
-
-.alt-instead {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-2);
-  margin: 0;
-  font-size: 20px;
-
-  a {
-    color: var(--color-display);
-    text-decoration: none;
-  }
-}
-
-.alt-tool .alt-instead {
-  font-size: var(--text-body);
-
-  a {
-    position: relative;
-    z-index: 1;
-
-    &:hover {
-      color: var(--color-orange-text);
-    }
-  }
-}
-
-.alt-instead__price {
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.alt-tool__what {
-  text-wrap: pretty;
-
-  p {
-    max-width: 38rem;
-    margin: 0;
-  }
-
-  p + p {
-    margin-top: var(--space-2);
-  }
-
-  strong {
-    color: var(--color-display);
-    font-weight: var(--weight-head);
-  }
-}
-
-.alt-tool__setup {
-  margin: 0;
-  color: var(--color-muted);
-  font-size: var(--text-small);
-}
-
-@media (max-width: 899px) {
-  // A list is for choosing: the licence is on the tool's own page.
-  .alt-tool__licence {
-    display: none;
-  }
-
-  // Each category folds to one row, its count against the edge; they sit close, as one list.
-  .alternatives--folds > .alt-group:not(.alt-group--own) {
-    gap: 0;
-    margin-top: var(--space-2);
-  }
-
-  .alternatives--folds > .alt-group--own + .alt-group {
-    margin-top: var(--space-6);
-  }
-
-  .alternatives--folds .alt-categories {
-    display: none;
-  }
-
-  .alternatives--folds:not(.alternatives--finding) .alt-group__title:has([aria-expanded="false"]) + .alt-tools:not(.is-moving) {
-    display: none;
-  }
-
-  .alternatives--folds .alt-group__title:has(.alt-fold) + .alt-tools {
-    padding: 0 0 var(--space-2);
-    border-radius: 0 0 var(--corner-card) var(--corner-card);
-  }
-}
-
-.alt-fold {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  width: 100%;
-  min-height: 56px;
-  padding: 0 var(--space-3);
-  border: 0;
-  border-radius: var(--corner-card);
-  background: var(--color-surface);
-  color: var(--color-display);
-  font: inherit;
-  font-weight: var(--weight-head);
-  font-size: var(--text-tool);
-  text-align: left;
-  cursor: pointer;
-
-  > :first-child {
-    flex: 1;
-  }
-
-  // The arrow points down, and up once the list is open.
-  &::after {
-    content: "";
-    flex: none;
-    width: 8px;
-    height: 8px;
-    margin-top: -4px;
-    border: solid var(--color-muted);
-    border-width: 0 var(--underline-width) var(--underline-width) 0;
-    rotate: 45deg;
-  }
-
-  &[aria-expanded="true"]::after {
-    margin-top: 4px;
-    rotate: 225deg;
-  }
-
-  &[aria-expanded="true"],
-  .alternatives--finding & {
-    border-radius: var(--corner-card) var(--corner-card) 0 0;
-  }
-
-  .alternatives--finding &::after {
-    display: none;
-  }
-
-  &:disabled {
-    cursor: default;
-  }
-}
-
-.alt-fold__size {
-  color: var(--color-muted);
-  font-weight: var(--weight-display);
-  font-size: var(--text-body);
-  font-variant-numeric: tabular-nums;
-
-  .alternatives--finding & {
-    display: none;
-  }
-}
-
-@media (min-width: 900px) {
-  // A tablet turned on its side after the page loaded: the folds are plain titles again.
-  .alt-fold {
-    min-height: 0;
-    padding: 0;
-    background: none;
-    pointer-events: none;
-
-    &::after {
-      display: none;
-    }
-  }
-
-  .alt-fold__size {
-    display: none;
-  }
-
-  // The category on the left stays in view while its tools go by.
-  .alternatives > .alt-group,
-  .alternative > .alt-group {
-    grid-template-columns: 13rem minmax(0, 1fr);
-    gap: var(--space-4);
-
-    > .alt-group__title {
-      position: sticky;
-      top: var(--space-4);
-      align-self: start;
-      padding-top: 20px;
-    }
-  }
-
-  // Name and what it does, how to start, then what it replaces with its price against the edge.
-  .alt-tool {
-    grid-template-columns: minmax(0, 1fr) 10rem 17rem;
-    grid-template-areas: "title setup instead" "what setup instead";
-  }
-
-  .alt-tool__name {
-    display: contents;
-  }
-
-  .alt-tool__title {
-    grid-area: title;
-  }
-
-  .alt-tool__what {
-    grid-area: what;
-  }
-
-  .alt-tool__setup {
-    grid-area: setup;
-  }
-
-  .alt-tool .alt-instead {
-    display: grid;
-    grid-area: instead;
-    align-content: start;
-    gap: var(--space-1);
-  }
-
-  .alt-tool .alt-instead__word {
-    position: absolute;
-    clip-path: inset(50%);
-  }
-
-  .alt-tool .alt-instead__app {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--space-3);
-  }
-}
-
-// Ed's own: the three that get a card each.
-.alt-group--own .alt-tools {
-  display: grid;
-  gap: var(--space-3);
-  padding: 0;
-  background: none;
-}
-
-.alt-group--own .alt-tool {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: 20px;
-  border-radius: var(--corner-card);
-  background: var(--color-surface);
-
-  &:hover {
-    background: var(--color-raised);
-  }
-
-  .alt-tool__name {
-    display: grid;
-    gap: var(--space-1);
-  }
-
-  .alt-tool__title {
-    grid-area: auto;
-    font-size: var(--text-group);
-  }
-
-  .alt-instead {
-    display: flex;
-    grid-area: auto;
-  }
-
-  .alt-instead__word {
-    position: static;
-    clip-path: none;
-  }
-
-  .alt-instead__app {
-    display: inline;
-  }
-
-  .alt-tool__setup {
-    margin-top: auto;
-  }
-}
-
-@media (min-width: 900px) {
-  .alt-group--own .alt-tools {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-// --- Search and categories -----------------------------------------------------------------------
-.alt-find {
-  margin-top: var(--space-8);
-  scroll-margin-top: var(--space-4);
-}
-
-.alt-search {
-  margin: var(--space-4) 0 0;
-}
-
-.alt-search__label {
-  display: block;
-  margin-bottom: var(--space-2);
-}
-
-.alt-search__box {
-  width: 100%;
-  max-width: 34rem;
-  min-height: var(--button-height);
-  padding: 0 var(--space-3);
-  border: var(--rule-width) solid var(--color-muted);
-  border-radius: var(--corner-control);
-  background: var(--color-surface);
-  color: var(--color-display);
-  font: inherit;
-  font-size: var(--text-lede);
-  appearance: none;
-
-  &::placeholder {
-    color: var(--color-muted);
-    opacity: 1;
-  }
-}
-
-.alt-categories ul {
-  // The sliding fill of the current name stays under every name of the list.
-  isolation: isolate;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-  // The first name of a line sits under the heading; its padding only shows when it is filled.
-  margin: var(--space-3) -12px 0;
-  padding: 0;
-  list-style: none;
-}
-
-.alt-chip {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--dock-key);
-  padding: 0 12px;
-  border-radius: var(--corner-control);
-  color: var(--color-text);
-  line-height: 1.2;
-  text-decoration: none;
-
-  &:hover {
-    background: var(--color-surface);
-    color: var(--color-display);
-  }
-
-  &[aria-current] {
-    background: none;
-    color: var(--color-display);
-
-    // The fill is a layer of its own: the script slides it from the last link to this one.
-    &::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      z-index: -1;
-      width: 100%;
-      height: 100%;
-      border-radius: inherit;
-      background: var(--color-raised);
-    }
-  }
-}
-
-.alt-find__count {
-  margin: var(--space-4) 0 0;
-  color: var(--color-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.alt-find__none {
-  margin: var(--space-4) 0 0;
-  color: var(--color-display);
-  font-size: 20px;
-}
-
-.alt-find + .alt-group {
-  margin-top: var(--space-4);
-}
-
-// --- The savings calculator ----------------------------------------------------------------------
-.savings {
-  margin-top: var(--space-7);
-  scroll-margin-top: var(--space-4);
-}
-
-.savings__intro {
-  text-wrap: balance;
-  max-width: 34rem;
-  margin: 12px 0 var(--space-5);
-  font-size: var(--text-lede);
-}
-
-.savings__apps {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
-  gap: var(--space-2);
-}
-
-.savings__app {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: var(--button-height);
-  padding: 0 var(--space-3);
-  border-radius: var(--corner-control);
-  background: var(--color-surface);
-  color: var(--color-display);
-  cursor: pointer;
-  transition: background-color var(--motion-tap);
-
-  &:hover,
-  &:has(:checked) {
-    background: var(--color-raised);
-  }
-
-  input {
-    flex: none;
-    display: grid;
-    place-content: center;
-    width: 20px;
-    height: 20px;
-    margin: 0;
-    border: var(--rule-width) solid var(--color-muted);
-    border-radius: var(--corner-check);
-    appearance: none;
-
-    // The tick, drawn: each browser has its own, and on an iPhone it is a black hole.
-    &:checked::before {
-      content: "";
-      width: 6px;
-      height: 12px;
-      margin-top: -3px;
-      border: solid var(--color-on-orange);
-      border-width: 0 var(--underline-width) var(--underline-width) 0;
-      rotate: 45deg;
-    }
-
-    &:checked {
-      border-color: var(--color-orange);
-      background: var(--color-orange);
-    }
-  }
-}
-
-.savings__name {
-  flex: 1;
-  min-width: 0;
-}
-
-.savings__price {
-  color: var(--color-muted);
-  font-variant-numeric: tabular-nums;
-
-  :checked ~ & {
-    color: inherit;
-  }
-}
-
-.savings__more {
-  margin: var(--space-3) 0 var(--space-4);
-}
-
-.savings__side {
-  scroll-margin-top: var(--space-4);
-}
-
-// On a phone the bill is under the apps. This is its total, at the foot of the screen, from the
-// first tick until the bill itself is in view.
-.savings__bar {
-  position: fixed;
-  inset: auto var(--gutter) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  min-height: 56px;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--corner-control);
-  background: var(--color-cream);
-  color: var(--color-on-cream);
-  font-weight: var(--weight-head);
-  font-variant-numeric: tabular-nums;
-  text-decoration: none;
-}
-
-.savings__see {
-  flex: none;
-  text-decoration: underline;
-  text-underline-offset: var(--underline-offset);
-}
-
-.savings__result {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.savings__total {
-  margin: 0;
-  font-family: var(--font-body);
-  font-weight: var(--weight-head);
-  font-size: 22px;
-  line-height: 1.2;
-}
-
-.savings__clear {
-  flex: none;
-  min-height: var(--dock-key);
-  padding: 0 var(--space-2);
-  border: 0;
-  background: none;
-  color: var(--color-on-cream);
-  font: inherit;
-  text-decoration: underline;
-  text-underline-offset: var(--underline-offset);
-  cursor: pointer;
-}
-
-.savings__note {
-  max-width: 48rem;
-  margin-top: var(--space-4);
-  color: var(--color-muted);
-  font-size: var(--text-small);
-
-  summary {
-    width: fit-content;
-    padding-block: 12px;
-    cursor: pointer;
-
-    &:hover {
-      color: var(--color-display);
-    }
-  }
-
-  p {
-    margin: 0;
-  }
-}
-
-.savings__unpriced:not(:last-child)::after {
-  content: ",";
-}
-
-@media (min-width: 900px) {
-  .savings__body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 24rem;
-    align-items: start;
-    gap: var(--space-6);
-  }
-
-  .savings__side {
-    position: sticky;
-    top: var(--space-4);
-  }
-
-  .savings__bar {
-    display: none;
-  }
-
-  .savings__total {
-    font-size: var(--text-sum);
-  }
-}
-
-// --- One tool ------------------------------------------------------------------------------------
-.alt-facts {
-  display: grid;
-  gap: var(--space-4);
-  margin: 0;
-  padding: var(--space-4);
-  border-radius: var(--corner-card);
-  background: var(--color-surface);
-}
-
-.alt-fact {
-  dt {
-    color: var(--color-muted);
-  }
-
-  dd {
-    max-width: 44rem;
-    margin: var(--space-1) 0 0;
-    color: var(--color-display);
-    font-size: var(--text-lede);
-    text-wrap: pretty;
-  }
-}
-
-@media (min-width: 800px) {
-  .alt-facts {
-    padding: var(--space-5);
-  }
-
-  .alt-fact {
-    display: grid;
-    grid-template-columns: 13rem minmax(0, 1fr);
-    gap: var(--space-4);
-
-    dd {
-      margin: 0;
-    }
-  }
-}
-
-// --- Every paid app, or every category -----------------------------------------------------------
-.alt-index {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  li {
-    position: relative;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    min-height: var(--button-height);
-    padding: 0 var(--space-3);
-    border-radius: var(--corner-control);
-    background: var(--color-surface);
-    transition: background-color var(--motion-tap);
-  }
-
-  li:hover {
-    background: var(--color-raised);
-  }
-
-  a {
-    color: var(--color-display);
-    text-decoration: none;
-
-    &::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-    }
-  }
-}
-
-.alt-index__count {
-  color: var(--color-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-// --- Motion ----------------------------------------------------------------------------------------
-// The values are the site's (sass/_motion.scss); the script moves only what changes size or place.
-@media screen and (prefers-reduced-motion: no-preference) {
-  // A tick: the box gives under the finger, then the tick pops in on the spring.
-  .savings__app {
-    transition: background-color var(--motion-tap), scale var(--motion-move) var(--motion-spring);
-
-    &:active {
-      scale: 0.98;
-      transition-duration: 80ms;
-    }
-
-    input {
-      transition:
-        background-color var(--motion-tap),
-        border-color var(--motion-tap),
-        scale var(--motion-move) var(--motion-spring);
-    }
-
-    &:active input {
-      scale: 0.8;
-      transition-duration: 80ms;
-    }
-
-    input:checked::before {
-      animation: motion-tick var(--motion-move) var(--motion-spring) backwards;
-    }
-  }
-
-  @keyframes motion-tick {
-    from {
-      opacity: 0;
-      scale: 0.4;
-    }
-  }
-
-  // A line of the bill: printed, then struck.
-  .savings__swap:not([hidden]) s::after {
-    animation: motion-strike var(--motion-move) var(--motion-ease-out) var(--motion-tap) backwards;
-  }
-
-  @keyframes motion-strike {
-    from {
-      transform: scaleX(0);
-    }
-  }
-
-  .savings__swaps {
-    transition: padding var(--motion-move) var(--motion-ease-out);
-  }
-
-  // The bar with the total comes up from the edge of the screen, and leaves the same way.
-  .savings__bar {
-    transition:
-      translate var(--motion-move) var(--motion-spring),
-      scale var(--motion-move) var(--motion-spring),
-      display var(--motion-move) allow-discrete;
-
-    &[hidden] {
-      translate: 0 calc(100% + var(--space-5));
-      transition-timing-function: var(--motion-ease-out);
-      pointer-events: none;
-    }
-  }
-
-  @starting-style {
-    .savings__bar:not([hidden]) {
-      translate: 0 calc(100% + var(--space-5));
-    }
-  }
-
-  // The notes under the bill open by their height, in the browsers that can.
-  .savings__note {
-    interpolate-size: allow-keywords;
-
-    &::details-content {
-      height: 0;
-      overflow: clip;
-      transition:
-        height var(--motion-move) var(--motion-ease-out),
-        content-visibility var(--motion-move) allow-discrete;
-    }
-
-    &[open]::details-content {
-      height: auto;
-    }
-  }
-
-  .alt-fold::after {
-    transition: rotate var(--motion-move) var(--motion-spring), margin var(--motion-move);
-  }
-}
+// Free tools: the savings calculator, the gold list, the categories, and the pages of one tool,
+// one paid app, one category and the two lists of them.
+@use "../tokens" as *;
+
+// --- Cancel the subscription --------------------------------------------------------------------
+.cancel { display: grid; gap: 20px clamp(28px, 4vw, 72px); }
+.cancel__top { display: grid; align-content: center; gap: 16px; }
+.cancel__lock { height: 150px; justify-self: center; }
+// Its room is kept from the first paint, so the list doesn't jump when alternatives.js shows it.
+.on .find[hidden] { display: block !important; }
+.find label { display: block; font-weight: 700; margin-bottom: 6px; }
+.find__box { width: 100%; height: 56px; border: var(--line) solid var(--color-ink); background: var(--color-field); padding: 0 14px; font-size: 18px; appearance: none; }
+.find__box::placeholder { color: var(--color-ink); opacity: .75; }
+
+.subs { border-bottom: var(--line) solid var(--color-ink); margin-top: 18px; }
+.sub { border-top: var(--line) solid var(--color-ink); padding: 6px 0 12px; }
+.sub__pick { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 44px; }
+label.sub__pick { cursor: pointer; }
+p.sub__pick > .sub__name { grid-column: 2; }
+.sub__name { font-size: 20px; font-weight: 700; line-height: 1.2; }
+.sub__price { text-align: right; font-variant-numeric: tabular-nums; }
+.sub__free { padding-left: 40px; }
+.sub__free a { display: inline-block; padding: 3px 0; font-weight: 700; }
+.sub__box { appearance: none; width: 28px; height: 28px; border: var(--line) solid var(--color-ink); background: var(--color-field); cursor: pointer; display: grid; place-items: center; }
+.sub__box::before { content: ""; width: 16px; height: 16px; background: var(--color-cream); clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0, 43% 62%); scale: 0; transition: scale .15s var(--land); }
+.sub__box:checked { background: var(--color-orange); border-color: var(--color-orange); }
+.sub__box:checked::before { scale: 1; }
+.sub__pick:hover .sub__box:not(:checked) { background: var(--color-cream); }
+// What you stop paying is struck out by one orange stroke.
+.sub__name { justify-self: start; background: linear-gradient(var(--color-orange) 0 0) 0 55% / 0 4px no-repeat; transition: background-size .25s var(--out); }
+.sub--off .sub__name { background-size: 100% 4px; }
+.cancel__count { font-weight: 700; }
+.cancel__count:not(:empty) { margin-top: 14px; }
+.cancel__apps > .btn { margin-top: 18px; }
+.cancel__note { margin-top: 18px; max-width: 40em; }
+.cancel__note summary { cursor: pointer; font-weight: 700; padding: 10px 0; width: fit-content; }
+
+// The bill stays in reach: at the foot of the screen on a phone, under the padlock on a wide one.
+.total { position: sticky; bottom: 0; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 4px 16px; margin-inline: calc(var(--pad) * -1); padding: 10px var(--pad) max(12px, env(safe-area-inset-bottom)); background: var(--color-ink); color: var(--color-cream); }
+.total__line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; font-weight: 700; }
+.total__what { flex-basis: 100%; text-wrap: balance; }
+.total__sum { font-size: 32px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.total__clear { flex: none; min-height: 44px; padding: 0 14px; background: none; border: var(--line) solid var(--color-cream); font-weight: 700; }
+.total__clear:hover { background: var(--color-orange); border-color: var(--color-orange); }
+.total :focus-visible { outline-color: var(--color-cream); }
+
+// A phone on its side is too short for a bill at $0: it takes its place at the foot once it counts.
+@media (max-height: 500px) { .total:not(.total--on) { position: static; } }
+
+// Where the panel is at the foot of the window (a tablet held upright), the bill stands on it.
+@media #{$wide} and (max-width: 1023px) { .total { bottom: var(--bar); } }
+
+@media (min-width: 560px) {
+  .cancel { grid-template-columns: minmax(0, 1fr) 30%; }
+  .cancel > * { grid-column: 1 / -1; }
+  .cancel__top { grid-column: 1; grid-row: 1; }
+  .cancel__lock { grid-column: 2; grid-row: 1; height: auto; width: 100%; max-width: 300px; align-self: center; }
+}
+@media (min-width: 1024px) and (min-height: 501px) {
+  .cancel { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto auto 1fr; }
+  .cancel__top { grid-column: 1 / -1; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 4vw, 72px); align-items: end; }
+  .cancel__apps { grid-column: 1; grid-row: 2 / span 2; }
+  .cancel__lock { grid-column: 2; grid-row: 2; max-width: min(100%, 48svh * var(--ar)); }
+  .total { grid-column: 2; grid-row: 3; align-self: start; top: 24px; bottom: auto; margin: 0; padding: 20px 22px 22px; flex-wrap: wrap; }
+  .total__sum { font-size: clamp(44px, 4.6vw, 76px); }
+}
+
+// --- My gold list -------------------------------------------------------------------------------
+.gold__list { display: grid; gap: 40px clamp(24px, 4vw, 64px); }
+.gold__tool { display: block; text-decoration: none; }
+.gold__tool .print { width: min(100%, 300px * var(--ar)); margin: 0 auto 16px; }
+.gold__name { font-size: clamp(24px, 2.4vw, 34px); line-height: 1.1; text-decoration: underline; text-decoration-color: var(--color-orange); text-underline-offset: 5px; }
+.gold__instead { font-weight: 700; margin: 8px 0; }
+s { text-decoration-color: var(--color-orange); text-decoration-thickness: 3px; }
+.gold__tool p { max-width: 34em; }
+@media (min-width: 700px) {
+  .gold__list { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .gold__tool { display: grid; grid-template-rows: 320px; }
+  .gold__tool .print { align-self: end; }
+}
+
+// --- Every free tool, by category ---------------------------------------------------------------
+.cats { display: grid; gap: 28px clamp(24px, 3vw, 48px); }
+.cat { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 18px; align-items: start; }
+.cat > .print { width: min(96px, 120px * var(--ar)); margin: 0 auto; }
+.cat__name { font-size: 22px; line-height: 1.2; margin-bottom: 4px; }
+.cat__name a { text-decoration-color: var(--color-orange); }
+.cat__tools { display: flex; flex-wrap: wrap; gap: 0 18px; }
+.cat__tools a { display: inline-block; padding: 5px 0; }
+@media (min-width: 700px) { .cats { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1200px) { .cats { grid-template-columns: repeat(3, 1fr); } }
+
+// --- One tool, one paid app, one category -------------------------------------------------------
+.crumbs { font-size: 16px; margin-bottom: 14px; }
+.crumbs a { display: inline-flex; align-items: center; min-height: 44px; }
+// A name in the pixel font: --w is its widest word, in em, so that no word is ever cut.
+.tool__text, .term__head > div, .page:has(> .name) { container-type: inline-size; }
+.name { font: 400 16px/.62 var(--font-title); text-transform: uppercase; font-size: min(clamp(48px, 10.5vw, 150px), 100cqw / var(--w)); padding: .1em 0 .16em; }
+.sub-head { font-size: clamp(24px, 2.4vw, 34px); line-height: 1.1; margin: clamp(34px, 4vw, 60px) 0 16px; }
+.tool__head, .term__head { display: grid; gap: 24px clamp(28px, 4vw, 72px); }
+.tool__text > * + *, .term__head .lead { margin-top: 14px; }
+.tool__go { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 6px; }
+.tool__side { display: grid; gap: 18px; align-content: start; }
+.tool__side .print, .term__head > .print { width: min(100%, 220px * var(--ar)); margin: 0 auto; }
+.term__kicker { font-weight: 700; font-size: 20px; margin-bottom: 10px; }
+@media (min-width: 700px) {
+  .tool__head, .term__head { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; }
+  .tool__side .print, .term__head > .print { width: min(100%, 44svh * var(--ar), 460px * var(--ar)); }
+}
+.alt-instead { font-weight: 700; display: flex; flex-wrap: wrap; gap: 0 10px; }
+.alt-instead a { display: inline-block; padding: 4px 0; text-decoration: none; }
+.alt-bill { border-block: var(--line) solid var(--color-ink); padding: 8px 0; font-variant-numeric: tabular-nums; }
+.receipt__line { display: flex; justify-content: space-between; gap: 20px; padding: 6px 0; }
+.receipt__line--free { font-weight: 700; font-size: 20px; border-top: var(--line) solid var(--color-ink); margin-top: 6px; padding-top: 12px; }
+.alt-facts { margin-top: clamp(30px, 4vw, 56px); border-bottom: var(--line) solid var(--color-ink); }
+.alt-fact { border-top: var(--line) solid var(--color-ink); padding: 14px 0; display: grid; gap: 2px 28px; }
+.alt-fact dt { font-weight: 700; }
+.alt-fact dd { margin: 0; max-width: 44rem; }
+@media (min-width: 700px) { .alt-fact { grid-template-columns: 180px minmax(0, 1fr); } }
+.alt-more { max-width: 44rem; margin-top: 26px; }
+.alt-more > * + * { margin-top: 1em; }
+.alt-tools { border-bottom: var(--line) solid var(--color-ink); }
+.alt-tool { border-top: var(--line) solid var(--color-ink); padding: 18px 0; display: grid; gap: 8px clamp(28px, 4vw, 72px); }
+.alt-tool__title { font-size: clamp(22px, 2vw, 28px); line-height: 1.15; }
+.alt-tool__title a { text-decoration-color: var(--color-orange); }
+.alt-tool__what { max-width: 44rem; display: grid; gap: 6px; }
+.alt-tool__setup { font-weight: 700; }
+@media (min-width: 821px) { .alt-tool { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+.alt-categories ul { display: flex; flex-wrap: wrap; gap: 10px; }
+.chip { display: grid; place-items: center; min-height: 44px; padding: 0 14px; border: var(--line) solid var(--color-ink); font-weight: 700; font-size: 16px; text-decoration: none; }
+.chip:hover, .chip[aria-current] { background: var(--color-ink); color: var(--color-cream); }
+.alt-index { margin-top: 22px; columns: 260px 4; column-gap: 40px; }
+.alt-index li { break-inside: avoid; border-top: var(--line) solid var(--color-ink); display: flex; justify-content: space-between; align-items: center; }
+.alt-index a { flex: 1; padding: 11px 0; font-weight: 700; text-decoration: none; }
+.alt-index a:hover { text-decoration: underline; }

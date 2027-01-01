@@ -21,11 +21,15 @@ use tempfile::TempDir;
 /// The address the fixture site is built for by default: a sub-path, like the GitHub Pages one.
 pub const SUB_PATH_BASE_URL: &str = "https://example.github.io/fixture-site";
 
-/// The four pages of the site, as paths under the base URL.
-pub const PAGES: [&str; 4] = ["", "real-or-bs/", "playbooks/", "videos/"];
-
-/// Where the Dock links are on a page.
-pub const DOCK_SELECTOR: &str = "nav.dock a";
+/// The pages the panel links to, as paths under the base URL, the home page first.
+pub const PAGES: [&str; 6] = [
+    "",
+    "daily/",
+    "alternatives/",
+    "playbooks/",
+    "real-or-bs/",
+    "videos/",
+];
 
 /// A site built from the fixture Entries.
 pub struct Site {
@@ -172,23 +176,6 @@ impl Page {
     pub fn count(&self, selector: &str) -> usize {
         let selector = parse_selector(selector);
         self.html.select(&selector).count()
-    }
-
-    /// The Dock links on this page, as (address, accessible label) pairs, in order.
-    pub fn dock_links(&self) -> Vec<(String, String)> {
-        let selector = parse_selector(DOCK_SELECTOR);
-        self.html
-            .select(&selector)
-            .map(|link| {
-                (
-                    link.value().attr("href").unwrap_or_default().to_owned(),
-                    link.value()
-                        .attr("aria-label")
-                        .unwrap_or_default()
-                        .to_owned(),
-                )
-            })
-            .collect()
     }
 }
 

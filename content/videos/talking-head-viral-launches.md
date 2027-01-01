@@ -4,6 +4,8 @@ date = 2026-10-02
 description = "Comment \"Launch\" for the full playbook with the prompt and the skills."
 
 [extra]
+object = "dandelion"
+object_alt = "A dandelion whose orange seeds fly away"
 format = "Talking head"
 cover = "covers/talking-head-viral-launches.jpg"
 tiktok = "https://www.tiktok.com/@edouardtheginger/video/7692165998362856718"

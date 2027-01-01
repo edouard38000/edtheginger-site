@@ -45,7 +45,7 @@
     <li class="receipt__line"><s>{{ name }}</s> <span>{% if app.plan is defined %}{{<alt.year app={app} />}} a year{% else %}price not confirmed{% endif %}</span></li>
     {% endfor %}
   </ul>
-  <p class="receipt receipt--end receipt__line receipt__line--free"><span>{{ tool.title }}, the software</span> <span>$0</span></p>
+  <p class="receipt__line receipt__line--free"><span>{{ tool.title }}, the software</span> <span>$0</span></p>
 </div>
 {% endcomponent alt.bill %}
 
@@ -64,9 +64,24 @@
 {%- if setup == "app" %}Install an app{% elif setup == "browser" %}Open in the browser{% else %}Run it on a server{% endif -%}
 {% endcomponent alt.setup %}
 
-{# One tool in a list. `data-search` is what the search box of the list looks in. #}
+{# One paid app in the savings calculator: its price, a box to tick when that price was checked, and
+   the free tools to use instead, those that need no server first. `more`: after "Show all". #}
+{% component alt.sub(app, tools, more=false) %}
+{% set swaps = [tool for tool in tools if app.name in tool.taxonomies["alternatives-to"] and tool.extra.setup != "self-host"] %}
+{% set servers = [tool for tool in tools if app.name in tool.taxonomies["alternatives-to"] and tool.extra.setup == "self-host"] %}
+<li class="sub" data-app{% if more %} data-more{% endif %} data-search="{{ app.name }}{% for tool in swaps %} {{ tool.title }} {{ tool.taxonomies["alternatives-for"] | first }}{% endfor %}{% for tool in servers %} {{ tool.title }} {{ tool.taxonomies["alternatives-for"] | first }}{% endfor %}">
+  {% if app.plan is defined %}
+  <label class="sub__pick"><input class="sub__box" type="checkbox" value="{{ app.name | slugify }}" data-year-cents="{{<alt.year_cents app={app} />}}" data-currency="{{ app.currency }}"> <span class="sub__name">{{ app.name }}</span> <span class="sub__price">{{<alt.month app={app} />}} a month</span></label>
+  {% else %}
+  <p class="sub__pick"><span class="sub__name">{{ app.name }}</span> <span class="sub__price">price not confirmed</span></p>
+  {% endif %}
+  <p class="sub__free">Free: {% for tool in swaps %}<a href="{{ tool.permalink | safe }}">{{ tool.title }}</a>{% if not loop.last or servers | length > 0 %}, {% endif %}{% endfor %}{% for tool in servers %}<a href="{{ tool.permalink | safe }}">{{ tool.title }}</a> (needs a server){% if not loop.last %}, {% endif %}{% endfor %}</p>
+</li>
+{% endcomponent alt.sub %}
+
+{# One free tool in a list. #}
 {% component alt.tool(tool, paid, detail=false) %}
-<li class="alt-tool" data-tool data-category="{{ tool.taxonomies["alternatives-for"] | first | slugify }}" data-search="{{ tool.title }} {{ tool.taxonomies["alternatives-to"] | join(sep=" ") }} {{ tool.taxonomies["alternatives-for"] | first }}" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+<li class="alt-tool" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
   <div class="alt-tool__name">
     <h3 class="alt-tool__title"><a href="{{ tool.permalink | safe }}" itemprop="url"><span itemprop="name">{{ tool.title }}</span></a></h3>
     {{<alt.instead tool={tool} paid={paid} />}}
@@ -77,22 +92,20 @@
     <p><strong>What you lose:</strong> {{ tool.extra.lacks }}</p>
     <p><strong>Not for:</strong> {{ tool.extra.not_for }}</p>
     {% endif %}
+    <p class="alt-tool__setup">{{<alt.setup setup={tool.extra.setup} />}}.{% if tool.extra.mine %} Made by Ed.{% elif tool.extra.fork_of is defined %} Ed's fork of {{ tool.extra.fork_of | replace(from="https://github.com/", to="") }}.{% endif %} Licence: {{ tool.extra.licence }}.</p>
   </div>
-  <p class="alt-tool__setup">{{<alt.setup setup={tool.extra.setup} />}}{% if tool.extra.mine %}<br>Made by Ed{% elif tool.extra.fork_of is defined %}<br>Ed's fork of {{ tool.extra.fork_of | replace(from="https://github.com/", to="") }}{% else %}<span class="alt-tool__licence"><br>{{ tool.extra.licence }}</span>{% endif %}</p>
 </li>
 {% endcomponent alt.tool %}
 
-{# The categories, as links to their pages. On the list, static/js/alternatives.js makes them
-   filter in place; `all` adds the link that shows every tool again. #}
-{% component alt.categories(categories, current="", all="") %}
+{# The categories that hold a tool, as links to their pages. #}
+{% component alt.categories(categories, current="") %}
 {% set terms = get_taxonomy(kind="alternatives-for") %}
 {% set used = [term.name for term in terms.items] %}
 <nav class="alt-categories" aria-label="Categories">
   <ul>
-    {% if all %}<li><a class="alt-chip" href="{{ all | safe }}" data-filter="" aria-current="true">All</a></li>{% endif %}
     {% for category in categories %}
     {% if category in used %}
-    <li><a class="alt-chip" href="{{ get_taxonomy_url(kind="alternatives-for", term=category) | safe }}" data-filter="{{ category | slugify }}"{% if category == current %} aria-current="page"{% endif %}>{{ category }}</a></li>
+    <li><a class="chip" href="{{ get_taxonomy_url(kind="alternatives-for", term=category) | safe }}"{% if category == current %} aria-current="page"{% endif %}>{{ category }}</a></li>
     {% endif %}
     {% endfor %}
   </ul>
