@@ -175,6 +175,35 @@ fn a_pdf_with_no_entry_gets_its_entry_and_cover() {
     assert_eq!(page.count(&format!("{card} img.playbook-card__image")), 1);
 }
 
+/// ReportLab writes "unspecified" in a PDF's Info when nobody gave it a Subject: no visitor or search
+/// engine should read that as the Playbook's description.
+#[test]
+fn a_placeholder_subject_is_no_description() {
+    let site = site_copy();
+    fs::remove_file(site.path().join("content/playbooks/hellofork.md")).unwrap();
+    fs::remove_file(site.path().join("static/covers/hellofork-playbook.jpg")).unwrap();
+    let mut listing = FakeListing::named(&PUBLISHED);
+    listing.add(
+        "hellofork-playbook.pdf",
+        "2026-12-03",
+        pdf(Some("HELLOFORK"), Some("Unspecified")),
+    );
+    let (result, out) = sync(site.path(), &listing, false);
+    assert_eq!(result, Ok(true), "{out}");
+    let entry = fs::read_to_string(site.path().join("content/playbooks/hellofork.md")).unwrap();
+    assert!(!entry.contains("description"), "{entry}");
+}
+
+/// The Entries on the site hold none either.
+#[test]
+fn no_entry_has_a_placeholder_description() {
+    for file in fs::read_dir(format!("{ROOT}/content/playbooks")).unwrap() {
+        let path = file.unwrap().path();
+        let text = fs::read_to_string(&path).unwrap_or_default();
+        assert!(!text.contains("\"unspecified\""), "{}", path.display());
+    }
+}
+
 #[test]
 fn a_second_run_changes_nothing() {
     let (site, listing) = without_hellofork();

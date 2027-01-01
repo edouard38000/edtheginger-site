@@ -391,15 +391,15 @@ pub fn read_pdf(bytes: Vec<u8>) -> Result<hayro::hayro_syntax::Pdf, String> {
     hayro::hayro_syntax::Pdf::new(bytes).map_err(|e| format!("not a readable PDF: {e:?}"))
 }
 
-/// The Title and Subject of a PDF's Info dictionary, trimmed; `None` when absent or blank (a Title
-/// only in XMP metadata is not read).
+/// The Title and Subject of a PDF's Info dictionary, trimmed; `None` when absent, blank or
+/// "unspecified", which ReportLab writes when nobody set it (a Title only in XMP metadata is not read).
 pub fn pdf_info(pdf: &hayro::hayro_syntax::Pdf) -> (Option<String>, Option<String>) {
     let text = |field: &Option<Box<[u8]>>| {
         field
             .as_deref()
             .map(pdf_text)
             .map(|text| text.trim().to_owned())
-            .filter(|text| !text.is_empty())
+            .filter(|text| !text.is_empty() && !text.eq_ignore_ascii_case("unspecified"))
     };
     let metadata = pdf.metadata();
     (text(&metadata.title), text(&metadata.subject))
