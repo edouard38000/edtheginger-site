@@ -5,7 +5,7 @@ description = "Can you still tell which videos are AI? I ran three through a det
 
 [extra]
 format = "Talking head"
-cover = "covers/placeholder-cover.png"
+cover = "covers/talking-head-ai-detector.jpg"
 tiktok = "https://www.tiktok.com/@edouardtheginger/video/7706307331138555150"
 instagram = "https://www.instagram.com/reel/DfkTNW2tdlr/"
 clip = "clips/talking-head-ai-detector.mp4"

@@ -5,7 +5,7 @@ description = "I asked for sushi for two on Uber Eats. It opened the app, picked
 
 [extra]
 format = "Real or BS"
-cover = "covers/placeholder-cover.png"
+cover = "covers/real-or-bs-02-phone-use.jpg"
 tiktok = "https://www.tiktok.com/@edouardtheginger/video/7708520005742202125"
 instagram = "https://www.instagram.com/reel/Df0CrxoNHaz/"
 episode = 2
